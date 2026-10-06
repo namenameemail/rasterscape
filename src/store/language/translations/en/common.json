@@ -383,6 +383,7 @@
       "start": "start",
       "camera": "camera",
       "cameraOn": "on",
+      "receive": "receive",
       "update": "update",
       "play": "play",
       "pause": "pause",
@@ -485,7 +486,9 @@
         "alwaysCook": "pattern{{data1}} | video | always",
         "volumeView": "pattern{{data1}} | video | volume",
         "volumeGhost": "pattern{{data1}} | video | ghost",
-        "volumeBackground": "pattern{{data1}} | video | volume background"
+        "volumeBackground": "pattern{{data1}} | video | volume background",
+        "receivingOn": "pattern{{data1}} | video | receive",
+        "updatingOn": "pattern{{data1}} | video | update"
       },
       "platformer": {
         "playingOn": "pattern{{data1}} | platformer | play/stop",

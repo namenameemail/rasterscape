@@ -5,6 +5,7 @@ import { CameraAxis, EdgeMode, MirrorMode, StackType } from '../_service/pattern
 export const getVideoState = getFunctionState<VideoValue, VideoParams>(
     {}, {
     cameraOn: false,
+    receivingOn: false,
     updatingOn: false,
     // on: false,
     // pause: false,

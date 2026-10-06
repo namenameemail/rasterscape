@@ -26,6 +26,7 @@ export enum VolumeBackground {
 
 export interface VideoParams {
     cameraOn: boolean
+    receivingOn: boolean
     updatingOn: boolean
     changeFunctionId: string
     stackSize: number

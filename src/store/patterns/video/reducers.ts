@@ -63,6 +63,28 @@ export const videoReducers = {
                 }
             }
         })),
+    [EVideoAction.START_RECEIVING]: reducePattern<PatternAction>(
+        (pattern: PatternState, action) => ({
+            ...pattern,
+            video: {
+                ...pattern.video,
+                params: {
+                    ...pattern.video.params,
+                    receivingOn: true,
+                }
+            }
+        })),
+    [EVideoAction.STOP_RECEIVING]: reducePattern<PatternAction>(
+        (pattern: PatternState, action) => ({
+            ...pattern,
+            video: {
+                ...pattern.video,
+                params: {
+                    ...pattern.video.params,
+                    receivingOn: false,
+                }
+            }
+        })),
 
 
     [EVideoAction.SET_VIDEO_PARAMS]: reducePattern<SetVideoParamsAction>(

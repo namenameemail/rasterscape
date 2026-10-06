@@ -73,14 +73,21 @@ export const stopCamera = (id: string) => (dispatch, getState: () => AppState) =
     patternsService.pattern[id].videoService.stopCamera();
 };
 
-export const start = (patternId: string) => async (dispatch, getState: () => AppState) => {
+const isVideoLive = (params?: VideoParams | null) =>
+    !!(params?.updatingOn || params?.receivingOn)
 
-    const pattern = getState().patterns[patternId];
-    const patternService = patternsService.pattern[patternId];
+const syncVideoCook = (state: AppState, id: string) => {
+    const params = state.patterns[id]?.video?.params
+    syncPatternsCook(
+        id,
+        params?.sourcePatternId,
+        ...depthPatternIdsForCf(state, params?.changeFunctionId),
+    )
+}
 
-    if (pattern.room?.value?.connected && !pattern.room?.value?.meDrawer)
-        return;
-
+const ensureVideoReady = async (dispatch, getState: () => AppState, patternId: string) => {
+    const pattern = getState().patterns[patternId]
+    const patternService = patternsService.pattern[patternId]
     const {
         edgeMode,
         cameraAxis,
@@ -93,27 +100,26 @@ export const start = (patternId: string) => async (dispatch, getState: () => App
         filePlaying,
         sourceFileName,
         changeFunctionId,
-    } = pattern?.video?.params || {};
+    } = pattern?.video?.params || {}
 
-    profileDebug('video', 'file.action.updateOn', {
+    profileDebug('video', 'file.action.ensure', {
         patternId,
         sourceType,
         sourceFileName,
         filePlaying,
         width: pattern.width,
         height: pattern.height,
-    });
+    })
 
     dispatch(updateImage({
         id: patternId,
         noHistory: false,
         emit: false,
-    }));
-    dispatch({ type: EVideoAction.START_UPDATING, id: patternId });
+    }))
 
-    patternService.previewService.autoUpdate(true);
+    patternService.previewService.autoUpdate(true)
 
-    (await patternService.videoService
+    ;(await patternService.videoService
         .init({
             width: pattern.width,
             height: pattern.height,
@@ -122,74 +128,98 @@ export const start = (patternId: string) => async (dispatch, getState: () => App
             cameraAxis,
             stackType,
             mirrorMode,
-            offset
+            offset,
         }))
         .setSourceType(sourceType ?? getVideoState().params.sourceType)
         .setSourcePatternId(sourcePatternId ?? getVideoState().params.sourcePatternId)
-        .setChangeFunction(changeFunctionId ?? null);
+        .setChangeFunction(changeFunctionId ?? null)
 
     if (changeFunctionId) {
-        dispatch(addCfToPatternDependency(changeFunctionId, patternId));
+        dispatch(addCfToPatternDependency(changeFunctionId, patternId))
     }
 
     if (sourceType === VideoSourceType.File) {
-        const ready = await patternService.videoService.ensureSourceFile();
-        profileDebug('video', 'file.action.updateOn.ensure', { patternId, ready });
+        const ready = await patternService.videoService.ensureSourceFile()
+        profileDebug('video', 'file.action.ensure.file', { patternId, ready })
         if (!ready) {
             dispatch({
                 type: EVideoAction.SET_VIDEO_SOURCE_FILE,
                 id: patternId,
                 value: null,
-            });
+            })
         } else if (filePlaying) {
-            const ok = await patternService.videoService.playSourceFile();
-            profileDebug('video', 'file.action.updateOn.rePlay', { patternId, ok });
+            await patternService.videoService.playSourceFile()
         }
     }
+}
 
-    const state = getState();
-    syncPatternsCook(
-        patternId,
-        sourcePatternId,
-        ...depthPatternIdsForCf(state, pattern?.video?.params?.changeFunctionId),
-    );
-    profileDebug('video', 'file.action.updateOn.done', {
-        patternId,
-        cooking: patternService.videoService.isCooking(),
-        hasSource: patternService.videoService.hasSourceFile(),
-    });
-};
-
-export const stop = (id: string) => (dispatch, getState: () => AppState) => {
-    const pattern = getState().patterns[id];
-    const sourcePatternId = pattern?.video?.params?.sourcePatternId;
-    const changeFunctionId = pattern?.video?.params?.changeFunctionId;
-
-    profileDebug('video', 'file.action.updateOff', {
+const teardownVideo = (dispatch, getState: () => AppState, id: string) => {
+    const pattern = getState().patterns[id]
+    profileDebug('video', 'file.action.teardown', {
         id,
         sourceType: pattern?.video?.params?.sourceType,
         filePlaying: pattern?.video?.params?.filePlaying,
-    });
+    })
 
     dispatch(updateImage({
         id,
         noHistory: true,
         emit: true,
-    }));
+    }))
 
-    dispatch({ type: EVideoAction.STOP_UPDATING, id });
+    patternsService.pattern[id].videoService.stop()
+    patternsService.pattern[id].previewService.autoUpdate(false)
+    patternsService.pattern[id].valuesService.update()
+    syncVideoCook(getState(), id)
+}
 
-    patternsService.pattern[id].videoService.stop();
+export const start = (patternId: string) => async (dispatch, getState: () => AppState) => {
+    const pattern = getState().patterns[patternId]
+    const patternService = patternsService.pattern[patternId]
 
-    patternsService.pattern[id].previewService.autoUpdate(false);
-    patternsService.pattern[id].valuesService.update();
+    if (pattern.room?.value?.connected && !pattern.room?.value?.meDrawer)
+        return
 
-    syncPatternsCook(
-        id,
-        sourcePatternId,
-        ...depthPatternIdsForCf(getState(), changeFunctionId),
-    );
-};
+    if (!isVideoLive(pattern?.video?.params) && !patternService.videoService.isCooking()) {
+        await ensureVideoReady(dispatch, getState, patternId)
+    }
+
+    dispatch({ type: EVideoAction.START_UPDATING, id: patternId })
+    syncVideoCook(getState(), patternId)
+}
+
+export const stop = (id: string) => (dispatch, getState: () => AppState) => {
+    dispatch({ type: EVideoAction.STOP_UPDATING, id })
+    if (getState().patterns[id]?.video?.params?.receivingOn) {
+        syncVideoCook(getState(), id)
+        return
+    }
+    teardownVideo(dispatch, getState, id)
+}
+
+export const startReceiving = (patternId: string) => async (dispatch, getState: () => AppState) => {
+    const pattern = getState().patterns[patternId]
+    const patternService = patternsService.pattern[patternId]
+
+    if (pattern.room?.value?.connected && !pattern.room?.value?.meDrawer)
+        return
+
+    if (!isVideoLive(pattern?.video?.params) && !patternService.videoService.isCooking()) {
+        await ensureVideoReady(dispatch, getState, patternId)
+    }
+
+    dispatch({ type: EVideoAction.START_RECEIVING, id: patternId })
+    syncVideoCook(getState(), patternId)
+}
+
+export const stopReceiving = (id: string) => (dispatch, getState: () => AppState) => {
+    dispatch({ type: EVideoAction.STOP_RECEIVING, id })
+    if (getState().patterns[id]?.video?.params?.updatingOn) {
+        syncVideoCook(getState(), id)
+        return
+    }
+    teardownVideo(dispatch, getState, id)
+}
 
 export const setEdgeMode = (id: string, value: EdgeMode) => (dispatch, getState: () => AppState) => {
     dispatch({

@@ -13,6 +13,8 @@
       },
       "loadFile": "open...",
       "filePlaying": "play",
+      "receive": "příjem",
+      "update": "snímek",
       "alwaysCook": "vždy",
       "volumeView": "objem",
       "volumeGhost": "duch",
@@ -30,7 +32,9 @@
         "alwaysCook": "pattern{{data1}} | video | vždy",
         "volumeView": "pattern{{data1}} | video | objem",
         "volumeGhost": "pattern{{data1}} | video | duch",
-        "volumeBackground": "pattern{{data1}} | video | volume background"
+        "volumeBackground": "pattern{{data1}} | video | volume background",
+        "receivingOn": "pattern{{data1}} | video | příjem",
+        "updatingOn": "pattern{{data1}} | video | snímek"
       },
       "platformer": {
         "alwaysCook": "pattern{{data1}} | platformer | vždy"

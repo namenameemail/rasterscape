@@ -391,7 +391,8 @@
       "start": "старт",
       "camera": "камера",
       "cameraOn": "вкл",
-      "update": "обновление",
+      "receive": "приём",
+      "update": "кадр",
       "play": "продолж.",
       "pause": "пауза",
       "mirror": "зеркало",
@@ -493,7 +494,9 @@
         "alwaysCook": "паттерн{{data1}} | видео | всегда",
         "volumeView": "паттерн{{data1}} | видео | объём",
         "volumeGhost": "паттерн{{data1}} | видео | призрак",
-        "volumeBackground": "паттерн{{data1}} | видео | фон объёма"
+        "volumeBackground": "паттерн{{data1}} | видео | фон объёма",
+        "receivingOn": "паттерн{{data1}} | видео | приём",
+        "updatingOn": "паттерн{{data1}} | видео | кадр"
       },
       "platformer": {
         "playingOn": "паттерн{{data1}} | платформер | старт/стоп",

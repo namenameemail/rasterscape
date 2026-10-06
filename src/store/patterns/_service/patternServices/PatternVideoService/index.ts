@@ -236,11 +236,20 @@ export class PatternVideoService {
     }
 
     onFrame = () => {
-        this.pushSourceFrame()
-
         const state = this.patternService.storeService.getState()
         const patternId = this.patternService.patternId
-        const videoParams = state.patterns[patternId].video.params
+        const videoParams = state.patterns[patternId]?.video?.params
+        if (!videoParams) {
+            return
+        }
+
+        if (videoParams.receivingOn) {
+            this.pushSourceFrame()
+        }
+        if (!videoParams.updatingOn) {
+            return
+        }
+
         const platformerPlaying = this.patternService.platformerService.isPlaying
         const volumeViewOn = !platformerPlaying && !!videoParams.volumeViewOn
 

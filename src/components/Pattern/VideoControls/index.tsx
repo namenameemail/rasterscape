@@ -17,6 +17,8 @@ import {
     stopCamera,
     start,
     stop,
+    startReceiving,
+    stopReceiving,
     setVideoOffset,
     setVideoSourceType,
     setVideoSourcePattern,
@@ -62,6 +64,10 @@ export interface VideoControlsActionProps {
     start(id: string): void
 
     stop(id: string): void
+
+    startReceiving(id: string): void
+
+    stopReceiving(id: string): void
 
     startCamera(id: string): void
 
@@ -156,6 +162,13 @@ export class VideoControlsComponent extends React.PureComponent<VideoControlsPro
         videoParams.updatingOn
             ? this.props.stop(patternId)
             : this.props.start(patternId)
+    }
+
+    handleChangeReceivingOnParam = () => {
+        const { videoParams, patternId } = this.props
+        videoParams.receivingOn
+            ? this.props.stopReceiving(patternId)
+            : this.props.startReceiving(patternId)
     }
 
     handleChangeVolumeView = () => {
@@ -349,11 +362,11 @@ export class VideoControlsComponent extends React.PureComponent<VideoControlsPro
             autoblur,
             autofocus,
         } = this.props
-        const { cameraOn, updatingOn, sourceType, sourcePatternId, sourceFileName, filePlaying } = params
+        const { cameraOn, receivingOn, updatingOn, sourceType, sourcePatternId, sourceFileName, filePlaying } = params
         const isCameraSource = sourceType === VideoSourceType.Camera
         const isPatternSource = sourceType === VideoSourceType.Pattern
         const isFileSource = sourceType === VideoSourceType.File
-        const updateDisabled = videoDisabled
+        const receiveDisabled = videoDisabled
             || (isPatternSource && !sourcePatternId)
             || (isFileSource && !sourceFileName)
 
@@ -451,19 +464,32 @@ export class VideoControlsComponent extends React.PureComponent<VideoControlsPro
                         {...inputNumberProps}
                     />
 
-                    <ButtonHK
-                        hkLabel={'pattern.hotkeysDescription.video.updatingOn'}
-                        hkData1={patternId}
-                        path={`pattern.${patternId}.video.updatingOn`}
-                        className={'video-toggle'}
-                        selected={updatingOn}
-                        name={'updatingOn'}
-                        disabled={updateDisabled}
-                        onClick={this.handleChangeUpdatingOnParam}
-                    >
-                        {/* {updatingOn ? t('pattern.video.stop') : t('pattern.video.update')} */}
-                        {t('pattern.video.update')}
-                    </ButtonHK>
+                    <div className={'video-receive-update'}>
+                        <ButtonHK
+                            hkLabel={'pattern.hotkeysDescription.video.receivingOn'}
+                            hkData1={patternId}
+                            path={`pattern.${patternId}.video.receivingOn`}
+                            className={'video-toggle video-toggle-half'}
+                            selected={!!receivingOn}
+                            name={'receivingOn'}
+                            disabled={receiveDisabled}
+                            onClick={this.handleChangeReceivingOnParam}
+                        >
+                            {t('pattern.video.receive')}
+                        </ButtonHK>
+                        <ButtonHK
+                            hkLabel={'pattern.hotkeysDescription.video.updatingOn'}
+                            hkData1={patternId}
+                            path={`pattern.${patternId}.video.updatingOn`}
+                            className={'video-toggle video-toggle-half'}
+                            selected={updatingOn}
+                            name={'updatingOn'}
+                            disabled={videoDisabled}
+                            onClick={this.handleChangeUpdatingOnParam}
+                        >
+                            {t('pattern.video.update')}
+                        </ButtonHK>
+                    </div>
                     <SelectDrop
 
                         hkByValue={false}
@@ -600,6 +626,8 @@ const mapStateToProps: MapStateToProps<VideoControlsStateProps, VideoControlsOwn
 const mapDispatchToProps: MapDispatchToProps<VideoControlsActionProps, VideoControlsOwnProps> = {
     start,
     stop,
+    startReceiving,
+    stopReceiving,
     startCamera,
     stopCamera,
 

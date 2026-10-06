@@ -14,6 +14,8 @@ export enum EVideoAction {
     STOP_CAMERA = 'pattern/video/stop-camera',
     START_UPDATING = 'pattern/video/start-updating',
     STOP_UPDATING = 'pattern/video/stop-updating',
+    START_RECEIVING = 'pattern/video/start-receiving',
+    STOP_RECEIVING = 'pattern/video/stop-receiving',
     SET_VIDEO_SOURCE_TYPE = 'pattern/video/set-video-source-type',
     SET_VIDEO_SOURCE_PATTERN = 'pattern/video/set-video-source-pattern',
     SET_VIDEO_SOURCE_FILE = 'pattern/video/set-video-source-file',

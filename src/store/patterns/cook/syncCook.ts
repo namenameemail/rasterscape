@@ -50,7 +50,7 @@ export const isPatternWanted = (state: AppState, id: string): boolean => {
 
         const video = other.video?.params
         if (
-            video?.updatingOn &&
+            video?.receivingOn &&
             video.sourceType === VideoSourceType.Pattern &&
             video.sourcePatternId === id
         ) {
@@ -81,8 +81,16 @@ export const isPatternWanted = (state: AppState, id: string): boolean => {
 
 export const shouldCookVideo = (state: AppState, id: string): boolean => {
     const params = state.patterns[id]?.video?.params
-    if (!params?.updatingOn) {
+    if (!params?.updatingOn && !params?.receivingOn) {
         return false
+    }
+    if (params.receivingOn && !params.updatingOn) {
+        if (params.sourceType === VideoSourceType.Pattern && !params.sourcePatternId) {
+            return false
+        }
+        if (params.sourceType === VideoSourceType.File && !params.sourceFileName) {
+            return false
+        }
     }
     return isPatternVisible(state, id) || isPatternWanted(state, id) || !!params.alwaysCook
 }
@@ -116,7 +124,8 @@ export const syncPatternCook = (id: string | null | undefined): void => {
         }
     } else if (service.videoService.isCooking()) {
         service.videoService.stop()
-        if (state.patterns[id]?.video?.params?.updatingOn) {
+        const params = state.patterns[id]?.video?.params
+        if (params?.updatingOn || params?.receivingOn) {
             service.previewService.autoUpdate(false)
         }
     }

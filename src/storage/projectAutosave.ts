@@ -55,7 +55,9 @@ function isAnyVideoUpdating(state: AppState | null | undefined): boolean {
         return false;
     }
 
-    return Object.values(state.patterns).some(pattern => pattern?.video?.params?.updatingOn);
+    return Object.values(state.patterns).some(pattern =>
+        pattern?.video?.params?.updatingOn || pattern?.video?.params?.receivingOn
+    );
 }
 
 function isAnyPatternDrawing(): boolean {
@@ -266,7 +268,11 @@ export const projectAutosaveMiddleware: Middleware = (store) => {
             profileAutosave('still dirty', {action: action.type, dirtyGeneration});
         }
 
-        if (action.type === EVideoAction.START_UPDATING || shouldDeferAutosave(state)) {
+        if (
+            action.type === EVideoAction.START_UPDATING
+            || action.type === EVideoAction.START_RECEIVING
+            || shouldDeferAutosave(state)
+        ) {
             profileAutosave('deferred while busy', {
                 action: action.type,
                 dirtyGeneration,

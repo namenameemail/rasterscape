@@ -97,6 +97,7 @@ function sanitizePatternState(pattern: PatternState): PatternState {
             params: {
                 ...pattern.video.params,
                 cameraOn: false,
+                receivingOn: false,
                 updatingOn: false,
                 filePlaying: false,
                 sourceFileName: null,
