@@ -14,8 +14,25 @@ export type RawStoredImageData = {
 
 export type DecodableImageData = SerializedImageData | RawStoredImageData
 
+function isPixelBytes(value: unknown): boolean {
+    return ArrayBuffer.isView(value) || Object.prototype.toString.call(value) === '[object ArrayBuffer]'
+}
+
+export function copyPixelBytes(value: unknown): Uint8ClampedArray | null {
+    if (ArrayBuffer.isView(value)) {
+        const view = value as ArrayBufferView
+        return new Uint8ClampedArray(view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength))
+    }
+
+    if (isPixelBytes(value)) {
+        return new Uint8ClampedArray((value as ArrayBuffer).slice(0))
+    }
+
+    return null
+}
+
 export function isRawStoredImageData(value: DecodableImageData): value is RawStoredImageData {
-    return 'bytes' in value && value.bytes instanceof ArrayBuffer
+    return !!value && 'bytes' in value && isPixelBytes(value.bytes)
 }
 
 export function encodeImageData(imageData: ImageData | null | undefined): SerializedImageData | null {
@@ -31,13 +48,26 @@ export function decodeImageData(serialized: DecodableImageData | null | undefine
         return null
     }
 
-    if (isRawStoredImageData(serialized)) {
-        return new ImageData(
-            new Uint8ClampedArray(serialized.bytes.slice(0)),
-            serialized.width,
-            serialized.height,
-        )
+    const pixels = 'bytes' in serialized ? copyPixelBytes(serialized.bytes) : null
+    if (pixels && serialized.width > 0 && serialized.height > 0) {
+        const needed = serialized.width * serialized.height * 4
+        if (pixels.length >= needed) {
+            const exact = pixels.length === needed ? pixels : new Uint8ClampedArray(pixels.subarray(0, needed))
+            try {
+                return new ImageData(exact, serialized.width, serialized.height)
+            } catch {
+                return null
+            }
+        }
     }
 
-    return decodeSerializedImage(serialized)
+    if (typeof (serialized as SerializedImageData).data !== 'string') {
+        return null
+    }
+
+    try {
+        return decodeSerializedImage(serialized as SerializedImageData)
+    } catch {
+        return null
+    }
 }

@@ -4,7 +4,7 @@ import cn from 'classnames';
 import {connect, MapDispatchToProps, MapStateToProps} from 'react-redux';
 import {withTranslation, WithTranslation} from 'react-i18next';
 import {AppState} from '../../store';
-import {Button} from '../_shared/buttons/simple/Button';
+import {Button, ButtonEventData} from '../_shared/buttons/simple/Button';
 import {formatBytes, formatProjectUpdatedAt, formatProjectsStoragePercentValue, getProjectsStoragePercent} from '../../utils/formatBytes';
 import {estimateStorage} from '../../storage/projectsDb';
 import {
@@ -22,12 +22,12 @@ import {KeyTrigger} from '../Hotkeys/simple/KeyTrigger';
 import {DragAndDrop} from '../_shared/File/DragAndDrop/DragAndDrop';
 import {ProjectPatternPreviews} from './ProjectPatternPreviews';
 import {PROJECT_FILE_EXTENSION} from '../../storage/projectTypes';
+import {profileMark} from '../../utils/projectProfile';
 
 export interface ProjectsPanelStateProps {
     list: ProjectMeta[]
     currentProjectId: string | null
     isSaving: boolean
-    patterns: AppState['patterns']
 }
 
 export interface ProjectsPanelActionProps {
@@ -56,7 +56,6 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
         list,
         currentProjectId,
         isSaving,
-        patterns,
         switchProject,
         createProject,
         renameProject,
@@ -194,10 +193,6 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
         }
     }, []);
 
-    const blurProjectAction = React.useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-        e.currentTarget.blur();
-    }, []);
-
     return createPortal(
         <div className="projects-modal-root">
             <div className="projects-modal-backdrop" onClick={handleClose}/>
@@ -263,64 +258,51 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
                                         />
                                     )}
                                     <div className="projects-panel-item-actions">
-                                        <button
-                                            type="button"
-                                            className="projects-panel-action"
-                                            onClick={(e) => {
-                                                handleRenameStart(item);
-                                                blurProjectAction(e);
-                                            }}
+                                        <Button
                                             title={t('projects.rename')}
+                                            onClick={() => handleRenameStart(item)}
                                         >
-                                            ✎
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="projects-panel-action"
-                                            onClick={(e) => {
-                                                duplicateProject(item.id);
-                                                blurProjectAction(e);
-                                            }}
+                                            {t('projects.renameShort', {defaultValue: t('projects.rename')})}
+                                        </Button>
+                                        <Button
                                             title={t('projects.duplicate')}
+                                            onClick={() => duplicateProject(item.id)}
                                         >
-                                            ⧉
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="projects-panel-action"
-                                            onClick={(e) => {
-                                                exportProject(item.id);
-                                                blurProjectAction(e);
-                                            }}
+                                            {t('projects.duplicate')}
+                                        </Button>
+                                        <Button
                                             title={t('projects.export')}
+                                            onClick={() => exportProject(item.id)}
                                         >
-                                            ↓
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="projects-panel-action"
+                                            {t('projects.export')}
+                                        </Button>
+                                        <Button
                                             title={t('projects.deleteHold')}
-                                            onMouseDown={handleDeleteHoldStart(item.id)}
-                                            onMouseUp={(e) => {
-                                                handleDeleteHoldEnd(e);
-                                                blurProjectAction(e);
-                                            }}
-                                            onMouseLeave={handleDeleteHoldEnd}
+                                            onMouseDown={(data: ButtonEventData) => handleDeleteHoldStart(item.id)(data.e)}
+                                            onMouseUp={(data: ButtonEventData) => handleDeleteHoldEnd(data.e)}
+                                            onMouseLeave={(data: ButtonEventData) => handleDeleteHoldEnd(data.e)}
                                             onTouchStart={handleDeleteHoldStart(item.id)}
                                             onTouchEnd={handleDeleteHoldEnd}
                                             onTouchCancel={handleDeleteHoldEnd}
                                         >
-                                            ×
-                                        </button>
+                                            {t('projects.delete')}
+                                        </Button>
                                     </div>
                                     <div
                                         className="projects-panel-item-open"
-                                        onDoubleClick={() => handleOpen(item.id)}
+                                        onDoubleClick={() => {
+                                            profileMark('open.click', {
+                                                projectId: item.id,
+                                                name: item.name,
+                                                bytes: item.sizeBytes,
+                                                currentProjectId,
+                                            });
+                                            handleOpen(item.id);
+                                        }}
                                     >
                                         <ProjectPatternPreviews
                                             projectId={item.id}
                                             isCurrentProject={item.id === currentProjectId}
-                                            livePatterns={item.id === currentProjectId ? patterns : undefined}
                                         />
                                         <div className="projects-panel-item-meta">
                                             {renamingId === item.id ? (
@@ -373,7 +355,6 @@ const mapStateToProps: MapStateToProps<ProjectsPanelStateProps, ProjectsPanelOwn
     list: state.projects.list,
     currentProjectId: state.projects.currentProjectId,
     isSaving: state.projects.isSaving,
-    patterns: state.patterns,
 });
 
 const mapDispatchToProps: MapDispatchToProps<ProjectsPanelActionProps, ProjectsPanelOwnProps> = {

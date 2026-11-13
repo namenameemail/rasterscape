@@ -1,6 +1,8 @@
 import {encodeRawImage} from '../utils/imageDataBinary';
 import {int32ArrayJsonReplacer} from '../utils/int32ArrayJson';
 import {persistProjectSave} from './projectPersist';
+import {createProjectPreviewImage} from './projectPreviewImage';
+import {ProjectPreviewRecord} from './projectsIdb';
 import {
     ProjectPayloadV1,
     SerializedHistoryState,
@@ -83,7 +85,25 @@ function buildPayload(request: ProjectSerializeRequest): ProjectPayloadV1 {
     };
 }
 
+function buildPreview(request: ProjectSerializeRequest): ProjectPreviewRecord {
+    return {
+        projectId: request.projectId,
+        patterns: request.patternOrder.map((patternId) => {
+            const current = request.patterns[patternId]?.state.history?.value.current;
+            const canvas = current && !('frameId' in current) ? current.canvas : null;
+
+            return {
+                id: patternId,
+                image: canvas
+                    ? createProjectPreviewImage(new ImageData(new Uint8ClampedArray(canvas.bytes), canvas.width, canvas.height))
+                    : null,
+            };
+        }),
+    };
+}
+
 async function persistRequest(request: ProjectSerializeRequest): Promise<ProjectSerializeResponse> {
+    const preview = buildPreview(request);
     const payload = buildPayload(request);
     const buffer = new TextEncoder().encode(JSON.stringify(payload, int32ArrayJsonReplacer)).buffer;
     const meta = await persistProjectSave({
@@ -92,6 +112,7 @@ async function persistRequest(request: ProjectSerializeRequest): Promise<Project
         buffer,
         frames: request.frames,
         keepFrameIds: request.keepFrameIds,
+        preview,
     });
 
     return {id: request.id, meta};

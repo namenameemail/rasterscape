@@ -12,7 +12,7 @@ export function uint8ToBase64(bytes: Uint8Array): string {
 }
 
 export function base64ToUint8(base64: string): Uint8ClampedArray {
-    const binary = atob(base64);
+    const binary = atob(base64.replace(/\s+/g, ''));
     const bytes = new Uint8ClampedArray(binary.length);
 
     for (let i = 0; i < binary.length; i++) {

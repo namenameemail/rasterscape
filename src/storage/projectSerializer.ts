@@ -1,4 +1,8 @@
 import {AppState} from '../store';
+import {EToolType} from '../store/tool/types';
+import {createPatternInitialState} from '../store/patterns/helpers';
+import {historyInit} from '../store/patterns/history/helpers';
+import {createHistoryItem} from './historyFrameId';
 import {PatternService} from '../store/patterns/_service/PatternService';
 import {PatternState} from '../store/patterns/pattern/types';
 import {PatternHistoryItem} from '../store/patterns/history/types';
@@ -173,16 +177,37 @@ export function deserializePattern(serialized: SerializedPattern): PatternState 
     } as PatternState);
 }
 
+const EMPTY_PATTERN_WIDTH = 600;
+const EMPTY_PATTERN_HEIGHT = 400;
+
+function createEmptyPattern(): SerializedPattern {
+    const id = '1';
+    const pattern = createPatternInitialState(id, {
+        history: true,
+        selection: true,
+        repeating: false,
+        width: EMPTY_PATTERN_WIDTH,
+        height: EMPTY_PATTERN_HEIGHT,
+    });
+    const canvas = new ImageData(EMPTY_PATTERN_WIDTH, EMPTY_PATTERN_HEIGHT);
+    const mask = new ImageData(EMPTY_PATTERN_WIDTH, EMPTY_PATTERN_HEIGHT);
+    pattern.history = historyInit(pattern.history!, createHistoryItem(canvas, mask));
+    return serializePattern(pattern);
+}
+
 export function createEmptyProjectPayload(state: AppState): ProjectPayloadV1 {
+    const pattern = createEmptyPattern();
     return {
         version: 1,
-        patternOrder: [],
-        activePatternId: null,
-        patterns: {},
-        changeFunctions: state.changeFunctions,
-        changingValues: state.changingValues,
-        dependencies: state.dependencies,
-        tool: state.tool,
+        patternOrder: [pattern.state.id],
+        activePatternId: pattern.state.id,
+        patterns: {
+            [pattern.state.id]: pattern,
+        },
+        changeFunctions: {functions: {}, functionsConstants: {}, namesList: []},
+        changingValues: {},
+        dependencies: {changeFunctionToPattern: {}, patternToChangeFunction: {}},
+        tool: {current: EToolType.Brush},
         brush: state.brush,
         line: state.line,
         selectTool: state.selectTool,

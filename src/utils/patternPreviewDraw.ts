@@ -1,9 +1,9 @@
-import {imageDataToCanvas} from './canvas/helpers/imageData';
+import {patternsService} from '../store';
+import {getGlContext} from '../gl/GlContext';
+import {fitPreviewRect} from '../storage/projectPreviewImage';
+import {StoredFrameImage} from '../storage/projectsIdb';
 
-export function drawPatternPreview(
-    canvas: HTMLCanvasElement,
-    imageData: ImageData | null | undefined,
-): void {
+export function drawStoredPatternPreview(canvas: HTMLCanvasElement, image: StoredFrameImage | null): void {
     const context = canvas.getContext('2d');
 
     if (!context) {
@@ -12,15 +12,30 @@ export function drawPatternPreview(
 
     context.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (!imageData) {
+    if (image) {
+        context.putImageData(new ImageData(new Uint8ClampedArray(image.bytes), image.width, image.height), 0, 0);
+    }
+}
+
+export function drawLivePatternPreview(canvas: HTMLCanvasElement, patternId: string): void {
+    const context = canvas.getContext('2d');
+    const buffer = patternsService.pattern[patternId]?.canvasService.buffer;
+
+    if (!context) {
         return;
     }
 
-    const ratio = imageData.width / imageData.height;
-    const width = canvas.width * (ratio <= 1 ? ratio : 1);
-    const height = canvas.height * (ratio > 1 ? 1 / ratio : 1);
-    const x = ratio <= 1 ? (canvas.width - width) / 2 : 0;
-    const y = ratio > 1 ? (canvas.height - height) / 2 : 0;
+    context.clearRect(0, 0, canvas.width, canvas.height);
 
-    context.drawImage(imageDataToCanvas(imageData), x, y, width, height);
+    if (!buffer?.width || !buffer.height) {
+        return;
+    }
+
+    if (buffer.isGpuAhead && buffer.texture) {
+        getGlContext().drawPreviewToCanvas(canvas, buffer.texture, buffer.width, buffer.height, false);
+        return;
+    }
+
+    const {x, y, width, height} = fitPreviewRect(buffer.width, buffer.height, canvas.width);
+    context.drawImage(buffer.canvas, x, y, width, height);
 }

@@ -29,7 +29,7 @@ import {
     resumeProjectAutosave,
     scheduleAutosaveRetry,
 } from '../../storage/projectAutosave';
-import {profileAutosave, profileAutosaveAsync} from '../../utils/projectProfile';
+import {profileAsync, profileAutosave, profileAutosaveAsync, profileMark, profileSync} from '../../utils/projectProfile';
 
 const IN_FLIGHT_WAIT_MS = 45000;
 
@@ -232,29 +232,47 @@ const saveBeforeSwitch = () => async (dispatch, getState: () => AppState) => {
     }
 };
 
+const openError = (error: unknown) => error instanceof Error
+    ? {message: error.message, stack: error.stack?.split('\n').slice(0, 8).join('\n')}
+    : {message: String(error)};
+
 export const switchProject = (projectId: string) => async (dispatch, getState: () => AppState) => {
     const {currentProjectId} = getState().projects;
 
     if (currentProjectId === projectId) {
+        profileMark('open.skip', {projectId, reason: 'already current'});
         return;
     }
+
+    profileMark('open.start', {projectId, currentProjectId});
 
     await dispatch(runWithProjectLoader(async () => {
         pauseProjectAutosave();
 
         try {
-            await dispatch(saveBeforeSwitch());
+            await profileAsync('open.saveBefore', () => dispatch(saveBeforeSwitch()));
 
-            const payload = await getProjectPayload(projectId);
+            const payload = await profileAsync('open.payload', () => getProjectPayload(projectId));
             if (!payload) {
                 throw new Error('Project not found');
             }
 
-            dispatch(hydrateEditor(payload));
+            profileMark('open.payload.ready', {
+                projectId,
+                version: payload.version,
+                patterns: payload.patternOrder.length,
+                patternIds: payload.patternOrder,
+            });
+
+            profileSync('open.hydrate', () => dispatch(hydrateEditor(payload)));
             dispatch(setCurrentProject(projectId));
             markProjectClean(dispatch);
             setStoredCurrentProjectId(projectId);
             dispatch(setProjectsPanelOpen(false));
+            profileMark('open.done', {projectId});
+        } catch (error) {
+            profileMark('open.failed', {projectId, ...openError(error)});
+            throw error;
         } finally {
             resumeProjectAutosave();
         }

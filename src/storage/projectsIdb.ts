@@ -1,10 +1,11 @@
 import {ProjectMeta} from './projectTypes';
 
 export const DB_NAME = 'rasterscape-projects';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 export const STORE_NAME = 'projects';
 export const FRAMES_STORE = 'frames';
 export const FRAMES_PROJECT_INDEX = 'projectId';
+export const PREVIEWS_STORE = 'previews';
 
 export interface ProjectRecord extends ProjectMeta {
     payload: ArrayBuffer
@@ -21,6 +22,14 @@ export type ProjectFrameRecord = {
     frameId: string
     canvas: StoredFrameImage | null
     mask: StoredFrameImage | null
+}
+
+export type ProjectPreviewRecord = {
+    projectId: string
+    patterns: {
+        id: string
+        image: StoredFrameImage | null
+    }[]
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -59,6 +68,10 @@ export function openDb(): Promise<IDBDatabase> {
                 const frames = db.createObjectStore(FRAMES_STORE, {keyPath: ['projectId', 'frameId']});
                 frames.createIndex(FRAMES_PROJECT_INDEX, 'projectId', {unique: false});
             }
+
+            if (!db.objectStoreNames.contains(PREVIEWS_STORE)) {
+                db.createObjectStore(PREVIEWS_STORE, {keyPath: 'projectId'});
+            }
         };
 
         request.onsuccess = () => resolve(request.result);
@@ -93,6 +106,58 @@ export async function getProjectFrame(
     });
     await txDone(tx);
     return record || null;
+}
+
+export async function getProjectRecord(projectId: string): Promise<ProjectRecord | null> {
+    const db = await openDb();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const request = tx.objectStore(STORE_NAME).get(projectId);
+    const record = await new Promise<ProjectRecord | undefined>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result as ProjectRecord | undefined);
+        request.onerror = () => reject(request.error);
+    });
+    await txDone(tx);
+    return record || null;
+}
+
+export async function getProjectPreview(projectId: string): Promise<ProjectPreviewRecord | null> {
+    const db = await openDb();
+    const tx = db.transaction(PREVIEWS_STORE, 'readonly');
+    const request = tx.objectStore(PREVIEWS_STORE).get(projectId);
+    const record = await new Promise<ProjectPreviewRecord | undefined>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result as ProjectPreviewRecord | undefined);
+        request.onerror = () => reject(request.error);
+    });
+    await txDone(tx);
+    return record || null;
+}
+
+export async function putProjectPreview(record: ProjectPreviewRecord): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction(PREVIEWS_STORE, 'readwrite');
+    tx.objectStore(PREVIEWS_STORE).put(record);
+    await txDone(tx);
+}
+
+export async function putProjectPreviewIfMissing(record: ProjectPreviewRecord): Promise<ProjectPreviewRecord> {
+    const db = await openDb();
+    const tx = db.transaction(PREVIEWS_STORE, 'readwrite');
+    const store = tx.objectStore(PREVIEWS_STORE);
+    const request = store.get(record.projectId);
+    const stored = await new Promise<ProjectPreviewRecord>((resolve, reject) => {
+        request.onsuccess = () => {
+            const existing = request.result as ProjectPreviewRecord | undefined;
+            if (existing) {
+                resolve(existing);
+                return;
+            }
+            store.put(record);
+            resolve(record);
+        };
+        request.onerror = () => reject(request.error);
+    });
+    await txDone(tx);
+    return stored;
 }
 
 export async function listProjectFrames(projectId: string): Promise<ProjectFrameRecord[]> {

@@ -6,6 +6,7 @@ import {setActivePattern, stopPatternDeleteHold} from '../activePattern';
 import {createEmptyProjectPayload, deserializeProjectPayload} from '../../storage/projectSerializer';
 import {ProjectPayloadV1} from '../../storage/projectTypes';
 import {EProjectsAction} from './consts';
+import {profileMark} from '../../utils/projectProfile';
 
 export function unloadAllPatternServices(): void {
     Object.keys(patternsService.pattern).forEach((id) => {
@@ -54,10 +55,26 @@ export function syncPatternServicesFromState(patterns: PatternsState, state: App
 }
 
 export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch, getState: () => AppState) => {
+    profileMark('open.hydrate.unload');
     unloadAllPatternServices();
     dispatch(stopPatternDeleteHold());
 
     const restored = deserializeProjectPayload(payload);
+    profileMark('open.hydrate.restored', {
+        activePatternId: restored.activePatternId,
+        patterns: Object.keys(restored.patterns).map((id) => {
+            const pattern = restored.patterns[id];
+            const current = pattern.history?.value?.current;
+            return {
+                id,
+                w: pattern.width,
+                h: pattern.height,
+                history: !!pattern.history,
+                canvas: !!current?.canvasImageData,
+                mask: !!current?.maskImageData,
+            };
+        }),
+    });
 
     dispatch({
         type: EPatternsAction.REPLACE_ALL,
@@ -82,6 +99,7 @@ export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch, getState:
     });
 
     dispatch(setActivePattern(restored.activePatternId));
+    profileMark('open.hydrate.synced', {activePatternId: restored.activePatternId});
 };
 
 export {createEmptyProjectPayload};

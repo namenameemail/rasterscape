@@ -1,81 +1,74 @@
 import * as React from 'react';
 import {useTranslation} from 'react-i18next';
-import {AppState} from '../../store';
-import {getProjectPayload} from '../../storage/projectsDb';
-import {
-    getPatternPreviewsFromLivePatterns,
-    getPatternPreviewsFromPayload,
-    ProjectPatternPreview,
-} from '../../storage/projectPatternPreviews';
-import {drawPatternPreview} from '../../utils/patternPreviewDraw';
+import {patternsService} from '../../store';
+import {loadProjectPreview} from '../../storage/projectPreviewClient';
+import {PROJECT_PREVIEW_SIZE} from '../../storage/projectPreviewImage';
+import {ProjectPreviewRecord} from '../../storage/projectsIdb';
+import {drawLivePatternPreview, drawStoredPatternPreview} from '../../utils/patternPreviewDraw';
 
-const PREVIEW_SIZE = 36;
+type PreviewItem = ProjectPreviewRecord['patterns'][number];
 
 export interface ProjectPatternPreviewsProps {
     projectId: string
     isCurrentProject: boolean
-    livePatterns?: AppState['patterns']
 }
 
 export const ProjectPatternPreviews: React.FC<ProjectPatternPreviewsProps> = ({
     projectId,
     isCurrentProject,
-    livePatterns,
 }) => {
     const {t} = useTranslation('common');
-    const [previews, setPreviews] = React.useState<ProjectPatternPreview[]>([]);
-    const [loaded, setLoaded] = React.useState(isCurrentProject && !!livePatterns);
+    const [previews, setPreviews] = React.useState<PreviewItem[] | null>(null);
     const canvasRefs = React.useRef(new Map<string, HTMLCanvasElement>());
 
     React.useEffect(() => {
-        if (isCurrentProject && livePatterns) {
-            setPreviews(getPatternPreviewsFromLivePatterns(livePatterns));
-            setLoaded(true);
+        if (isCurrentProject) {
+            setPreviews(Object.keys(patternsService.pattern).map(id => ({id, image: null})));
             return;
         }
 
         let cancelled = false;
-        setLoaded(false);
+        setPreviews(null);
 
-        getProjectPayload(projectId).then((payload) => {
-            if (cancelled) {
-                return;
+        loadProjectPreview(projectId).then((record) => {
+            if (!cancelled) {
+                setPreviews(record?.patterns ?? []);
             }
-
-            setPreviews(payload ? getPatternPreviewsFromPayload(payload) : []);
-            setLoaded(true);
         });
 
         return () => {
             cancelled = true;
         };
-    }, [projectId, isCurrentProject, livePatterns]);
+    }, [projectId, isCurrentProject]);
 
-    React.useEffect(() => {
-        previews.forEach(({id, imageData}) => {
+    React.useLayoutEffect(() => {
+        previews?.forEach(({id, image}) => {
             const canvas = canvasRefs.current.get(id);
 
-            if (canvas) {
-                drawPatternPreview(canvas, imageData);
+            if (!canvas) {
+                return;
+            }
+
+            if (isCurrentProject) {
+                drawLivePatternPreview(canvas, id);
+            } else {
+                drawStoredPatternPreview(canvas, image);
             }
         });
-    }, [previews]);
+    }, [previews, isCurrentProject]);
 
     const setCanvasRef = React.useCallback((patternId: string, canvas: HTMLCanvasElement | null) => {
         if (canvas) {
             canvasRefs.current.set(patternId, canvas);
-            const preview = previews.find(item => item.id === patternId);
-            drawPatternPreview(canvas, preview?.imageData);
-            return;
+        } else {
+            canvasRefs.current.delete(patternId);
         }
+    }, []);
 
-        canvasRefs.current.delete(patternId);
-    }, [previews]);
-
-    if (!previews.length) {
+    if (!previews?.length) {
         return (
             <div className="projects-panel-item-previews">
-                {loaded && (
+                {previews && (
                     <span className="projects-panel-item-previews-empty">
                         {t('projects.noPatterns')}
                     </span>
@@ -90,8 +83,8 @@ export const ProjectPatternPreviews: React.FC<ProjectPatternPreviewsProps> = ({
                 <canvas
                     key={id}
                     className="projects-panel-item-preview"
-                    width={PREVIEW_SIZE}
-                    height={PREVIEW_SIZE}
+                    width={PROJECT_PREVIEW_SIZE}
+                    height={PROJECT_PREVIEW_SIZE}
                     ref={(canvas) => setCanvasRef(id, canvas)}
                 />
             ))}

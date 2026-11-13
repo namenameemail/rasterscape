@@ -52,6 +52,10 @@ export function setProfileSet(setId: ProfileSetId): void {
 }
 
 export function matchesProfileSet(name: string, setId: ProfileSetId = getProfileSet()): boolean {
+    if (name.startsWith('projects.open')) {
+        return true
+    }
+
     if (setId === 'all') {
         return true
     }

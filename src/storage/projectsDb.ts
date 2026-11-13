@@ -10,15 +10,18 @@ import {
     SerializedPatternHistoryItem,
 } from './projectTypes';
 import {encodeRawImage} from '../utils/imageDataBinary';
-import type {RawStoredImageData as CodecRawImage} from '../utils/imageDataCodec';
+import {profileMark} from '../utils/projectProfile';
+import {copyPixelBytes, type RawStoredImageData as CodecRawImage} from '../utils/imageDataCodec';
 import {
     FRAMES_PROJECT_INDEX,
     FRAMES_STORE,
+    PREVIEWS_STORE,
     STORE_NAME,
     StoredFrameImage,
     ProjectFrameRecord,
     ProjectRecord,
     frameBytesSize,
+    getProjectPreview,
     listProjectFrames,
     openDb,
     putProjectBuffer,
@@ -89,6 +92,7 @@ export async function resolveProjectPayloadFrames(
     projectId: string,
 ): Promise<ProjectPayloadV1> {
     const frames = await listProjectFrames(projectId);
+    profileMark('open.frames', {projectId, frames: frames.length});
     const byId = new Map(frames.map(frame => [frame.frameId, frame]));
 
     const resolveItem = (
@@ -159,8 +163,9 @@ export function encodeResolvedPayloadForExport(payload: ProjectPayloadV1): Proje
             return image;
         }
 
-        if (image.bytes instanceof ArrayBuffer) {
-            return encodeRawImage(image.width, image.height, image.bytes);
+        const pixels = copyPixelBytes(image.bytes);
+        if (pixels) {
+            return encodeRawImage(image.width, image.height, pixels.buffer);
         }
 
         return image;
@@ -220,12 +225,27 @@ export function encodeResolvedPayloadForExport(payload: ProjectPayloadV1): Proje
 }
 
 export async function getProjectPayload(id: string): Promise<ProjectPayloadV1 | null> {
+    profileMark('open.record.start', {projectId: id});
     const record = await getProject(id);
     if (!record) {
+        profileMark('open.record.missing', {projectId: id});
         return null;
     }
 
+    profileMark('open.record.ready', {
+        projectId: id,
+        name: record.name,
+        bytes: record.payload.byteLength,
+        sizeBytes: record.sizeBytes,
+    });
+
     const payload = decodePayload(record.payload);
+    profileMark('open.decode', {
+        projectId: id,
+        version: payload.version,
+        patterns: payload.patternOrder.length,
+    });
+
     return resolveProjectPayloadFrames(payload, id);
 }
 
@@ -240,8 +260,9 @@ export async function putProject(
 
 export async function deleteProject(id: string): Promise<void> {
     const db = await openDb();
-    const tx = db.transaction([STORE_NAME, FRAMES_STORE], 'readwrite');
+    const tx = db.transaction([STORE_NAME, FRAMES_STORE, PREVIEWS_STORE], 'readwrite');
     tx.objectStore(STORE_NAME).delete(id);
+    tx.objectStore(PREVIEWS_STORE).delete(id);
 
     const index = tx.objectStore(FRAMES_STORE).index(FRAMES_PROJECT_INDEX);
     const listReq = index.getAll(id);
@@ -266,12 +287,17 @@ export async function duplicateProject(id: string, newName: string): Promise<Pro
     }
 
     const frames = await listProjectFrames(id);
+    const preview = await getProjectPreview(id);
     const newId = createProjectId();
     const framesBytes = frames.reduce((sum, frame) => sum + frameBytesSize(frame), 0);
 
     const db = await openDb();
-    const tx = db.transaction([STORE_NAME, FRAMES_STORE], 'readwrite');
+    const tx = db.transaction([STORE_NAME, FRAMES_STORE, PREVIEWS_STORE], 'readwrite');
     const framesStore = tx.objectStore(FRAMES_STORE);
+
+    if (preview) {
+        tx.objectStore(PREVIEWS_STORE).put({...preview, projectId: newId});
+    }
 
     for (const frame of frames) {
         framesStore.put({
