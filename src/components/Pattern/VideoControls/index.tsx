@@ -2,7 +2,7 @@ import * as React from 'react'
 import { VideoParams, VideoSourceType, VolumeBackground } from '../../../store/patterns/video/types'
 import { SelectDrop } from '../../_shared/buttons/complex/SelectDrop'
 import { connect, MapDispatchToProps, MapStateToProps } from 'react-redux'
-import { AppState } from '../../../store'
+import { AppState, patternsService } from '../../../store'
 import { ChangeFunctionConstants, ECFType } from '../../../store/changeFunctions/types'
 import {
 
@@ -447,6 +447,7 @@ export class VideoControlsComponent extends React.PureComponent<VideoControlsPro
                         </ButtonHK>
                         <VideoTimeline
                             patternId={patternId}
+                            videoService={patternsService.pattern[patternId]?.videoService}
                             disabled={videoDisabled || !sourceFileName}
                         />
                     </div>

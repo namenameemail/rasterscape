@@ -1,29 +1,35 @@
 import * as React from 'react';
 import {useTranslation} from 'react-i18next';
-import {patternsService} from '../../store';
+import {PatternsState} from '../../store/patterns/types';
 import {loadProjectPreview} from '../../storage/projectPreviewClient';
 import {PROJECT_PREVIEW_SIZE} from '../../storage/projectPreviewImage';
 import {ProjectPreviewRecord} from '../../storage/projectsIdb';
-import {drawLivePatternPreview, drawStoredPatternPreview} from '../../utils/patternPreviewDraw';
+import {drawLivePatternPreview, drawStoredPatternPreview, LivePreviewBuffer} from '../../utils/patternPreviewDraw';
 
 type PreviewItem = ProjectPreviewRecord['patterns'][number];
 
 export interface ProjectPatternPreviewsProps {
     projectId: string
     isCurrentProject: boolean
+    patterns: PatternsState
+    liveBuffer: (patternId: string) => LivePreviewBuffer | undefined
 }
 
 export const ProjectPatternPreviews: React.FC<ProjectPatternPreviewsProps> = ({
     projectId,
     isCurrentProject,
+    patterns,
+    liveBuffer,
 }) => {
     const {t} = useTranslation('common');
     const [previews, setPreviews] = React.useState<PreviewItem[] | null>(null);
     const canvasRefs = React.useRef(new Map<string, HTMLCanvasElement>());
+    const patternsRef = React.useRef(patterns);
+    patternsRef.current = patterns;
 
     React.useEffect(() => {
         if (isCurrentProject) {
-            setPreviews(Object.keys(patternsService.pattern).map(id => ({id, image: null})));
+            setPreviews(Object.keys(patternsRef.current).map(id => ({id, image: null})));
             return;
         }
 
@@ -50,12 +56,12 @@ export const ProjectPatternPreviews: React.FC<ProjectPatternPreviewsProps> = ({
             }
 
             if (isCurrentProject) {
-                drawLivePatternPreview(canvas, id);
+                drawLivePatternPreview(canvas, liveBuffer(id));
             } else {
                 drawStoredPatternPreview(canvas, image);
             }
         });
-    }, [previews, isCurrentProject]);
+    }, [previews, isCurrentProject, liveBuffer]);
 
     const setCanvasRef = React.useCallback((patternId: string, canvas: HTMLCanvasElement | null) => {
         if (canvas) {

@@ -1,12 +1,14 @@
 import * as React from 'react'
 import { connect, MapDispatchToProps, MapStateToProps } from 'react-redux'
-import { AppState, patternsService } from '../../../../store'
+import { AppState } from '../../../../store'
+import { PatternVideoService } from '../../../../store/patterns/_service/patternServices/PatternVideoService'
 import { setVideoFileLoopRange } from '../../../../store/patterns/video/actions'
 import { getVideoState } from '../../../../store/patterns/video/helpers'
 import './styles.scss'
 
 export type VideoTimelineOwnProps = {
     patternId: string
+    videoService?: PatternVideoService
     disabled?: boolean
 }
 
@@ -52,6 +54,7 @@ const normFromClientX = (el: HTMLElement, clientX: number): number => {
 
 const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
     patternId,
+    videoService,
     disabled,
     loopIn,
     loopOut,
@@ -66,8 +69,6 @@ const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
     const [localIn, setLocalIn] = React.useState<number | null>(null)
     const [localOut, setLocalOut] = React.useState<number | null>(null)
 
-    const videoService = () => patternsService.pattern[patternId]?.videoService
-
     const viewIn = localIn ?? loopIn
     const viewOut = localOut ?? loopOut
 
@@ -78,8 +79,8 @@ const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
             return
         }
         pendingSeek.current = null
-        videoService()?.setSourceFileCurrentTime(t)
-    }, [patternId])
+        videoService?.setSourceFileCurrentTime(t)
+    }, [videoService])
 
     const queueSeek = React.useCallback((time: number) => {
         pendingSeek.current = time
@@ -90,15 +91,14 @@ const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
     }, [flushSeek])
 
     const sync = React.useCallback(() => {
-        const vs = videoService()
-        if (!vs) {
+        if (!videoService) {
             return
         }
         if (!drag.current) {
-            setCurrentTime(vs.getSourceFileCurrentTime())
+            setCurrentTime(videoService.getSourceFileCurrentTime())
         }
-        setDuration(vs.getSourceFileDuration())
-    }, [patternId])
+        setDuration(videoService.getSourceFileDuration())
+    }, [videoService])
 
     React.useEffect(() => {
         let raf = 0
@@ -119,8 +119,8 @@ const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
         if (drag.current === 'in' || drag.current === 'out') {
             return
         }
-        videoService()?.setSourceFileLoopRange(loopIn, loopOut)
-    }, [patternId, loopIn, loopOut])
+        videoService?.setSourceFileLoopRange(loopIn, loopOut)
+    }, [videoService, loopIn, loopOut])
 
     const onPointerDownTrack = (e: React.PointerEvent<HTMLDivElement>) => {
         if (disabled || !trackRef.current || duration <= 0) {
@@ -157,11 +157,11 @@ const VideoTimelineComponent: React.FC<VideoTimelineProps> = ({
         if (drag.current === 'in') {
             const next = Math.min(n, viewOut - 0.01)
             setLocalIn(next)
-            videoService()?.setSourceFileLoopRange(next, viewOut)
+            videoService?.setSourceFileLoopRange(next, viewOut)
         } else {
             const next = Math.max(n, viewIn + 0.01)
             setLocalOut(next)
-            videoService()?.setSourceFileLoopRange(viewIn, next)
+            videoService?.setSourceFileLoopRange(viewIn, next)
         }
     }
 

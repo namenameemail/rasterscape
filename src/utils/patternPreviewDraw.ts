@@ -1,7 +1,14 @@
-import {patternsService} from '../store';
 import {getGlContext} from '../gl/GlContext';
 import {fitPreviewRect} from '../storage/projectPreviewImage';
 import {StoredFrameImage} from '../storage/projectsIdb';
+
+export type LivePreviewBuffer = {
+    width: number
+    height: number
+    canvas: CanvasImageSource
+    isGpuAhead: boolean
+    texture: WebGLTexture | null
+}
 
 export function drawStoredPatternPreview(canvas: HTMLCanvasElement, image: StoredFrameImage | null): void {
     const context = canvas.getContext('2d');
@@ -17,9 +24,8 @@ export function drawStoredPatternPreview(canvas: HTMLCanvasElement, image: Store
     }
 }
 
-export function drawLivePatternPreview(canvas: HTMLCanvasElement, patternId: string): void {
+export function drawLivePatternPreview(canvas: HTMLCanvasElement, buffer?: LivePreviewBuffer): void {
     const context = canvas.getContext('2d');
-    const buffer = patternsService.pattern[patternId]?.canvasService.buffer;
 
     if (!context) {
         return;

@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 21:48 — [3.05 экраны](tech-debt/03-store-boundary/done/05-screens.md)
 - 2026-11-23 21:43 — [3.04 сосед у платформера](tech-debt/03-store-boundary/done/04-platformer.md)
 - 2026-11-23 21:42 — [3.03 сосед у видео](tech-debt/03-store-boundary/done/03-video.md)
 - 2026-11-23 21:20 — [3.02 сосед у кисти и линии](tech-debt/03-store-boundary/done/02-brush-line.md)

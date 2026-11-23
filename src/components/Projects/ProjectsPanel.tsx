@@ -4,6 +4,8 @@ import cn from 'classnames';
 import {connect, MapDispatchToProps, MapStateToProps} from 'react-redux';
 import {withTranslation, WithTranslation} from 'react-i18next';
 import {AppState} from '../../store';
+import {PatternsState} from '../../store/patterns/types';
+import {neighborBuffer} from '../../store/patterns/_service/neighborPattern';
 import {Button, ButtonEventData} from '../_shared/buttons/simple/Button';
 import {formatBytes, formatProjectUpdatedAt, formatProjectsStoragePercentValue, getProjectsStoragePercent} from '../../utils/formatBytes';
 import {estimateStorage} from '../../storage/projectsDb';
@@ -28,6 +30,7 @@ export interface ProjectsPanelStateProps {
     list: ProjectMeta[]
     currentProjectId: string | null
     isSaving: boolean
+    patterns: PatternsState
 }
 
 export interface ProjectsPanelActionProps {
@@ -56,6 +59,7 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
         list,
         currentProjectId,
         isSaving,
+        patterns,
         switchProject,
         createProject,
         renameProject,
@@ -303,6 +307,8 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
                                         <ProjectPatternPreviews
                                             projectId={item.id}
                                             isCurrentProject={item.id === currentProjectId}
+                                            patterns={patterns}
+                                            liveBuffer={neighborBuffer}
                                         />
                                         <div className="projects-panel-item-meta">
                                             {renamingId === item.id ? (
@@ -355,6 +361,7 @@ const mapStateToProps: MapStateToProps<ProjectsPanelStateProps, ProjectsPanelOwn
     list: state.projects.list,
     currentProjectId: state.projects.currentProjectId,
     isSaving: state.projects.isSaving,
+    patterns: state.patterns,
 });
 
 const mapDispatchToProps: MapDispatchToProps<ProjectsPanelActionProps, ProjectsPanelOwnProps> = {
