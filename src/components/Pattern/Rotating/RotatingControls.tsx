@@ -1,6 +1,6 @@
 
 import * as React from "react";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {RotationValue} from "../../../store/patterns/rotating/types";
 import './rotatingControls.scss';
@@ -8,8 +8,8 @@ import {withTranslation, WithTranslation} from "react-i18next";
 import {setRotation} from "../../../store/patterns/rotating/actions";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
-import {buttonNumberHelpWrapper} from "../../tutorial/ButtonNumberHelpWrapper";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
+import {ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
 
 export interface RotationControlsStateProps {
     rotation: RotationValue | undefined
@@ -30,47 +30,45 @@ export interface RotationControlsState {
 
 }
 
-const angleRange = [0, 360] as [number, number];
+const angleRange: [number, number] = [0, 360]
 const angleText = (value: number) => value.toFixed(0) + '°';
-const angleValueD = ValueD.VerticalLinear(0.2);
 
-const offsetRange = [-1000, 1000] as [number, number];
-const offsetValueD = ValueD.VerticalLinear(0.1);
+const offsetRange: [number, number] = [-1000, 1000]
 
-const angleHelp = buttonNumberHelpWrapper({message: 'patternRotating.angle'});
-const offsetXHelp = buttonNumberHelpWrapper({message: 'patternRotating.offsetX'});
-const offsetYHelp = buttonNumberHelpWrapper({message: 'patternRotating.offsetY'});
-const centerOffsetXHelp = buttonNumberHelpWrapper({message: 'patternRotating.centerOffsetY'});
-const centerOffsetYHelp = buttonNumberHelpWrapper({message: 'patternRotating.centerOffsetY'});
+const offsetName = (name?: string): name is 'xc' | 'yc' | 'xd' | 'yd' =>
+    name === 'xc' || name === 'yc' || name === 'xd' || name === 'yd'
 
 export class RotationControlsComponent extends React.PureComponent<RotationControlsProps, RotationControlsState> {
 
-    handleAngleChange = ({value: angle}) => {
+    handleAngleChange = (data?: ButtonNumberEventData) => {
         const {setRotation, rotation, patternId} = this.props;
-        setRotation(patternId, {...rotation, angle})
+        if (!rotation || !data || typeof data.value !== 'number') return
+        setRotation(patternId, {...rotation, angle: data.value})
     };
 
-    handleOffsetChange = ({value, name}) => {
+    handleOffsetChange = (data?: ButtonNumberEventData) => {
         const {setRotation, rotation, patternId} = this.props;
+        if (!rotation || !data || !offsetName(data.name) || typeof data.value !== 'number') return
         setRotation(patternId, {
             ...rotation, offset: {
                 ...rotation.offset,
-                [name]: value
+                [data.name]: data.value
             }
         })
     };
 
-    handleRotateDrawAreaElementChange = (data) => {
-        const {selected} = data;
+    handleRotateDrawAreaElementChange = (data?: ButtonSelectEventData) => {
         const {setRotation, rotation, patternId} = this.props;
+        if (!rotation || !data) return
         setRotation(patternId, {
             ...rotation,
-            rotateDrawAreaElement: !selected,
+            rotateDrawAreaElement: !data.selected,
         })
     };
 
     handleMouseDown = () => {
         const {setRotation, rotation, patternId} = this.props;
+        if (!rotation) return
         setRotation(patternId, {
             ...rotation,
             changing: true
@@ -78,6 +76,7 @@ export class RotationControlsComponent extends React.PureComponent<RotationContr
     };
     handleMouseUp = () => {
         const {setRotation, rotation, patternId} = this.props;
+        if (!rotation) return
         setRotation(patternId, {
             ...rotation,
             changing: false
@@ -85,7 +84,9 @@ export class RotationControlsComponent extends React.PureComponent<RotationContr
     };
 
     render() {
-        const {angle, offset, rotateDrawAreaElement} = this.props.rotation;
+        const rotation = this.props.rotation
+        if (!rotation) return null
+        const {angle, offset, rotateDrawAreaElement} = rotation;
         const {patternId} = this.props;
         return (
             <div className={'rotating-controls'}>

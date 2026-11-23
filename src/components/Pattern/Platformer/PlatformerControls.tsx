@@ -21,7 +21,8 @@ import {ButtonHK} from '../../_shared/buttons/hotkeyed/ButtonHK'
 import {ButtonNumberCF} from '../../_shared/buttons/hotkeyed/ButtonNumberCF'
 import {HoverPatternSelect} from '../HoverPatternSelect'
 import {SelectDrop} from '../../_shared/buttons/complex/SelectDrop'
-import {isMeDrawer} from '../../../store/patterns/room/helpers'
+import {SelectButtonsEventData} from '../../_shared/buttons/complex/SelectButtons'
+import {isEnum} from '../../Tools/isEnum'
 import './platformerControls.scss'
 
 export interface PlatformerControlsStateProps {
@@ -56,12 +57,12 @@ export interface PlatformerControlsProps
 
 const backgroundFitItems = Object.values(PlatformerBackgroundFit)
 
-const playerWidthRange = [4, 128] as [number, number]
-const playerHeightRange = [4, 128] as [number, number]
-const gravityRange = [0, 3] as [number, number]
-const jumpForceRange = [1, 30] as [number, number]
-const moveSpeedRange = [1, 20] as [number, number]
-const collisionThresholdRange = [1, 255] as [number, number]
+const playerWidthRange: [number, number] = [4, 128]
+const playerHeightRange: [number, number] = [4, 128]
+const gravityRange: [number, number] = [0, 3]
+const jumpForceRange: [number, number] = [1, 30]
+const moveSpeedRange: [number, number] = [1, 20]
+const collisionThresholdRange: [number, number] = [1, 255]
 
 export class PlatformerControlsComponent extends React.PureComponent<PlatformerControlsProps> {
 
@@ -110,8 +111,9 @@ export class PlatformerControlsComponent extends React.PureComponent<PlatformerC
         }
     }
 
-    handleChangeBackgroundFit = ({value}: { value: PlatformerBackgroundFit }) => {
-        this.props.setBackgroundFit(this.props.patternId, value)
+    handleChangeBackgroundFit = (data?: SelectButtonsEventData) => {
+        if (!data || !isEnum(data.value, PlatformerBackgroundFit)) return
+        this.props.setBackgroundFit(this.props.patternId, data.value)
     }
 
     backgroundFitGetValue = (id: PlatformerBackgroundFit) => id

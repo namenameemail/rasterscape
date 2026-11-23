@@ -4,7 +4,7 @@ import classnames from 'classnames'
 export interface InputNumberProps {
 
     min?: number
-    max?: number
+    max?: number | null
     step?: number
     value?: number
     delay?: number
@@ -88,7 +88,7 @@ export const InputNumber: React.FC<InputNumberProps> = (props) => {
             type="number"
             step={step}
             min={min}
-            max={max}
+            max={max ?? undefined}
             value={_value}
             onBlur={blurHandler}
             onChange={changeHandler}

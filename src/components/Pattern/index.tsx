@@ -10,8 +10,8 @@ import {MaskParams} from "../../store/patterns/mask/types";
 import {RotationValue} from "../../store/patterns/rotating/types";
 import {ImportParams} from "../../store/patterns/import/types";
 import {PatternConfig, UpdateOptions} from "../../store/patterns/pattern/types";
-import {StoreState} from "../../store/patterns/store/types";
 import {Segments, SelectionState} from "../../store/patterns/selection/types";
+import {getSelectionState} from "../../store/patterns/selection/helpers";
 import {VideoControls} from "./VideoControls";
 import {withTranslation, WithTranslation} from "react-i18next";
 import {File} from "../_shared/File/File";
@@ -33,6 +33,7 @@ import {readImageFile} from "../_shared/File/helpers";
 import {setDrawer} from "../../store/patterns/room/actions";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 import {HiddenScroll} from "../_shared/HiddenScroll";
+import {ButtonSelectEventData} from "../_shared/buttons/simple/ButtonSelect";
 
 export interface PatternComponentStateProps {
 
@@ -59,27 +60,27 @@ export interface PatternComponentStateProps {
 
 export interface PatternComponentActionProps {
 
-    updateImage(options: UpdateOptions)
+    updateImage(options: UpdateOptions): void
 
-    updateMask(id: string, imageData?: ImageData)
+    updateMask(id: string, imageData?: ImageData): void
 
-    editConfig(id: string, config: PatternConfig)
+    editConfig(id: string, config: PatternConfig): void
 
-    setImportParams(id: string, value: ImportParams)
+    setImportParams(id: string, value: ImportParams): void
 
-    doublePattern(id: string)
+    doublePattern(id: string): void
 
-    createPatternFromSelection(id: string)
+    createPatternFromSelection(id: string): void
 
-    cutPatternBySelection(id: string)
+    cutPatternBySelection(id: string): void
 
-    setDemonstrationEnabled(id: string, enabled: boolean)
+    setDemonstrationEnabled(id: string, enabled: boolean): void
 
-    setDrawer(patternId: string, persist?: boolean)
+    setDrawer(patternId: string, persist?: boolean): void
 
-    bindCanvas(patternId: string, canvas?: HTMLCanvasElement)
+    bindCanvas(patternId: string, canvas?: HTMLCanvasElement): void
 
-    bindMaskCanvas(patternId: string, canvas?: HTMLCanvasElement)
+    bindMaskCanvas(patternId: string, canvas?: HTMLCanvasElement): void
 }
 
 export interface PatternComponentOwnProps {
@@ -92,27 +93,27 @@ export interface PatternComponentProps extends PatternComponentStateProps, Patte
 
     onSelectionChange(id: string, selectionValue: Segments, bBox: SVGRect | null): void
 
-    onRemove(id: string)
+    onRemove(id: string): void
 
-    onSetWidth(id: string, width: number)
+    onSetWidth(id: string, width: number): void
 
-    onSetHeight(id: string, height: number)
+    onSetHeight(id: string, height: number): void
 
 
-    onLoad(id: string, image)
+    onLoad(id: string, image: HTMLImageElement): void
 
-    onSave(id: string)
+    onSave(id: string): void
 }
 
 export interface PatternComponentState {
-    error?
+    error?: Error
 }
 
 const inputNumberProps = {min: 0, max: null, step: 1, delay: 1000, notZero: true};
 
 export class PatternComponent extends React.PureComponent<PatternComponentProps, PatternComponentState> {
 
-    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    componentDidCatch(error: Error, _errorInfo: React.ErrorInfo) {
         console.log(error);
         this.setState({error});
     }
@@ -134,7 +135,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
 
     handleDouble = () => this.props.doublePattern(this.props.id);
 
-    handleSetWidth = newWidth => {
+    handleSetWidth = (newWidth: number) => {
         const {onSetWidth, width, id} = this.props;
         if (width !== newWidth) {
             if (newWidth)
@@ -144,7 +145,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
         }
     };
 
-    handleSetHeight = newHeight => {
+    handleSetHeight = (newHeight: number) => {
         const {onSetHeight, height, id} = this.props;
         if (height !== newHeight) {
             onSetHeight(id, newHeight)
@@ -152,25 +153,32 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
     };
 
 
-    handleConfigToggle = (data) => {
+    handleConfigToggle = (data?: ButtonSelectEventData) => {
+        if (!data) return
+        const name = data.name
+        if (
+            name !== 'history' && name !== 'store' && name !== 'selection' && name !== 'mask'
+            && name !== 'rotation' && name !== 'repeating' && name !== 'video' && name !== 'room'
+            && name !== 'blur' && name !== 'platformer'
+        ) return
         this.props.editConfig(this.props.id, {
             ...this.props.config,
-            [data.name]: !data.selected
+            [name]: !data.selected
         })
     };
 
-    handleLoad = (image) => {
+    handleLoad = (image: HTMLImageElement) => {
         this.props.onLoad(this.props.id, image)
     };
     handleSave = () => {
         this.props.onSave(this.props.id)
     };
-    handleFitChange = (data) => {
+    handleFitChange = (data?: ButtonSelectEventData) => {
+        if (!data) return
         const {importParams, id} = this.props;
-        const {selected} = data;
         this.props.setImportParams(id, {
             ...importParams,
-            fit: !selected
+            fit: !data.selected
         });
     };
 
@@ -188,7 +196,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
         setDemonstrationEnabled?.(id, false);
     };
 
-    handleDropFiles = async (files) => {
+    handleDropFiles = async (files: FileList) => {
         const {onLoad, id} = this.props;
         const image = await readImageFile(files?.[0]);
 
@@ -449,15 +457,15 @@ const mapStateToProps: MapStateToProps<PatternComponentStateProps, PatternCompon
     const pattern = state.patterns[id];
     return {
         error: pattern.error,
-        importParams: pattern.import.params,
-        meDrawer: !pattern.room?.value?.connected || pattern.room?.value?.meDrawer,
+        importParams: pattern.import?.params ?? {fit: false},
+        meDrawer: !pattern.room?.value?.connected || !!pattern.room?.value?.meDrawer,
         config: pattern.config,
         width: pattern.width,
         height: pattern.height,
-        selection: pattern?.selection,
-        rotation: pattern.config.rotation ? pattern?.rotation?.value : null,
-        demonstration: pattern?.demonstration?.value?.enabled,
-        persistDrawer: pattern?.room?.value?.persistMeDrawer,
+        selection: pattern.selection ?? getSelectionState(),
+        rotation: pattern.config.rotation ? pattern.rotation?.value : undefined,
+        demonstration: pattern.demonstration?.value?.enabled ?? false,
+        persistDrawer: pattern.room?.value?.persistMeDrawer ?? false,
         autofocus: state.hotkeys.autofocus,
         autoblur: state.hotkeys.autoblur,
     }

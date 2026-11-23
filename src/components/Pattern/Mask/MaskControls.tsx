@@ -6,14 +6,14 @@ import {AppState} from "../../../store";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
 import {setMaskParams} from "../../../store/patterns/mask/actions";
 import {MaskParams} from "../../../store/patterns/mask/types";
-import {coordHelper2} from "../../Area/canvasPosition.servise";
+import {ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
 
 export interface MaskControlsStateProps {
     params: MaskParams
 }
 
 export interface MaskControlsActionProps {
-    setMaskParams(id: string, value: MaskParams)
+    setMaskParams(id: string, value: MaskParams): void
 }
 
 export interface MaskControlsOwnProps {
@@ -27,14 +27,12 @@ export interface MaskControlsState {
 
 }
 
-const radiusRange = [0, 100] as [number, number];
-
 export class MaskControlsComponent extends React.PureComponent<MaskControlsProps, MaskControlsState> {
 
 
-    handleInverseChange = (data) => {
+    handleInverseChange = (data?: ButtonSelectEventData) => {
+        if (!data) return
         const {setMaskParams, patternId} = this.props;
-        // coordHelper2.setText('inv ' + !data.selected);
         setMaskParams(patternId, {
             inverse: !data.selected
         });
@@ -58,7 +56,7 @@ export class MaskControlsComponent extends React.PureComponent<MaskControlsProps
 }
 
 const mapStateToProps: MapStateToProps<MaskControlsStateProps, MaskControlsOwnProps, AppState> = (state, {patternId}) => ({
-    params: state.patterns[patternId]?.mask.params
+    params: state.patterns[patternId]?.mask?.params ?? {inverse: false}
 });
 
 const mapDispatchToProps: MapDispatchToProps<MaskControlsActionProps, MaskControlsOwnProps> = {

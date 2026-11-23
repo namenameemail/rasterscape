@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 18:59 — [18 каркас паттерна](tech-debt/done/01-typecheck-18-pattern-chrome.md)
 - 2026-11-23 18:50 — [17 область и выделение](tech-debt/done/01-typecheck-17-selection.md)
 - 2026-11-23 00:44 — [16 комната](tech-debt/done/01-typecheck-16-room.md)
 - 2026-11-23 00:27 — [15 живые инструменты рисования](tech-debt/done/01-typecheck-15-draw-tools.md)

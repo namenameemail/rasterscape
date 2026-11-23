@@ -25,24 +25,24 @@ export interface PatternsStateProps {
 }
 
 export interface PatternsActionProps {
-    addPattern(config?: PatternConfig)
+    addPattern(config?: PatternConfig): void
 
-    removePattern(id: string)
+    removePattern(id: string): void
 
-    setMaskParams(id: string, params: MaskParams)
+    setMaskParams(id: string, params: MaskParams): void
 
-    updateSelection(id: string, value: Segments, bBox: SVGRect)
+    updateSelection(id: string, value: Segments, bBox: SVGRect | null): void
 
-    setWidth(id: string, value: number)
+    setWidth(id: string, value: number): void
 
-    setHeight(id: string, value: number)
+    setHeight(id: string, value: number): void
 
 
-    save(id: string)
+    save(id: string): void
 
-    load(id: string, image)
+    load(id: string, image: HTMLImageElement): void
 
-    setActivePattern: typeof setActivePattern
+    setActivePattern(patternId: string | null): void
 
 }
 

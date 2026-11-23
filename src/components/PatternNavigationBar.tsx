@@ -22,8 +22,8 @@ export interface PatternNavigationBarStateProps {
 }
 
 export interface PatternNavigationBarActionProps {
-    setActivePattern: typeof setActivePattern
-    addPattern(config?: PatternConfig)
+    setActivePattern(patternId: string | null): void
+    addPattern(config?: PatternConfig): void
 }
 
 export interface PatternNavigationBarOwnProps {
@@ -54,7 +54,7 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
         addPattern({history: true, selection: true, repeating: false});
     }, [addPattern]);
 
-    const handleCreatePatternFromFile = React.useCallback(async (files) => {
+    const handleCreatePatternFromFile = React.useCallback(async (files: FileList) => {
         const image = await readImageFile(files?.[0]);
         addPattern?.({
             startImage: imageToImageData(image),

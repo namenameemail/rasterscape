@@ -103,7 +103,7 @@ class LineComponent extends React.PureComponent<LineProps> {
         })
     };
 
-    handlePatternChange = (pattern: string | string[], added?: string) => {
+    handlePatternChange = (pattern: string | string[] | null, added?: string | null) => {
         const patternId = typeof pattern === 'string' ? pattern : added
         if (typeof patternId !== 'string') return
         const {setLineParams, paramsValue} = this.props;

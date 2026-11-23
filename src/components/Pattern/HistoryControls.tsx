@@ -1,5 +1,4 @@
 import * as React from "react";
-import {Button} from "../_shared/buttons/simple/Button";
 import {HistoryValue} from "../../store/patterns/history/types";
 import {useTranslation} from 'react-i18next';
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
@@ -17,9 +16,9 @@ export interface HistoryControlsStateProps {
 
 export interface HistoryControlsActionProps {
 
-    redo(id: string)
+    redo(id: string): void
 
-    undo(id: string)
+    undo(id: string): void
 
 }
 
@@ -73,13 +72,17 @@ export const HistoryControlsComponent: React.FC<HistoryControlsProps> = (props) 
     );
 };
 
-const mapStateToProps: MapStateToProps<HistoryControlsStateProps, HistoryControlsOwnProps, AppState> = (state, {patternId}) => ({
-    history: state.patterns[patternId]?.history.value,
-    isVideoPlaying: !!(state.patterns[patternId]?.video?.params.updatingOn
-        || state.patterns[patternId]?.video?.params.receivingOn),
-    isPlatformerPlaying: state.patterns[patternId]?.platformer?.params.playingOn,
-    meDrawer: isMeDrawer(state.patterns[patternId].room?.value)
-});
+const emptyHistory: HistoryValue = {before: [], after: [], current: {}}
+
+const mapStateToProps: MapStateToProps<HistoryControlsStateProps, HistoryControlsOwnProps, AppState> = (state, {patternId}) => {
+    const pattern = state.patterns[patternId]
+    return {
+        history: pattern?.history?.value ?? emptyHistory,
+        isVideoPlaying: !!(pattern?.video?.params.updatingOn || pattern?.video?.params.receivingOn),
+        isPlatformerPlaying: !!pattern?.platformer?.params.playingOn,
+        meDrawer: isMeDrawer(pattern?.room?.value)
+    }
+}
 
 const mapDispatchToProps: MapDispatchToProps<HistoryControlsActionProps, HistoryControlsOwnProps> = {
     redo,

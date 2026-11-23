@@ -7,14 +7,15 @@ import {blurOnce, setBlur} from "../../../store/patterns/blur/actions";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 
 export interface BlurControlsStateProps {
     blur: BlurValue
 }
 
 export interface BlurControlsActionProps {
-    setBlur(id: string, value: BlurValue)
-    blurOnce(id: string)
+    setBlur(id: string, value: BlurValue): void
+    blurOnce(id: string): void
 }
 
 export interface BlurControlsOwnProps {
@@ -28,25 +29,17 @@ export interface BlurControlsState {
 
 }
 
-const radiusRange = [0, 100] as [number, number];
+const radiusRange: [number, number] = [0, 100]
 
 export class BlurControlsComponent extends React.PureComponent<BlurControlsProps, BlurControlsState> {
 
 
-    handleChange = ({value, name}) => {
+    handleChange = (data?: ButtonNumberEventData) => {
+        if (!data || data.name !== 'radius' || typeof data.value !== 'number') return
         const {setBlur, blur, patternId} = this.props;
         setBlur(patternId, {
             ...blur,
-            [name]: value
-        });
-    };
-
-    handleToggleChange = (data) => {
-        const {selected, name} = data;
-        const {setBlur, blur, patternId} = this.props;
-        setBlur(patternId, {
-            ...blur,
-            [name]: !selected
+            radius: data.value
         });
     };
 
@@ -90,7 +83,7 @@ export class BlurControlsComponent extends React.PureComponent<BlurControlsProps
 }
 
 const mapStateToProps: MapStateToProps<BlurControlsStateProps, BlurControlsOwnProps, AppState> = (state, {patternId}) => ({
-    blur: state.patterns[patternId]?.blur?.value
+    blur: state.patterns[patternId]?.blur?.value ?? {radius: 0}
 });
 
 const mapDispatchToProps: MapDispatchToProps<BlurControlsActionProps, BlurControlsOwnProps> = {

@@ -40,7 +40,7 @@ const PatternBrushComponent: React.FC<PatternBrushProps> = (props) => {
 
     const {params, t, setPatternBrushParams} = props;
 
-    const handlePatternChange = React.useCallback((pattern: string | string[], added?: string) => {
+    const handlePatternChange = React.useCallback((pattern: string | string[] | null, added?: string | null) => {
         const patternId = typeof pattern === 'string' ? pattern : added
         if (typeof patternId !== 'string') return
         setPatternBrushParams({patternId});

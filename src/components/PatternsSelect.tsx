@@ -3,14 +3,14 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState, useDispatch} from "../store";
 import {getPatternsSelectItems} from "../store/patterns/selectors";
 import '../styles/patternSelect.scss';
-import {ChannelImageData} from "./_shared/canvases/WebWorkerCanvas";
 import {ButtonHK, ButtonHKImperativeHandlers} from "./_shared/buttons/hotkeyed/ButtonHK";
-import {KeyTrigger} from "./Hotkeys/simple/KeyTrigger";
+import {ButtonSelectEventData} from "./_shared/buttons/simple/ButtonSelect";
+import {KeyTrigger, UserHotkeyTriggerProps} from "./Hotkeys/simple/KeyTrigger";
 import {bindPreview, unbindPreview} from "../store/patterns/pattern/actions";
 import {FC, useEffect} from "react";
 
 export interface PatternsSelectStateProps {
-    patternsSelectItems: any[]
+    patternsSelectItems: ReturnType<typeof getPatternsSelectItems>
 }
 
 export interface PatternsSelectActionProps {
@@ -21,7 +21,7 @@ export interface PatternsSelectOwnProps {
     name?: string
     value?: string | string []
 
-    onChange(value: string | string [], added: string, removed: string)
+    onChange(value: string | string[] | null, added: string | null, removed: string | null): void
 
     HK?: boolean
     path?: string
@@ -44,7 +44,6 @@ const PatternsSelectComponent: React.FC<PatternsSelectProps> = (props) => {
         name,
         HK = true,
         hkLabel,
-        path,
         nullable,
         blurOnClick,
         excludePatternId,
@@ -54,29 +53,14 @@ const PatternsSelectComponent: React.FC<PatternsSelectProps> = (props) => {
         ? patternsSelectItems.filter(({id}) => id !== excludePatternId)
         : patternsSelectItems;
 
-    const action = React.useCallback((id) => {
-        const selected = Array.isArray(value) ? value?.includes(id) : (id === value);
+    const action = React.useCallback((id: string) => {
         if (Array.isArray(value)) {
-
-            if (selected) {
-                onChange(
-                    (value as string[]).filter(name => name !== id),
-                    null, id
-                );
-            } else {
-                onChange(
-                    [...value as string[], id],
-                    id, null
-                );
-            }
-
-        } else {
-            if (selected && nullable) {
-                onChange(null, null, id);
-            } else {
-                onChange(id, id, null);
-            }
+            if (value.includes(id)) onChange(value.filter(item => item !== id), null, id)
+            else onChange([...value, id], id, null)
+            return
         }
+        if (value === id && nullable) onChange(null, null, id)
+        else onChange(id, id, null)
     }, [onChange, value, nullable]);
 
     return (
@@ -85,7 +69,7 @@ const PatternsSelectComponent: React.FC<PatternsSelectProps> = (props) => {
                 return (
                     <PatternSelectItem
                         index={i}
-                        name={name}
+                        name={name ?? ''}
                         id={id}
                         HK={HK}
                         hkLabel={hkLabel}
@@ -119,7 +103,7 @@ export interface PatternSelectItemProps {
 }
 
 export const PatternSelectItem: FC<PatternSelectItemProps> = (props) => {
-    const {id, HK, name, hkLabel, width, height, selected, index, onSelect, blurOnClick, rowBreak = true} = props;
+    const {id, HK, name, hkLabel, selected, index, onSelect, blurOnClick, rowBreak = true} = props;
 
     const previewId = id + ' ' + name + ' ' + index;
 
@@ -139,15 +123,16 @@ export const PatternSelectItem: FC<PatternSelectItemProps> = (props) => {
         dispatch(unbindPreview(id, previewId));
     }, [previewId])
 
-    const handleClick = React.useCallback((data) => {
-        const {value: id} = data;
-        onSelect(id);
+    const handleClick = React.useCallback((data?: ButtonSelectEventData) => {
+        if (!data || typeof data.value !== 'string') return
+        onSelect(data.value);
 
         if (blurOnClick)
             buttonRef.current?.blur();
     }, [blurOnClick, onSelect]);
 
-    const handlePress = React.useCallback((e, id) => {
+    const handlePress: NonNullable<UserHotkeyTriggerProps['onPress']> = React.useCallback((_e, id) => {
+        if (typeof id !== 'string') return
         onSelect(id);
     }, [onSelect]);
 
@@ -162,7 +147,7 @@ export const PatternSelectItem: FC<PatternSelectItemProps> = (props) => {
             <ButtonHK
                 key={id}
                 ref={buttonRef}
-                path={HK ? `patternSelect.${name}.${id}` : null}
+                path={HK ? `patternSelect.${name}.${id}` : undefined}
                 hkLabel={hkLabel}
                 hkData1={id}
                 className={'pattern-select-button'}
