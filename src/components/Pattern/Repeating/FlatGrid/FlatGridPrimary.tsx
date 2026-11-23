@@ -1,5 +1,6 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
+import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
 import {ERepeatsType, RepeatsFlatGridParams} from "../../../../store/patterns/repeating/types";
 import './styles.scss';
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
@@ -9,6 +10,7 @@ import {setRepeatsParams} from "../../../../store/patterns/repeating/actions";
 import {ButtonHK} from "../../../_shared/buttons/hotkeyed/ButtonHK";
 import {setStartValue} from "../../../../store/changingValues/actions";
 import {getRepeatsParamsStatePathByType} from "../../../../store/patterns/repeating/helpers";
+import {flatGridCell, withFlatNumber} from "./flatGridCell";
 
 export interface FlatGridPrimaryStateProps {
 
@@ -18,7 +20,7 @@ export interface FlatGridPrimaryStateProps {
 export interface FlatGridPrimaryActionProps {
     setRepeatsParams: typeof setRepeatsParams
 
-    setStartValue(path: string, startValue: number)
+    setStartValue(path: string, startValue: number): void
 
 }
 
@@ -34,39 +36,41 @@ export interface FlatGridPrimaryState {
 
 }
 
-const percentText = v => v.toFixed(0) + '%';
-const minusText = v => '-' + v.toFixed(2);
-const minusTextInt = v => '-' + v.toFixed(0);
-const plusMinusOneText = v => '+' + (v - 0).toFixed(2);
-const plusMinusOneTextInt = v => '+' + (v - 0).toFixed(0);
-const fixedTextInt = v => v.toFixed(0);
-const fixedText = v => v.toFixed(2);
+const minusText = (v?: unknown) => typeof v === 'number' ? '-' + v.toFixed(2) : ''
+const minusTextInt = (v?: unknown) => typeof v === 'number' ? '-' + v.toFixed(0) : ''
+const fixedTextInt = (v?: unknown) => typeof v === 'number' ? v.toFixed(0) : ''
+const fixedText = (v?: unknown) => typeof v === 'number' ? v.toFixed(2) : ''
 
 const type = ERepeatsType.FlatGrid;
 
 export const FlatGridPrimaryComponent: React.FC<FlatGridPrimaryProps> = (props) => {
 
-    const {setRepeatsParams, params, patternId, setStartValue, t} = props;
+    const {setRepeatsParams, params, patternId, t} = props;
 
     const paramsPath = React.useMemo(() => {
         return getRepeatsParamsStatePathByType(patternId, type);
     }, [patternId]);
 
-    const handleParamChange = React.useCallback(({value, name}) => {
-        setRepeatsParams(patternId, type, {
-            ...params,
-            [name]: value
-        });
+    const handleParamChange = React.useCallback((data: ButtonNumberEventData) => {
+        if (!params || typeof data.value !== 'number' || !data.name) return
+        const next = withFlatNumber(params, data.name, data.value)
+        if (!next) return
+        setRepeatsParams(patternId, type, next);
     }, [setRepeatsParams, params, patternId]);
 
-    const handleBoolParamChange = React.useCallback((data) => {
-        const {selected, name} = data;
+    const handleBoolParamChange = React.useCallback((data?: {selected?: boolean, name?: string}) => {
+        if (!params || data?.name !== 'float') return
         setRepeatsParams(patternId, type, {
             ...params,
-            [name]: !selected
+            float: !data.selected
         })
     }, [setRepeatsParams, params, patternId]);
 
+    const xd = flatGridCell(params, 'xd')
+    const yd = flatGridCell(params, 'yd')
+    const xOut = flatGridCell(params, 'xOut')
+    const yOut = flatGridCell(params, 'yOut')
+    if (!params || xd == null || yd == null || xOut == null || yOut == null) return null
     const gridParams = params;
 
     return (
@@ -86,28 +90,28 @@ export const FlatGridPrimaryComponent: React.FC<FlatGridPrimaryProps> = (props) 
                 <ButtonNumberCF
                     pres={gridParams.float ? 2 : 1}
                     from={1}
-                    to={Math.max(10, gridParams.xd)}
+                    to={Math.max(10, xd)}
                     className={'repeating-button-number'}
                     integer={!gridParams.float}
                     path={`${paramsPath}.xd`}
                     name={"xd"}
                     hkLabel={'pattern.hotkeysDescription.repeating.flat.xd'}
                     hkData1={patternId}
-                    value={gridParams.xd}
+                    value={xd}
                     getText={gridParams.float ? fixedText : fixedTextInt}
                     onChange={handleParamChange}
                 />
                 <ButtonNumberCF
                     pres={gridParams.float ? 2 : 1}
                     from={1}
-                    to={Math.max(10, gridParams.yd)}
+                    to={Math.max(10, yd)}
                     className={'repeating-button-number'}
                     integer={!gridParams.float}
                     path={`${paramsPath}.yd`}
                     name={"yd"}
                     hkLabel={'pattern.hotkeysDescription.repeating.flat.yd'}
                     hkData1={patternId}
-                    value={gridParams.yd}
+                    value={yd}
                     getText={gridParams.float ? fixedText : fixedTextInt}
                     onChange={handleParamChange}/>
 
@@ -118,27 +122,27 @@ export const FlatGridPrimaryComponent: React.FC<FlatGridPrimaryProps> = (props) 
                 <ButtonNumberCF
                     pres={gridParams.float ? 2 : 1}
                     from={0}
-                    to={Math.max(3, gridParams.xOut)}
+                    to={Math.max(3, xOut)}
                     className={'repeating-button-number'}
                     integer={!gridParams.float}
                     path={`${paramsPath}.xOut`}
                     name={"xOut"}
                     hkLabel={'pattern.hotkeysDescription.repeating.flat.xn0'}
                     hkData1={patternId}
-                    value={gridParams.xOut}
+                    value={xOut}
                     getText={gridParams.float ? minusText : minusTextInt}
                     onChange={handleParamChange}/>
                 <ButtonNumberCF
                     pres={gridParams.float ? 2 : 1}
                     from={0}
-                    to={Math.max(3, gridParams.yOut)}
+                    to={Math.max(3, yOut)}
                     className={'repeating-button-number'}
                     integer={!gridParams.float}
                     path={`${paramsPath}.yOut`}
                     name={"yOut"}
                     hkLabel={'pattern.hotkeysDescription.repeating.flat.yn0'}
                     hkData1={patternId}
-                    value={gridParams.yOut}
+                    value={yOut}
                     getText={gridParams.float ? minusText : minusTextInt}
                     onChange={handleParamChange}/>
             </div>
@@ -149,7 +153,7 @@ export const FlatGridPrimaryComponent: React.FC<FlatGridPrimaryProps> = (props) 
 
 
 const mapStateToProps: MapStateToProps<FlatGridPrimaryStateProps, FlatGridPrimaryOwnProps, AppState> = (state, {patternId}) => ({
-    params: state.patterns[patternId]?.repeating?.params?.typeParams[type]
+    params: state.patterns[patternId]?.repeating?.params?.typeParams[type] || null
 });
 
 const mapDispatchToProps: MapDispatchToProps<FlatGridPrimaryActionProps, FlatGridPrimaryOwnProps> = {

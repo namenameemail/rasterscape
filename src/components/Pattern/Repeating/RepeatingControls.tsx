@@ -13,9 +13,11 @@ import {SelectDrop} from "../../_shared/buttons/complex/SelectDrop";
 import {enumToSelectItems} from "../../../utils/utils";
 import {FlatGridPrimary} from "./FlatGrid/FlatGridPrimary";
 import {FlatGridSecondary} from "./FlatGrid/FlatGridSecondary";
+import {isEnum} from "../../Tools/isEnum";
+import {SelectButtonsEventData} from "../../_shared/buttons/complex/SelectButtons";
 
 export interface RepeatingControlsStateProps {
-    params: RepeatsParams
+    params: RepeatsParams | null
 }
 
 export interface RepeatingControlsActionProps {
@@ -30,16 +32,6 @@ export interface RepeatingControlsProps extends RepeatingControlsStateProps, Rep
 
 }
 
-const primaryComponentByType = {
-    [ERepeatsType.BezierGrid]: BezierGridPrimary,
-    [ERepeatsType.FlatGrid]: FlatGridPrimary,
-};
-const secondaryComponentByType = {
-
-    [ERepeatsType.BezierGrid]: BezierGridSecondary,
-    [ERepeatsType.FlatGrid]: FlatGridSecondary,
-};
-
 const typesSelectItems = enumToSelectItems(ERepeatsType).filter(({value}) =>
     [ERepeatsType.FlatGrid, ERepeatsType.BezierGrid].includes(value));
 
@@ -47,18 +39,29 @@ export const RepeatingControlsComponent: React.FC<RepeatingControlsProps> = (pro
 
     const {params, patternId, setType, t} = props;
 
-    const {type} = params;
-
-    const PrimaryComponent: PrimaryComponentType = primaryComponentByType[type];
-    const SecondaryComponent: SecondaryComponentType = secondaryComponentByType[type];
-
-    const handleChangeType = React.useCallback((data) => {
+    const handleChangeType = React.useCallback((data?: SelectButtonsEventData) => {
+        if (!data || !isEnum(data.value, ERepeatsType)) return
         setType(patternId, data.value);
     }, [setType, patternId]);
 
-    const getTypeText = React.useCallback((item) => {
-        return t('pattern.repeating.type.' + item.value);
+    const getTypeText = React.useCallback((item?: unknown) => {
+        if (typeof item !== 'object' || !item || !('value' in item) || item.value == null) return ''
+        return t('pattern.repeating.type.' + String(item.value));
     }, [t]);
+
+    if (!params) return null
+    const {type} = params;
+
+    const PrimaryComponent: PrimaryComponentType | null = type === ERepeatsType.BezierGrid
+        ? BezierGridPrimary
+        : type === ERepeatsType.FlatGrid
+            ? FlatGridPrimary
+            : null
+    const SecondaryComponent: SecondaryComponentType | null = type === ERepeatsType.BezierGrid
+        ? BezierGridSecondary
+        : type === ERepeatsType.FlatGrid
+            ? FlatGridSecondary
+            : null
 
     return (
         <div className={'repeating-controls'}>

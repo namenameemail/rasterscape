@@ -1,16 +1,15 @@
 import * as React from "react";
 import {CrossSelectData} from "../BezierGrid/BezierGridRepeatsSVGUI";
-import {ERepeatsType, RepeatsBezierGridParams, RepeatsFlatGridParams} from "../../../../store/patterns/repeating/types";
+import {ERepeatsType, RepeatsFlatGridParams} from "../../../../store/patterns/repeating/types";
 import './styles.scss';
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {AppState} from "../../../../store";
 import {setRepeatsParams} from "../../../../store/patterns/repeating/actions";
-import {BezierPoints} from "../../../_shared/SVG/_utils";
-import {Vector} from "../../../../utils/vector";
 import {setStartValue} from "../../../../store/changingValues/actions";
 import {getRepeatsParamsStatePathByType} from "../../../../store/patterns/repeating/helpers";
 import {FlatGridRepeatsSVGUI} from "./FlatGridRepeatsSVGUI";
+import {flatGridCell, withFlatNumber} from "./flatGridCell";
 
 export interface FlatGridSecondaryStateProps {
 
@@ -20,7 +19,7 @@ export interface FlatGridSecondaryStateProps {
 export interface FlatGridSecondaryActionProps {
     setRepeatsParams: typeof setRepeatsParams
 
-    setStartValue(path: string, startValue: number)
+    setStartValue(path: string, startValue: number): void
 
 }
 
@@ -43,16 +42,13 @@ export const FlatGridSecondaryComponent: React.FC<FlatGridSecondaryProps> = (pro
     }, [patternId]);
 
 
-    const handleParamChangeFromSVG = React.useCallback((param: keyof RepeatsFlatGridParams, value) => {
-
-        setRepeatsParams(patternId, type, {
-            ...params,
-            [param]: value
-        });
-
+    const handleParamChangeFromSVG = React.useCallback((param: keyof RepeatsFlatGridParams, value: unknown) => {
+        if (!params || typeof value !== 'number') return
+        const next = withFlatNumber(params, param, value)
+        if (!next) return
+        setRepeatsParams(patternId, type, next);
         setStartValue(`${paramsPath}.${param}`, value);
-
-    }, [setRepeatsParams, params, patternId, paramsPath]);
+    }, [setRepeatsParams, params, patternId, paramsPath, setStartValue]);
 
 
     const handleCrossChangeFromSVG = React.useCallback((data: CrossSelectData) => {
@@ -63,31 +59,27 @@ export const FlatGridSecondaryComponent: React.FC<FlatGridSecondaryProps> = (pro
             yn1,
         } = data;
 
-
-        setRepeatsParams(patternId, type, {
-            ...params,
-            xn0: xn0 !== undefined ? xn0 : params['xn0'],
-            yn0: yn0 !== undefined ? yn0 : params['yn0'],
-            xn1: xn1 !== undefined ? xn1 : params['xn1'],
-            yn1: yn1 !== undefined ? yn1 : params['yn1'],
-        });
-
         xn0 !== undefined && setStartValue(`${paramsPath}.xn1`, xn0);
         yn0 !== undefined && setStartValue(`${paramsPath}.xn1`, yn0);
         xn1 !== undefined && setStartValue(`${paramsPath}.xn1`, xn1);
         yn1 !== undefined && setStartValue(`${paramsPath}.xn1`, yn1);
 
-    }, [setRepeatsParams, params, patternId, setStartValue, paramsPath]);
+    }, [setStartValue, paramsPath]);
 
+    const xd = flatGridCell(params, 'xd')
+    const yd = flatGridCell(params, 'yd')
+    const xOut = flatGridCell(params, 'xOut')
+    const yOut = flatGridCell(params, 'yOut')
+    if (!params || xd == null || yd == null || xOut == null || yOut == null) return null
     const gridParams = params;
 
     return (
         <FlatGridRepeatsSVGUI
             float={gridParams.float}
-            xd={gridParams.xd}
-            yd={gridParams.yd}
-            xOut={gridParams.xOut}
-            yOut={gridParams.yOut}
+            xd={xd}
+            yd={yd}
+            xOut={xOut}
+            yOut={yOut}
             onParamChange={handleParamChangeFromSVG}
             onCrossSelect={handleCrossChangeFromSVG}
         />
