@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 20:52 — [8.05 ещё пакеты без импорта](tech-debt/08-dead-deps/done/05-more-packages.md)
 - 2026-11-23 20:51 — [8.04 список комнат](tech-debt/08-dead-deps/done/04-rooms.md)
 - 2026-11-23 20:50 — [8.03 старый видеомодуль](tech-debt/08-dead-deps/done/03-emcc.md)
 - 2026-11-23 20:49 — [8.02 опыт Day9](tech-debt/08-dead-deps/done/02-day9.md)

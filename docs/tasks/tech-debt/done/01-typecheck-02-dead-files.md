@@ -12,7 +12,7 @@
 
 - `App.test.tsx` забирал пункт 2. Пункт закрыт: тесты в `src/utils/path.test.ts`, текст убран из списка.
 - `src/components/Area/Draw` забирает [пункт 5](../05-old-draw/README.md): живое рисование идёт через `PatternToolService`. Папка удалена 23 ноября 2026.
-- `src/Day9` и `EmccVideoModule_deprecated` забирает [пункт 8](../01-findings.md#8-мёртвые-зависимости-и-папки).
+- `src/Day9` и `EmccVideoModule_deprecated` забирает [пункт 8](../08-dead-deps/README.md). Обе папки удалены 23 ноября 2026.
 
 | Ошибок | Файл |
 |-------:|------|
