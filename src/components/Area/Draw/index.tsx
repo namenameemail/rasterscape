@@ -2,7 +2,7 @@ import * as React from "react";
 import {CanvasProps} from "../../_shared/Canvas";
 import {AppState} from "../../../store";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
-import {startDrawChanging, stopDrawChanging} from "../../../store/changing/actions";
+import {startDrawChanging} from "../../../store/changing/actions";
 import classNames from "classnames";
 import './draw.scss';
 import {PatternState} from "../../../store/patterns/pattern/types";
@@ -18,8 +18,6 @@ export interface CanvasDrawStateProps {
 
 export interface CanvasDrawActionProps {
     startChanging(): void
-
-    stopChanging(): void
 
     setPosition(patternId: string, x: number, y: number): void
 
@@ -47,12 +45,9 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
         mask,
 
         startChanging,
-        stopChanging,
-
 
         onLeave,
         onEnter,
-        onChange,
     } = props;
 
 
@@ -76,11 +71,8 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
     }, [onLeave]);
 
     const upHandler = React.useCallback(() => {
-
         setStateChanging(false);
-        stopChanging();
-        onChange?.();
-    }, [stopChanging, onChange]);
+    }, []);
 
     const {
         children,
@@ -127,7 +119,6 @@ const mapStateToProps: MapStateToProps<CanvasDrawStateProps, CanvasDrawOwnProps,
 
 const mapDispatchToProps: MapDispatchToProps<CanvasDrawActionProps, CanvasDrawOwnProps> = {
     startChanging: startDrawChanging,
-    stopChanging: stopDrawChanging,
     setPosition,
 
 };

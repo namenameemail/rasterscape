@@ -13,6 +13,9 @@ import {LineTrailingPattern} from "./CanvasEventsService/ToolsServices/lineTrail
 import {profileLogger} from "../../../../utils/profiling/ProfileLogger";
 import {profileDebug} from "../../../../utils/profileDebug";
 import {PatternBuffer} from "./PatternBuffer";
+import {stopDrawChanging} from "../../../changing/actions";
+import {updateImage} from "../../pattern/actions";
+import {updateMask} from "../../mask/actions";
 
 
 const isBrushType = (value: EBrushType | ELineType): value is EBrushType =>
@@ -69,6 +72,14 @@ export class PatternToolService {
 
     resetPositionToStore = () => {
         this.patternService.storeService.dispatchResetPosition();
+    }
+
+    private finishPointer = (mask: boolean) => {
+        const dispatch = this.patternService.storeService.store.dispatch
+        const id = this.patternService.patternId
+        dispatch(stopDrawChanging())
+        if (mask) dispatch(updateMask(id))
+        else dispatch(updateImage({id}))
     }
 
     private bufferSyncMeta = (buffer: PatternBuffer | undefined, role: 'canvas' | 'mask') => ({
@@ -175,6 +186,7 @@ export class PatternToolService {
             }
             this.patternService.valuesService.update();
         },
+        onPointerUp: () => this.finishPointer(false),
         onPushPosition: this.pushCanvasPositionToStore,
         onResetPosition: this.resetPositionToStore,
         onWheel: (e) => {
@@ -230,6 +242,7 @@ export class PatternToolService {
             this.patternService.maskService.buffer?.ensureCpu();
             this.patternService.valuesService.update();
         },
+        onPointerUp: () => this.finishPointer(true),
         onPushPosition: this.pushMaskPositionToStore,
         onResetPosition: this.resetPositionToStore,
     };

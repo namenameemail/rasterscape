@@ -23,7 +23,7 @@ export class PatternService {
     videoService: PatternVideoService;
     platformerService: PatternPlatformerService;
 
-    constructor(patternId: string, store: Store<AppState>) {
+    constructor(patternId: string, store: Store<AppState, any>) {
         this.patternId = patternId;
         this.storeService = new PatternStoreService(this, store);
 

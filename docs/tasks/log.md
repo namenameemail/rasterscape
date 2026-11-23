@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 20:34 — [5.02 отпускание мыши](tech-debt/05-old-draw/done/02-mouse-up.md)
 - 2026-11-23 20:28 — [5.01 копии кисти и линии](tech-debt/05-old-draw/done/01-dead-tools.md)
 - 2026-11-23 20:05 — [2 тест пути](tech-debt/README.md#закрыто)
 - 2026-11-23 19:56 — [1 typecheck в сборке и на дев-сервере](tech-debt/01-typecheck/README.md)

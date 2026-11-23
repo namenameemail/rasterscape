@@ -23,6 +23,7 @@ export interface CanvasEventHandlers {
     onDown?: (e: CanvasServiceEvent) => void,
     onDraw?: (e: CanvasServiceEvent) => void,
     onRelease?: (e: CanvasServiceEvent) => void,
+    onPointerUp?: () => void,
     onWheel?: (e: WheelEvent) => void,
 }
 
@@ -336,6 +337,7 @@ export class CanvasEventsService {
 
         this.frameRelatedEvents = (new Array(2)).fill(null);
         this.documentDragEvents = (new Array(2)).fill(null);
+        this.handlers.onPointerUp?.();
 
     };
 

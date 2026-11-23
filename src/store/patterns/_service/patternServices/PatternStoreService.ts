@@ -8,9 +8,9 @@ import {ThunkDispatch} from "redux-thunk";
 
 export class PatternStoreService {
     patternService: PatternService;
-    store: Store<AppState>;
+    store: Store<AppState, any>;
 
-    constructor(patternService: PatternService, store: Store<AppState>) {
+    constructor(patternService: PatternService, store: Store<AppState, any>) {
         this.patternService = patternService;
         this.store = store;
     }

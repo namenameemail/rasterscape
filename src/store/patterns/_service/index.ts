@@ -6,12 +6,12 @@ import {EBrushType} from "../../brush/types";
 import {ELineType} from "../../line/types";
 
 export class PatternsService {
-    store: Store<AppState>;
+    store: Store<AppState, any>;
     pattern: {
         [patternId: string]: PatternService
     } = {};
 
-    constructor(store: Store<AppState>) {
+    constructor(store: Store<AppState, any>) {
         this.store = store;
     }
 
