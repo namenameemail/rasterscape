@@ -2,6 +2,31 @@
   display: flex;
   position: relative;
 
+  border-width: 1px;
+  border-style: solid;
+  border-top-color: #a4a4a4;
+  border-bottom-color: #edecec;
+  border-right-color: #dfdede;
+  border-left-color: #b8b8b8;
+  background: #d3d3d3;
+
+  &.disabled {
+    border-top-color: #edecec;
+    border-bottom-color: #a4a4a4;
+    border-right-color: #b8b8b8;
+    border-left-color: #dfdede;
+  }
+
+  &.mask {
+    background: transparent;
+    border: 1px solid black;
+  }
+
+  .canvas {
+    border: none;
+    background: transparent;
+  }
+
   &.area-selection-on {
     .draw {
       //border: 1px solid transparent;

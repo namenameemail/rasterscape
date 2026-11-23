@@ -3,7 +3,6 @@ import {CanvasProps} from "../../_shared/Canvas";
 import {AppState} from "../../../store";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {startDrawChanging} from "../../../store/changing/actions";
-import classNames from "classnames";
 import './draw.scss';
 import {PatternState} from "../../../store/patterns/pattern/types";
 import {setPosition} from "../../../store/position";
@@ -42,7 +41,6 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
 
     const {
         patternId,
-        mask,
 
         startChanging,
 
@@ -91,10 +89,7 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
             // pointerLock={(tool === EToolType.Brush && brushType === EBrushType.Select)}
             // drawOnMove={true}
             disabled={disabled}
-            className={classNames("draw", {
-                'mask': mask,
-                'disabled': disabled
-            }, className)}
+            className={className}
             onDown={downHandler}
             onEnter={enterHandler}
             onLeave={leaveHandler}

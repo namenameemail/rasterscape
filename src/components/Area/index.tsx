@@ -136,7 +136,9 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
             <div
                 style={this.state.areaStyle}
                 className={cn("area", {
-                    'area-selection-on': isSelectionTool
+                    'area-selection-on': isSelectionTool,
+                    mask,
+                    disabled,
                 })}
             >
                 <Draw
