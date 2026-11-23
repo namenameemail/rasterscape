@@ -8,7 +8,6 @@ import {ToolState, toolReducer} from "./tool/reducer";
 import {BrushState, brushReducer} from "./brush/reducer";
 import {LineState, lineReducer} from "./line/reducer";
 import {SelectToolState, selectToolReducer} from "./selectTool/reducer";
-import {RoomsState, roomsReducer} from "./rooms/reducer";
 import {ChangeFunctionsState, changeFunctionsReducer} from "./changeFunctions/reducer";
 import {ChangingValuesState, changingValuesReducer} from "./changingValues/reducer";
 import {changingReducer, ChangingState} from "./changing/reducer";
@@ -50,8 +49,6 @@ export interface AppState {
 
     selectTool: SelectToolState
 
-    rooms: RoomsState
-
     changeFunctions: ChangeFunctionsState
     changingValues: ChangingValuesState
     changing: ChangingState
@@ -78,8 +75,6 @@ const sliceReducer = combineReducers<AppState>({
         line: lineReducer,
 
         selectTool: selectToolReducer,
-
-        rooms: roomsReducer,
 
         changeFunctions: changeFunctionsReducer,
         changingValues: changingValuesReducer,
