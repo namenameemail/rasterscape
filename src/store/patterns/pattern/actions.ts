@@ -1,27 +1,21 @@
 import {
-    EditPatternConfigAction,
     PatternConfig,
-    SetPatternHeightAction,
-    SetPatternWidthAction,
     UpdateOptions,
 } from "./types";
-import {AppState, patternsService} from "../../index";
+import {AppDispatch, AppState, patternsService} from "../../index";
 import {imageDataToCanvas} from "../../../utils/canvas/helpers/imageData";
 import {addPattern} from "../actions";
 import {getPatternConfig, getPatternParams} from "./helpers";
-import * as StackBlur from 'stackblur-canvas';
 import {sendImage} from "../room/actions";
-import {ThunkAction} from 'redux-thunk'
 import {setVideoHeight, setVideoWidth} from "../video/actions";
 import {copyToClipboard} from "../../../utils/clipboard";
 import {EPatternAction} from "./consts";
 import {pushHistory} from "../history/actions";
 import {getSelectedImageData} from "../selection/helpers";
 import {PreviewCanvasType} from "../_service/patternServices/PatternPreviewService";
-import {imageDataDebug} from "../../../components/Area/canvasPosition.servise";
 import {syncPatternCook} from "../cook/syncCook";
 
-export const bindCanvas = (id: string, canvas?: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
+export const bindCanvas = (id: string, canvas?: HTMLCanvasElement) => (_dispatch: AppDispatch, getState: () => AppState) => {
 
     const patternService = patternsService.pattern[id];
 
@@ -40,25 +34,25 @@ export const bindCanvas = (id: string, canvas?: HTMLCanvasElement) => (dispatch,
     patternService.bindCanvas(canvas, pattern.width, pattern.height);
     syncPatternCook(id);
 };
-export const bindPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
+export const bindPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (_dispatch: AppDispatch, _getState: () => AppState) => {
     patternsService.pattern[id]
         ?.previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Select);
 };
 
-export const bindChannelPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
+export const bindChannelPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (_dispatch: AppDispatch, _getState: () => AppState) => {
     console.log('bindChannelPreview', id, previewId);
     patternsService.pattern[id]
         ?.previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Channel);
 };
 
-export const unbindPreview = (id: string, previewId: string) => (dispatch, getState: () => AppState) => {
+export const unbindPreview = (id: string, previewId: string) => (_dispatch: AppDispatch, _getState: () => AppState) => {
     console.log('unbindPreview', id, previewId);
     patternsService.pattern[id]
         ?.previewService.unbindCanvas(previewId);
 };
 
 export const updateImage = (options: UpdateOptions) => //: ThunkResult<UpdatePatternImageAction, AppState> =>
-    (dispatch, getState: () => AppState) => {
+    (dispatch: AppDispatch, getState: () => AppState) => {
 
         const {
             id,
@@ -100,16 +94,16 @@ export const updateImage = (options: UpdateOptions) => //: ThunkResult<UpdatePat
         // dispatch(updateSelectionImage(id)); это не нужно ууже вроде
 
     };
-export const editConfig = (id: string, config: PatternConfig) => (dispatch, getState) => {
+export const editConfig = (id: string, config: PatternConfig) => (dispatch: AppDispatch) => {
     patternsService.pattern[id]
-        .maskService.setEnabled(config.mask)
+        .maskService.setEnabled(!!config.mask)
         .valuesService.updateMasked()
         .previewService.update();
 
-    dispatch({type: EPatternAction.EDIT_CONFIG, id, config} as EditPatternConfigAction);
+    dispatch({type: EPatternAction.EDIT_CONFIG, id, config});
 };
 
-export const setWidth = (id: string, width: number): ThunkAction<any, any, any, SetPatternWidthAction> => (dispatch, getState: () => AppState) => {
+export const setWidth = (id: string, width: number) => (dispatch: AppDispatch, getState: () => AppState) => {
 
 
     patternsService.pattern[id]
@@ -120,7 +114,7 @@ export const setWidth = (id: string, width: number): ThunkAction<any, any, any, 
     dispatch({type: EPatternAction.SET_WIDTH, id, width});
     dispatch(pushHistory(id));
 }
-export const setHeight = (id: string, height: number): ThunkAction<any, any, any, SetPatternHeightAction> => (dispatch, getState: () => AppState) => {
+export const setHeight = (id: string, height: number) => (dispatch: AppDispatch, getState: () => AppState) => {
 
     patternsService.pattern[id]
         .setHeight(height, !getState().patterns[id].import?.params.fit);
@@ -130,7 +124,7 @@ export const setHeight = (id: string, height: number): ThunkAction<any, any, any
 
     dispatch(pushHistory(id));
 }
-export const doublePattern = (id: string) => (dispatch, getState) => {
+export const doublePattern = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -142,7 +136,7 @@ export const doublePattern = (id: string) => (dispatch, getState) => {
 };
 
 
-export const copyPatternToClipboard = (id: string) => async (dispatch, getState: () => AppState) => {
+export const copyPatternToClipboard = (id: string) => async (_dispatch: AppDispatch, getState: () => AppState) => {
     const patternService = patternsService.pattern[id];
     patternService.valuesService.update();
 

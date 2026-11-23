@@ -11,8 +11,10 @@ import {EPatternAction} from "./consts";
 
 export const patternReducers = {
     [EPatternAction.EDIT_CONFIG]: reducePattern<EditPatternConfigAction>(
-        (pattern: PatternState, action) =>
-            updatePatternState(pattern, action.config)),
+        (pattern: PatternState, action) => {
+            if (!action.config) return pattern
+            return updatePatternState(pattern, action.config)
+        }),
 
     [EPatternAction.UPDATE_IMAGE]: reducePattern<UpdatePatternImageAction>(
         (pattern: PatternState, action) => {

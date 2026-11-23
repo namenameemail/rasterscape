@@ -1,6 +1,6 @@
 import {handleActions} from "redux-actions";
 import {createPatternInitialState} from "./helpers";
-import {AddPatternAction, RemovePatternAction, ReplaceAllPatternsAction,} from "./pattern/types";
+import {AddPatternAction, ReplaceAllPatternsAction,} from "./pattern/types";
 import {PatternsState} from "./types";
 import {patternReducers} from "./pattern/reducers";
 import {historyReducers} from "./history/reducers";
@@ -16,20 +16,31 @@ import {blurReducers} from "./blur/reducers";
 import {demonstrationReducers} from "./demonstration/reducers";
 import {platformerReducers} from "./platformer/reducers";
 import {EPatternsAction} from "./consts";
-import omit from "lodash/omit";
+
+const isPatternIdAction = (action: unknown): action is AddPatternAction =>
+    typeof action === 'object' && !!action && 'id' in action && typeof action.id === 'string'
+
+const isReplacePatterns = (action: unknown): action is ReplaceAllPatternsAction =>
+    typeof action === 'object' && !!action && 'patterns' in action
+    && typeof action.patterns === 'object' && !!action.patterns
 
 export const patternsReducer = handleActions<PatternsState>({
-    [EPatternsAction.ADD_PATTERN]: (state: PatternsState, action: AddPatternAction) => {
+    [EPatternsAction.ADD_PATTERN]: (state, action) => {
+        if (!isPatternIdAction(action)) return state
         return {
             ...state,
             [action.id]: createPatternInitialState(action.id, action.config, action.params)
         }
     },
-    [EPatternsAction.REMOVE_PATTERN]: (state: PatternsState, action: RemovePatternAction) =>
-        omit(state, action.id),
+    [EPatternsAction.REMOVE_PATTERN]: (state, action) => {
+        if (!isPatternIdAction(action)) return state
+        const next = {...state}
+        delete next[action.id]
+        return next
+    },
 
-    [EPatternsAction.REPLACE_ALL]: (_state: PatternsState, action: ReplaceAllPatternsAction) =>
-        action.patterns || {},
+    [EPatternsAction.REPLACE_ALL]: (state, action) =>
+        isReplacePatterns(action) ? action.patterns : state,
 
     ...patternReducers,
     ...demonstrationReducers,

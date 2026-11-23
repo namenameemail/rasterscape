@@ -4,7 +4,7 @@ import {getFunctionState} from "../../../utils/patterns/function";
 export const getHistoryState = getFunctionState<HistoryValue, HistoryParams>({
     before: [],
     after: [],
-    current: null
+    current: {}
 }, {
     length: 23
 });
@@ -25,7 +25,7 @@ export const historyPush = (history: HistoryState, newCurrent: PatternHistoryIte
     const beforeNext: PatternHistoryItem[] = [...value.before, value.current];
     const afterNext: PatternHistoryItem[] = [];
 
-    if (beforeNext.length > historyLength)
+    if (historyLength != null && beforeNext.length > historyLength)
         beforeNext.shift();
 
     return {
@@ -43,7 +43,7 @@ export interface PatternUndoResult {
     prev: PatternHistoryItem
 }
 
-export const historyUndo = (history: HistoryState, newCurrent: PatternHistoryItem): HistoryState => {
+export const historyUndo = (history: HistoryState, newCurrent: PatternHistoryItem): HistoryState | null => {
     const {value} = history;
 
     if (value.before.length === 0) return null;
@@ -68,7 +68,7 @@ export interface PatternRedoResult {
     next: PatternHistoryItem
 }
 
-export const historyRedo = (history: HistoryState, newCurrent: PatternHistoryItem): HistoryState => {
+export const historyRedo = (history: HistoryState, newCurrent: PatternHistoryItem): HistoryState | null => {
     const {value} = history;
 
     if (value.after.length === 0) return null;

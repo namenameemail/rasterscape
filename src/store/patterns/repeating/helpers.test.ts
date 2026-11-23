@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {getRepeatingCoords} from './helpers'
 import {ERepeatsType, RepeatsParams} from './types'
+import {BezierPoints} from '../../../components/_shared/SVG/_utils'
 
 const flat = (patch: Partial<RepeatsParams['typeParams'][ERepeatsType.FlatGrid]> = {}): RepeatsParams => ({
     type: ERepeatsType.FlatGrid,
@@ -14,7 +15,7 @@ const flat = (patch: Partial<RepeatsParams['typeParams'][ERepeatsType.FlatGrid]>
 })
 
 const bezier = (
-    points: {x: number, y: number}[],
+    points: BezierPoints,
     patch: Partial<RepeatsParams['typeParams'][ERepeatsType.BezierGrid]> = {},
 ): RepeatsParams => ({
     type: ERepeatsType.BezierGrid,
@@ -29,11 +30,11 @@ const bezier = (
 })
 
 const at = (repeatsParams: RepeatsParams | null, x: number, y: number, width = 100, height = 80) =>
-    getRepeatingCoords({repeatsParams: repeatsParams as RepeatsParams, width, height, x, y})
+    getRepeatingCoords({repeatsParams, width, height, x, y})
 
 describe('repeating points', () => {
     it('keeps a single point when repeats are off', () => {
-        const points = getRepeatingCoords({repeatsParams: null as unknown as RepeatsParams, width: 100, height: 80, x: 30, y: 20})
+        const points = getRepeatingCoords({repeatsParams: null, width: 100, height: 80, x: 30, y: 20})
         expect(points).toEqual([{x: 30, y: 20, id: '0-0'}])
     })
 
@@ -66,7 +67,7 @@ describe('repeating points', () => {
     })
 
     it('does not match the default diagonal curve to the flat grid', () => {
-        const straight = [{x: 0, y: 0}, {x: 25, y: 25}, {x: 75, y: 75}, {x: 100, y: 100}]
+        const straight: BezierPoints = [{x: 0, y: 0}, {x: 25, y: 25}, {x: 75, y: 75}, {x: 100, y: 100}]
         const curved = at(bezier(straight, {xn0: 1, yn0: 1, xn1: 1, yn1: 1}), 30, 20)
         const grid = at(flat(), 30, 20)
         const same = curved.every((p, i) => Math.abs(p.x - grid[i].x) < 0.01 && Math.abs(p.y - grid[i].y) < 0.01)
@@ -74,7 +75,7 @@ describe('repeating points', () => {
     })
 
     it('warps bezier x and y separately and keeps cell ids', () => {
-        const bend = [{x: 0, y: 0}, {x: 0, y: 90}, {x: 100, y: 10}, {x: 100, y: 100}]
+        const bend: BezierPoints = [{x: 0, y: 0}, {x: 0, y: 90}, {x: 100, y: 10}, {x: 100, y: 100}]
         const params = bezier(bend, {xn0: 0, yn0: 0, xn1: 1, yn1: 1})
         const a = at(params, 20, 30)
         const b = at(params, 50, 30)

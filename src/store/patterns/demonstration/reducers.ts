@@ -4,7 +4,7 @@ import {reducePattern} from "../pattern/helpers";
 
 export const demonstrationReducers = {
     [EDemonstrationAction.TOGGLE_DEMONSTRATION]: reducePattern<PatternAction>(
-        (pattern: PatternState, action) => ({
+        (pattern: PatternState, _action) => ({
             ...pattern,
             demonstration: pattern.demonstration && {
                 ...pattern.demonstration,

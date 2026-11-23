@@ -16,7 +16,6 @@ export class PatternPreviewService {
     patternService: PatternService;
 
     canvases: PreviewCanvasItem[] = [];
-    imageData: ImageData;
 
     constructor(patternService: PatternService) {
         this.patternService = patternService;

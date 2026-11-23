@@ -1,7 +1,7 @@
 import {createHistoryItem} from '../../../storage/historyFrameId';
 import {PatternAction} from '../pattern/types';
 import {sendImage} from '../room/actions';
-import {AppState} from '../../index';
+import {AppDispatch, AppState} from '../../index';
 import {isMeDrawer} from '../room/helpers';
 import {HistoryState} from './types';
 import {historyInit, historyPush, historyRedo, historyUndo} from './helpers';
@@ -15,11 +15,12 @@ export interface PatternSetHistoryAction extends PatternAction {
     history: HistoryState
 }
 
-export const initHistory = (id: string) => (dispatch, getState: () => AppState) => {
+export const initHistory = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[id];
     const patternService = patternsService.pattern[id];
+    if (!pattern?.history || !patternService) return
 
-    const newHistory = historyInit(pattern.history!, createHistoryItem(
+    const newHistory = historyInit(pattern.history, createHistoryItem(
         patternService.canvasService.getImageData(),
         patternService.maskService.getImageData(),
     ));
@@ -27,11 +28,12 @@ export const initHistory = (id: string) => (dispatch, getState: () => AppState) 
     dispatch({type: EHistoryAction.SET_HISTORY, id, history: newHistory});
 };
 
-export const pushHistory = (id: string) => (dispatch, getState: () => AppState) => {
+export const pushHistory = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[id];
     const patternService = patternsService.pattern[id];
+    if (!pattern?.history || !patternService) return
 
-    const newHistory = historyPush(pattern.history!, createHistoryItem(
+    const newHistory = historyPush(pattern.history, createHistoryItem(
         patternService.canvasService.getImageData(),
         patternService.maskService.getImageData(),
     ));
@@ -39,20 +41,22 @@ export const pushHistory = (id: string) => (dispatch, getState: () => AppState) 
     dispatch({type: EHistoryAction.SET_HISTORY, id, history: newHistory});
 };
 
-export const undo = (id: string) => (dispatch, getState: () => AppState) => {
+export const undo = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[id];
     const patternService = patternsService.pattern[id];
 
-    if (!isMeDrawer(pattern.room?.value!)) {
+    if (!pattern?.history || !patternService || !isMeDrawer(pattern.room?.value)) {
         return;
     }
 
-    const history = historyUndo(pattern.history!, createHistoryItem(
+    const history = historyUndo(pattern.history, createHistoryItem(
         patternService.canvasService.getImageData(),
         patternService.maskService.getImageData(),
     ));
 
-    if (!history) {
+    const canvasImage = history?.value.current.canvasImageData
+    const maskImage = history?.value.current.maskImageData
+    if (!history || !canvasImage || !maskImage) {
         return;
     }
 
@@ -60,27 +64,29 @@ export const undo = (id: string) => (dispatch, getState: () => AppState) => {
 
     patternService
         .setCanvasAndMaskImageData(
-            history.value.current.canvasImageData!,
-            history.value.current.maskImageData!,
+            canvasImage,
+            maskImage,
         );
 
     dispatch(sendImage(id));
 };
 
-export const redo = (id: string) => (dispatch, getState) => {
+export const redo = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[id];
     const patternService = patternsService.pattern[id];
 
-    if (!isMeDrawer(pattern.room?.value!)) {
+    if (!pattern?.history || !patternService || !isMeDrawer(pattern.room?.value)) {
         return;
     }
 
-    const history = historyRedo(pattern.history!, createHistoryItem(
+    const history = historyRedo(pattern.history, createHistoryItem(
         patternService.canvasService.getImageData(),
         patternService.maskService.getImageData(),
     ));
 
-    if (!history) {
+    const canvasImage = history?.value.current.canvasImageData
+    const maskImage = history?.value.current.maskImageData
+    if (!history || !canvasImage || !maskImage) {
         return;
     }
 
@@ -88,8 +94,8 @@ export const redo = (id: string) => (dispatch, getState) => {
 
     patternService
         .setCanvasAndMaskImageData(
-            history.value.current.canvasImageData!,
-            history.value.current.maskImageData!,
+            canvasImage,
+            maskImage,
         );
 
     dispatch(sendImage(id));

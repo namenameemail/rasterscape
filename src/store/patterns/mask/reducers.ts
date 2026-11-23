@@ -1,13 +1,12 @@
 import {EMaskAction, SetMaskParamsAction, UpdatePatternMaskAction} from "./actions";
 import {PatternState} from "../pattern/types";
 import {reducePattern} from "../pattern/helpers";
-import {historyPush} from "../history/helpers";
-import {patternValues} from "../values";
 import {MaskParams} from "./types";
 
 export const maskReducers = {
     [EMaskAction.SET_MASK_PARAMS]: reducePattern<SetMaskParamsAction>(
         (pattern: PatternState, action) => {
+            if (!pattern.mask) return pattern
             const maskParams: MaskParams = {
                 ...pattern.mask.params,
                 ...action.params
@@ -23,7 +22,7 @@ export const maskReducers = {
 
 
     [EMaskAction.UPDATE_MASK]: reducePattern<UpdatePatternMaskAction>(
-        (pattern: PatternState, action) => ({
+        (pattern: PatternState, _action) => ({
             ...pattern,
             // mask: {
             //     ...pattern.mask,

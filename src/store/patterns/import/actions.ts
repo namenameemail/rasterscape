@@ -1,7 +1,7 @@
 import {PatternAction} from "../pattern/types";
 import {ImportParams} from "./types";
 import {imageToImageData} from "../../../utils/canvas/helpers/imageData";
-import {AppState, patternsService} from "../../index";
+import {AppDispatch, AppState, patternsService} from "../../index";
 import {dateZs} from "../../../utils/utils";
 import {updateImage} from "../pattern/actions";
 
@@ -23,7 +23,7 @@ export interface SaveAction extends PatternAction {
 
 export const setImportParams = (id: string, value: ImportParams): SetImportParamsAction =>
     ({type: EImportAction.SET_IMPORT_PARAMS, id, value});
-export const load = (id: string, image: HTMLImageElement) => (dispatch, getState) => {
+export const load = (id: string, image: HTMLImageElement) => (dispatch: AppDispatch, getState: () => AppState) => {
 
     const imageData = imageToImageData(image);
 
@@ -75,7 +75,7 @@ export const load = (id: string, image: HTMLImageElement) => (dispatch, getState
 
     // dispatch({type: EImportAction.LOAD, id, imageData});  // редьюсера нету
 };
-export const save = (id: string) => (dispatch, getState) => {
+export const save = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -85,7 +85,9 @@ export const save = (id: string) => (dispatch, getState) => {
         return null;
     }
 
-    var dataURL = patternService.canvasService.canvas.toDataURL("image/png");
+    const canvas = patternService.canvasService.canvas
+    if (!canvas) return
+    var dataURL = canvas.toDataURL("image/png");
     var link = document.createElement("a");
     document.body.appendChild(link); // Firefox requires the link to be in the body :(
     link.href = dataURL;

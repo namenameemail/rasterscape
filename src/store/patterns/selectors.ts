@@ -1,10 +1,8 @@
 import {createSelector} from "reselect";
-import {objectToSelectItems} from "../../utils/utils";
-import {PatternState} from "./pattern/types";
 import {AppState} from "../index";
 import {shouldCookPlatformer, shouldCookVideo} from "./cook/syncCook";
 
-const getPatternsState = state => state.patterns;
+const getPatternsState = (state: AppState) => state.patterns;
 
 
 export const patternHasBackgroundActivity = (state: AppState, id: string): boolean => {
@@ -25,7 +23,7 @@ export const getPatternsSelectItems = createSelector(
     [getPatternsState],
     patterns => {
         return Object.values(patterns).map((pattern) => {
-            const {id, width, height} = pattern as PatternState;
+            const {id, width, height} = pattern;
             return {
                 width, height,
                 // imageData: current.imageData,

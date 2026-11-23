@@ -23,7 +23,6 @@ export class PatternPlatformerService {
     private height = 0
     private playing = false
     private unsubscribeFrame: (() => void) | null = null
-    private prevFrameTime = 0
 
     private world = new WorldBuffer(1, 1)
     private input = new PlatformerInput()
@@ -219,7 +218,6 @@ export class PatternPlatformerService {
         }
 
         this.playing = true
-        this.prevFrameTime = 0
         this.input.reset()
 
         window.addEventListener('keydown', this.boundKeyDown)
@@ -367,7 +365,7 @@ export class PatternPlatformerService {
         this.onFrame(time)
     }
 
-    private onFrame = (time: number): void => {
+    private onFrame = (_time: number): void => {
         const displayContext = this.patternService.canvasService.context
 
         if (!displayContext || !this.playing) {
@@ -377,6 +375,5 @@ export class PatternPlatformerService {
         this.engine.step(this.input, this.collision, this.world)
         this.refreshDisplay()
         this.patternService.valuesService.updateForVideoFrame()
-        this.prevFrameTime = time
     }
 }

@@ -1,5 +1,5 @@
 
-import Bezier from "bezier-js";
+import {Bezier} from "bezier-js";
 import {ERepeatsType, RepeatsBezierGridParams, RepeatsFlatGridParams, RepeatsParams, RepeatsValue} from "./types";
 import {getFunctionState} from "../../../utils/patterns/function";
 import {EToolType} from "../../tool/types";
@@ -32,7 +32,7 @@ export const getRepeatingState = getFunctionState<RepeatsValue, RepeatsParams>(
 export const getRepeatsParamsStatePathByType = (patternId: string, type: ERepeatsType) =>
     `patterns.${patternId}.repeating.params.typeParams.${type}`;
 
-const canvasItemId = (i, j) => `${i}-${j}`;
+const canvasItemId = (i: number, j: number) => `${i}-${j}`;
 
 export type RepeatingCoordinatesItem = {
     x: number
@@ -42,7 +42,7 @@ export type RepeatingCoordinatesItem = {
 };
 
 export interface GetRepeatsCoordsOptions {
-    repeatsParams: RepeatsParams
+    repeatsParams: RepeatsParams | null
     width: number
     height: number
     x: number
@@ -64,13 +64,17 @@ export const getRepeatingCoords = (options: GetRepeatsCoordsOptions): RepeatingC
 
     const {type, typeParams} = repeatsParams;
 
-    return repeatsCoordsByType[type]?.(x, y, width, height, typeParams[type], tool)
-        || [{x, y, id: canvasItemId(0, 0)}];
+    if (type === ERepeatsType.BezierGrid)
+        return repeatsCoordsByType[type](x, y, width, height, typeParams[type])
+    if (type === ERepeatsType.FlatGrid)
+        return repeatsCoordsByType[type](x, y, width, height, typeParams[type], tool)
+    return [{x, y, id: canvasItemId(0, 0)}];
 };
 
 export const repeatsCoordsByType = {
     [ERepeatsType.BezierGrid]: (x: number, y: number, width: number, height: number, params: RepeatsBezierGridParams) => {
         const {xd: xn, yd: yn, bezierPoints, xn0, yn0, xn1, yn1} = params;
+        if (!bezierPoints) return [{x, y, id: canvasItemId(0, 0)}]
 
         const xd = width / xn;
         const yd = height / yn;
@@ -107,7 +111,7 @@ export const repeatsCoordsByType = {
         }
         return array;
     },
-    [ERepeatsType.FlatGrid]: (x: number, y: number, width: number, height: number, params: RepeatsFlatGridParams, tool: EToolType) => {
+    [ERepeatsType.FlatGrid]: (x: number, y: number, width: number, height: number, params: RepeatsFlatGridParams, _tool?: EToolType) => {
         const {xd: xn, yd: yn, xOut, yOut} = params;
 
         const xd = width / xn;

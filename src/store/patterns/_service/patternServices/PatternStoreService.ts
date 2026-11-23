@@ -3,9 +3,8 @@ import {AppState} from "../../../index";
 import {AnyAction, Store} from "redux";
 import {PatternState} from "../../pattern/types";
 import {BrushShapeParams, EBrushType} from "../../../brush/types";
-import {pushPosition, resetPosition, setPosition} from "../../../position";
+import {pushPosition, resetPosition} from "../../../position";
 import {ThunkDispatch} from "redux-thunk";
-import {coordHelper5} from "../../../../components/Area/canvasPosition.servise";
 
 export class PatternStoreService {
     patternService: PatternService;
@@ -35,11 +34,11 @@ export class PatternStoreService {
     };
 
     getBrushShapeParams = (): BrushShapeParams => {
-        return this.store.getState().brush.params[EBrushType.Shape];
+        return this.store.getState().brush.params.paramsByType[EBrushType.Shape];
     };
 
     getVideoCutFunctionParams = (): BrushShapeParams => {
-        return this.store.getState().brush.params[EBrushType.Shape];
+        return this.store.getState().brush.params.paramsByType[EBrushType.Shape];
     };
 }
 

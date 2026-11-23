@@ -1,45 +1,42 @@
-import {AddPatternAction, PatternConfig, PatternParams} from "./pattern/types";
+import {PatternConfig, PatternParams} from "./pattern/types";
 import {leaveRoom} from "./room/actions";
 import {EPatternsAction} from "./consts";
-import {patternsService} from "./../index";
-import {AppState} from "../index";
+import {AppDispatch, AppState, patternsService} from "./../index";
 import {patternId} from "./helpers";
 import {initHistory} from "./history/actions";
 import {EToolType} from "../tool/types";
-import {imageDataDebug} from "../../components/Area/canvasPosition.servise";
 import {setActivePattern, stopPatternDeleteHold} from "../activePattern";
 
 // TODO типы
 
 
-export const addPattern = (config?: PatternConfig, params?: PatternParams) => (dispatch, getState: () => AppState) => {
+export const addPattern = (config?: PatternConfig, params?: PatternParams) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state = getState();
     const id = patternId(Object.keys(state.patterns));
-    const startImage = config.startImage || new ImageData(config.width || 400, config.height || 400);
-    const startMask = config.startMask || new ImageData(config.width || 400, config.height || 400);
+    const patternConfig = config ?? {}
+    const startImage = patternConfig.startImage || new ImageData(patternConfig.width || 400, patternConfig.height || 400);
+    const startMask = patternConfig.startMask || new ImageData(patternConfig.width || 400, patternConfig.height || 400);
     const width = startImage.width;
     const height = startImage.height;
 
     const tool = state.tool.current;
-    const toolType = {
-        [EToolType.Brush]: state.brush.params.brushType,
-        [EToolType.Line]: state.line.params.type,
-    }[tool];
-
-    patternsService.addPattern(id)
-        .maskService.setEnabled(config.mask)
-        .maskService.setImageData(startMask)
-        .maskService.setInverted(!!params?.mask?.inverse)
-        .canvasService.setImageData(startImage)
-        .valuesService.update()
-        .patternToolService.bindTool(tool, toolType, width, height)
+    const patternService = patternsService.addPattern(id)
+    patternService.maskService.setEnabled(!!patternConfig.mask)
+    patternService.maskService.setImageData(startMask)
+    patternService.maskService.setInverted(!!params?.mask?.inverse)
+    patternService.canvasService.setImageData(startImage)
+    patternService.valuesService.update()
+    if (tool === EToolType.Brush)
+        patternService.patternToolService.bindTool(tool, state.brush.params.brushType, width, height)
+    if (tool === EToolType.Line)
+        patternService.patternToolService.bindTool(tool, state.line.params.type, width, height)
 
     dispatch({
         type: EPatternsAction.ADD_PATTERN,
         id,
         params,
         config: {
-            ...config,
+            ...patternConfig,
             width,
             height
         }
@@ -50,7 +47,7 @@ export const addPattern = (config?: PatternConfig, params?: PatternParams) => (d
     dispatch(setActivePattern(id));
 }
 
-export const removePattern = (id: string) => (dispatch, getState) => {
+export const removePattern = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state = getState();
     const patternIds = Object.keys(state.patterns);
     const activePatternId = state.activePattern.patternId;

@@ -1,5 +1,5 @@
 import {PatternAction} from "../pattern/types";
-import {ERepeatsType, RepeatsBezierGridParams, RepeatsFlatGridParams, RepeatsParams} from "./types";
+import {ERepeatsType, RepeatsBezierGridParams, RepeatsFlatGridParams} from "./types";
 
 export enum ERepeatingAction {
     SET_PARAMS = "pattern/set-params",

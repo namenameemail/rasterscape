@@ -1,6 +1,5 @@
 import {HeightAction, ImageAction, WidthAction,} from "../../../utils/types";
 import {Action} from "redux";
-import {CanvasState} from "../../../utils/canvas/types";
 import {HistoryParams, HistoryState} from "../history/types";
 import {StoreParams, StoreState} from "../store/types";
 import {RotationParams, RotationState} from "../rotating/types";

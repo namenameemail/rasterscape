@@ -1,7 +1,7 @@
 import {PatternAction} from '../pattern/types'
 import {PlatformerBackgroundFit, PlatformerParams} from './types'
 import {getPlatformerState} from './helpers'
-import {AppState, patternsService} from '../../index'
+import {AppDispatch, AppState, patternsService} from '../../index'
 import {EPlatformerAction} from './consts'
 import {syncPatternCook, syncPatternsCook} from '../cook/syncCook'
 
@@ -15,7 +15,7 @@ export type SetCollisionAlphaThresholdAction = PatternAction & { value: number }
 export type SetBackgroundFitAction = PatternAction & { value: PlatformerBackgroundFit }
 export type SetPlatformerAlwaysCookAction = PatternAction & { value: boolean }
 
-export const start = (patternId: string) => async (dispatch, getState: () => AppState) => {
+export const start = (patternId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[patternId]
     const patternService = patternsService.pattern[patternId]
 
@@ -52,7 +52,7 @@ export const start = (patternId: string) => async (dispatch, getState: () => App
     }
 }
 
-export const stop = (patternId: string) => (dispatch, getState: () => AppState) => {
+export const stop = (patternId: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const patternService = patternsService.pattern[patternId]
     const params = getState().patterns[patternId]?.platformer?.params
 
@@ -69,7 +69,7 @@ export const stop = (patternId: string) => (dispatch, getState: () => AppState) 
     syncPatternsCook(patternId, params?.playerPatternId, params?.backgroundPatternId)
 }
 
-export const setPlayerPattern = (id: string, value: string | null) => (dispatch, getState: () => AppState) => {
+export const setPlayerPattern = (id: string, value: string | null) => (dispatch: AppDispatch, getState: () => AppState) => {
     if (value === id) {
         return
     }
@@ -81,7 +81,7 @@ export const setPlayerPattern = (id: string, value: string | null) => (dispatch,
     syncPatternsCook(id, prev, value)
 }
 
-export const setBackgroundPattern = (id: string, value: string | null) => (dispatch, getState: () => AppState) => {
+export const setBackgroundPattern = (id: string, value: string | null) => (dispatch: AppDispatch, getState: () => AppState) => {
     if (value === id) {
         return
     }
@@ -93,37 +93,37 @@ export const setBackgroundPattern = (id: string, value: string | null) => (dispa
     syncPatternsCook(id, prev, value)
 }
 
-export const setPlayerSize = (id: string, width: number, height: number) => (dispatch) => {
+export const setPlayerSize = (id: string, width: number, height: number) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_PLAYER_SIZE, id, width, height})
     patternsService.pattern[id]?.platformerService.setPlayerSize(width, height)
 }
 
-export const setGravity = (id: string, value: number) => (dispatch) => {
+export const setGravity = (id: string, value: number) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_GRAVITY, id, value})
     patternsService.pattern[id]?.platformerService.setGravity(value)
 }
 
-export const setJumpForce = (id: string, value: number) => (dispatch) => {
+export const setJumpForce = (id: string, value: number) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_JUMP_FORCE, id, value})
     patternsService.pattern[id]?.platformerService.setJumpForce(value)
 }
 
-export const setMoveSpeed = (id: string, value: number) => (dispatch) => {
+export const setMoveSpeed = (id: string, value: number) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_MOVE_SPEED, id, value})
     patternsService.pattern[id]?.platformerService.setMoveSpeed(value)
 }
 
-export const setCollisionAlphaThreshold = (id: string, value: number) => (dispatch) => {
+export const setCollisionAlphaThreshold = (id: string, value: number) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_COLLISION_ALPHA_THRESHOLD, id, value})
     patternsService.pattern[id]?.platformerService.setCollisionAlphaThreshold(value)
 }
 
-export const setBackgroundFit = (id: string, value: PlatformerBackgroundFit) => (dispatch) => {
+export const setBackgroundFit = (id: string, value: PlatformerBackgroundFit) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_BACKGROUND_FIT, id, value})
     patternsService.pattern[id]?.platformerService.setBackgroundFit(value)
 }
 
-export const setPlatformerAlwaysCook = (id: string, value: boolean) => (dispatch) => {
+export const setPlatformerAlwaysCook = (id: string, value: boolean) => (dispatch: AppDispatch) => {
     dispatch({type: EPlatformerAction.SET_ALWAYS_COOK, id, value})
     syncPatternCook(id)
 }

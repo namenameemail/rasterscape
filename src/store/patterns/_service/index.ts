@@ -4,7 +4,6 @@ import {AppState} from "../../index";
 import {EToolType} from "../../tool/types";
 import {EBrushType} from "../../brush/types";
 import {ELineType} from "../../line/types";
-import {coordHelper4, coordHelper5} from "../../../components/Area/canvasPosition.servise";
 
 export class PatternsService {
     store: Store<AppState>;

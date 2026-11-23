@@ -7,4 +7,4 @@ export interface StoreParams {
 
 }
 
-export type StoreState = FunctionState<CanvasState, StoreParams>;
+export type StoreState = FunctionState<CanvasState | null, StoreParams>;

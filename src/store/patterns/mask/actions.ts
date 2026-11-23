@@ -1,10 +1,7 @@
-import {ImageAction} from "../../../utils/types";
 import {PatternAction} from "../pattern/types";
 import {MaskParams} from "./types";
-import {AppState, patternsService} from "../../index";
-import {historyPush} from "../history/helpers";
-import {initHistory, pushHistory} from "../history/actions";
-import {EToolType} from "../../tool/types";
+import {AppDispatch, AppState, patternsService} from "../../index";
+import {pushHistory} from "../history/actions";
 
 export enum EMaskAction {
     UPDATE_MASK = "pattern/update-mask",
@@ -19,7 +16,7 @@ export interface SetMaskParamsAction extends PatternAction {
     params: MaskParams
 }
 
-export const updateMask = (id: string, imageData?: ImageData, noHistory?: boolean) => (dispatch) => {
+export const updateMask = (id: string, imageData?: ImageData, noHistory?: boolean) => (dispatch: AppDispatch) => {
 
     dispatch(pushHistory(id));
 
@@ -31,17 +28,17 @@ export const updateMask = (id: string, imageData?: ImageData, noHistory?: boolea
         .valuesService.updateMasked()
         .previewService.update();
 }
-export const setMaskParams = (id: string, params: MaskParams) => (dispatch) => {
+export const setMaskParams = (id: string, params: MaskParams) => (dispatch: AppDispatch) => {
 
     dispatch({type: EMaskAction.SET_MASK_PARAMS, id, params});
 
     patternsService.pattern[id]
-        .maskService.setInverted(params.inverse)
+        .maskService.setInverted(!!params.inverse)
         .valuesService.updateMasked()
         .previewService.update();
 }
 
-export const bindMaskCanvas = (id: string, canvas?: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
+export const bindMaskCanvas = (id: string, canvas?: HTMLCanvasElement) => (_dispatch: AppDispatch, getState: () => AppState) => {
 
     const patternService = patternsService.pattern[id];
 

@@ -1,6 +1,6 @@
-import {DemonstrationParams, DemonstrationValue} from "./types";
+import {DemonstrationParams} from "./types";
 import {PatternAction} from "../pattern/types";
-import {AppState} from "../../index";
+import {AppDispatch, AppState} from "../../index";
 import {syncPatternCook} from "../cook/syncCook";
 
 export enum EDemonstrationAction {
@@ -17,15 +17,15 @@ export interface SetDemonstrationParamsAction extends PatternAction {
     params: DemonstrationParams
 }
 
-export const toggleDemonstration = (id: string) => (dispatch, getState: () => AppState) => {
+export const toggleDemonstration = (id: string) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({type: EDemonstrationAction.TOGGLE_DEMONSTRATION, id});
     syncPatternCook(id);
 };
 
-export const setDemonstrationEnabled = (id: string, enabled: boolean) => (dispatch) => {
-    dispatch({type: EDemonstrationAction.SET_DEMONSTRATION_ENABLED, id, enabled} as SetDemonstrationEnabledAction);
+export const setDemonstrationEnabled = (id: string, enabled: boolean) => (dispatch: AppDispatch) => {
+    dispatch({type: EDemonstrationAction.SET_DEMONSTRATION_ENABLED, id, enabled});
     syncPatternCook(id);
 };
 
-export const setDemonstrationParams = (id: string, params: any): SetDemonstrationParamsAction =>
+export const setDemonstrationParams = (id: string, params: DemonstrationParams): SetDemonstrationParamsAction =>
     ({type: EDemonstrationAction.SET_DEMONSTRATION_PARAMS, id, params});

@@ -1,6 +1,3 @@
-import {createCanvasStateFromImageData, createCleanCanvasState} from "../../utils/state";
-import omit from "lodash/omit";
-import {PatternsState} from "./types";
 import {PatternConfig, PatternParams, PatternState} from "./pattern/types";
 import {getHistoryState} from "./history/helpers";
 import {getStoreState} from "./store/helpers";
@@ -12,7 +9,6 @@ import {getImportState} from "./import/helpers";
 import {getVideoState} from "./video/helpers";
 import {getRoomState} from "./room/helpers";
 import {getBlurState} from "./blur/helpers";
-import {patternValues} from "./values";
 import {getDemonstrationState} from "./demonstration/helpers";
 import {getPlatformerState} from "./platformer/helpers";
 
@@ -23,11 +19,12 @@ export const patternId = (idsArray: string[]): string =>
 
 
 export const createPatternInitialState = (id: string, config?: PatternConfig, params?: PatternParams): PatternState => {
-    const {width, height, history, store, selection, mask, rotation, repeating, startImage, startMask, room} = config || {};
+    const width = config?.width ?? config?.startImage?.width ?? 400
+    const height = config?.height ?? config?.startImage?.height ?? 400
 
     const patternState: PatternState = {
         id,
-        config,
+        config: config ?? {},
         width, height,
         history: getHistoryState(undefined, params?.history),
         store: getStoreState(undefined, params?.store),
@@ -48,7 +45,6 @@ export const createPatternInitialState = (id: string, config?: PatternConfig, pa
 
 // это нужно разнести по разным экшенам
 export const updatePatternState = (state: PatternState, config: PatternConfig, params?: PatternParams): PatternState => {
-    const {width, height, history, store, selection, mask, rotation, repeating, room} = config || {};
     params = params || {};
     // const maskState = getMaskState(state.current.imageData.width, state.current.imageData.height)(true, state.mask, params.mask);
     return {
