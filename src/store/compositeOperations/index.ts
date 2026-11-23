@@ -58,4 +58,10 @@ export const CompositeOperationShortName = {
     [ECompositeOperation.luminosity]: "luminosity",
 };
 
-export const compositeOperationSelectItems = enumToSelectItems(ECompositeOperation, v => v, v => CompositeOperationShortName[v]);
+const compositeOperationShortName: Record<string, string> = CompositeOperationShortName;
+
+export const compositeOperationSelectItems = enumToSelectItems(
+    ECompositeOperation,
+    value => value,
+    value => compositeOperationShortName[String(value)] ?? String(value),
+);

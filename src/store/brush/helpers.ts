@@ -1,13 +1,10 @@
-import {BrushParams,EBrushType} from "./types";
-import {ValueD} from "../../components/_shared/buttons/complex/ButtonNumber";
+import {BrushPatternParams, EBrushType} from "./types";
 import {arrayToSelectItems} from "../../utils/utils";
-import {compositeOperationSelectItems} from '../compositeOperations';
 import {BrushState} from "./reducer";
-import {EParamType, ParamConfig} from "../../components/_shared/Params.types";
 
 export const brushTypeSelectItems = arrayToSelectItems(Object.values(EBrushType));
 
-export const setParamsByType = (type: EBrushType) => (state: BrushState, action) => {
+export const setParamsByType = (_type: EBrushType) => (state: BrushState, action: {params?: Partial<BrushPatternParams>}) => {
     const params = {
         ...state.params,
         paramsByType: {

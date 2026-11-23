@@ -51,21 +51,28 @@ export interface TutorialState {
     messages: TutorialMessages
 }
 
+const isTutorialMessage = (action: unknown): action is SetStateTutorialAction =>
+    typeof action === 'object' && !!action
+    && 'id' in action && typeof action.id === 'string'
+    && 'active' in action && typeof action.active === 'boolean'
+
 export const tutorialReducer = handleActions<TutorialState>({
-    [ETutorialAction.ACTIVATE]: (state: TutorialState, action: ActivateTutorialAction) => {
+    [ETutorialAction.ACTIVATE]: (state: TutorialState, _action) => {
 
         return {
             ...state,
             on: !state.on
         }
     },
-    [ETutorialAction.SET_STATE]: (state: TutorialState, action: SetStateTutorialAction) => {
+    [ETutorialAction.SET_STATE]: (state: TutorialState, action) => {
+        if (!isTutorialMessage(action)) return state
         return {
             ...state,
             messages: {
                 ...state.messages,
                 [action.id]: {
                     ...state.messages[action.id],
+                    id: action.id,
                     active: action.active
                 }
             }

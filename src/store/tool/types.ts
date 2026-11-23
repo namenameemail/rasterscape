@@ -1,5 +1,5 @@
 import {Action} from "redux";
-import {BrushParams, BrushPatternParams, BrushSelectParams, BrushShapeParams, EBrushType} from "../brush/types";
+import {BrushPatternParams, BrushSelectParams, BrushShapeParams, EBrushType} from "../brush/types";
 import {ELineType, LineParams} from "../line/types";
 
 export enum EToolType {

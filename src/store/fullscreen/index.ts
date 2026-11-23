@@ -9,11 +9,14 @@ export enum EFullScreenAction {
 
 export type FullScreenState = boolean;
 
+const isFullScreenValue = (action: unknown): action is {value: boolean} =>
+    typeof action === 'object' && !!action && 'value' in action && typeof action.value === 'boolean'
+
 export const fullscreenReducer = handleActions<FullScreenState>({
     [EFullScreenAction.ON]: () => true,
     [EFullScreenAction.OFF]: () => false,
-    [EFullScreenAction.SET]: (s, a) => a.value,
-    [EFullScreenAction.REVERSE]: (s) => !s,
+    [EFullScreenAction.SET]: (state, action) => isFullScreenValue(action) ? action.value : state,
+    [EFullScreenAction.REVERSE]: (state) => !state,
 }, false);
 
 export const goFullScreen = () => ({

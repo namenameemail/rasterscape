@@ -1,6 +1,6 @@
 import {allToStartValue, change} from "../change/actions";
 import {ChangingMode} from "./types";
-import {AppState} from "../index";
+import {AppDispatch, AppState} from "../index";
 import {frameScheduler, FramePriority} from "../../utils/FrameScheduler";
 import {profileLogger} from "../../utils/profiling/ProfileLogger";
 
@@ -12,7 +12,7 @@ export enum EChangingAction {
 
 let unsubscribeChanging: (() => void) | null = null;
 
-export const startChanging = () => (dispatch, getState: () => AppState) => {
+export const startChanging = () => (dispatch: AppDispatch, getState: () => AppState) => {
 
     if (!unsubscribeChanging) {
         const startTime = performance.now();
@@ -33,7 +33,7 @@ export const startChanging = () => (dispatch, getState: () => AppState) => {
     }
 };
 
-export const stopChanging = () => (dispatch, getState) => {
+export const stopChanging = () => (dispatch: AppDispatch, _getState: () => AppState) => {
 
     unsubscribeChanging?.();
     unsubscribeChanging = null;
@@ -41,7 +41,7 @@ export const stopChanging = () => (dispatch, getState) => {
     return dispatch({type: EChangingAction.STOP})
 };
 
-export const startDrawChanging = () => (dispatch, getState) => {
+export const startDrawChanging = () => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
     const mode = state.changing.mode;
 
@@ -49,7 +49,7 @@ export const startDrawChanging = () => (dispatch, getState) => {
         return dispatch(startChanging())
 
 };
-export const stopDrawChanging = () => (dispatch, getState) => {
+export const stopDrawChanging = () => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
     const mode = state.changing.mode;
 
@@ -59,7 +59,7 @@ export const stopDrawChanging = () => (dispatch, getState) => {
     }
 };
 
-export const setChangingMode = (mode: ChangingMode) => (dispatch, getState) => {
+export const setChangingMode = (mode: ChangingMode) => (dispatch: AppDispatch, getState: () => AppState) => {
 
     const state: AppState = getState();
     const prevMode = state.changing.mode;

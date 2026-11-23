@@ -1,8 +1,6 @@
-import {createStore, combineReducers, applyMiddleware, compose, Store, AnyAction} from "redux";
-import thunk, {ThunkAction} from 'redux-thunk';
+import {createStore, combineReducers, applyMiddleware, compose, Store} from "redux";
+import thunk from 'redux-thunk';
 import {TypedUseSelectorHook, useDispatch as useReduxDispatch, useSelector as useReduxSelector} from 'react-redux';
-import {configureStore} from '@reduxjs/toolkit'
-import reduceReducers from 'reduce-reducers';
 import persistState from 'redux-localstorage';
 
 import {patternsReducer} from "./patterns/reducer";
@@ -19,7 +17,6 @@ import {changeReducer} from "./change/reducer";
 import {fullscreenReducer, FullScreenState} from "./fullscreen";
 import {languageReducer, LanguageState} from "./language";
 import {PatternsState} from "./patterns/types";
-import {ChangeFunctionState, ECFType} from "./changeFunctions/types";
 import {tutorialReducer, TutorialState} from "./tutorial";
 import {changeFunctionHighlightsReducer, ChangeFunctionHighlightsState} from "./changeFunctionsHighlights";
 import {activePatternReducer, ActivePatternState} from "./activePattern";
@@ -62,8 +59,7 @@ export interface AppState {
     projects: ProjectsState
 }
 
-const rootReducer = reduceReducers<AppState>(
-    combineReducers<AppState>({
+const sliceReducer = combineReducers<AppState>({
         fullScreen: fullscreenReducer,
         optimization: optimizationReducer,
         language: languageReducer,
@@ -90,9 +86,10 @@ const rootReducer = reduceReducers<AppState>(
         changing: changingReducer,
         dependencies: dependenciesReducer,
         projects: projectsReducer,
-    }),
-    changeReducer
-);
+    });
+
+const rootReducer = (state: AppState | undefined, action: {type: string}): AppState =>
+    changeReducer(sliceReducer(state, action), action);
 
 
 

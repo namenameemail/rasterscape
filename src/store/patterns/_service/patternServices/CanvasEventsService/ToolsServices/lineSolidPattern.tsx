@@ -109,7 +109,7 @@ export class LineSolidPattern implements ToolService {
         const pattern = state.patterns[this.patternService.patternId];
         const {size, opacity, compositeOperation, cap, join, patternMouseCentered, patternId, patternSize, stamp} = state.line.params;
         const points = state.position.coordinates[0] ?? [];
-        if (!points.length) return;
+        if (!points.length || !patternId) return;
 
         const toolPattern = state.patterns[patternId];
         const clipMask = this.patternService.selectionService.maskCanvas;

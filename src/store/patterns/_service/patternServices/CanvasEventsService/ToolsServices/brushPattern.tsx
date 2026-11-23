@@ -52,6 +52,7 @@ export class BrushPattern implements ToolService {
             compositeOperation,
             patternId: toolPatternId
         } = state.brush.params.paramsByType[EBrushType.Pattern];
+        if (!toolPatternId) return
         const toolPattern = state.patterns[toolPatternId];
         const coordinates = state.position.coordinates;
         const clipMask = this.patternService.selectionService.maskCanvas;

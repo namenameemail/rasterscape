@@ -13,6 +13,13 @@ import {EProjectsAction} from "../projects/consts";
 import {getLineParamsConfig} from "./helpers";
 import {ECompositeOperation} from "../compositeOperations";
 import {ParamConfig} from "../../components/_shared/Params.types";
+import {isEnum} from "../../components/Tools/isEnum";
+
+const isLineParams = (action: unknown): action is SetLineParamsAction =>
+    typeof action === 'object' && !!action && 'params' in action && typeof action.params === 'object' && !!action.params
+
+const isLineType = (action: unknown): action is SetLineTypeAction =>
+    typeof action === 'object' && !!action && 'lineType' in action && isEnum(action.lineType, ELineType)
 
 export interface LineState {
     params: LineParams
@@ -20,7 +27,8 @@ export interface LineState {
 }
 
 export const lineReducer = handleActions<LineState>({
-    [ELineAction.SET_PARAMS]: (state: LineState, action: SetLineParamsAction) => {
+    [ELineAction.SET_PARAMS]: (state: LineState, action) => {
+        if (!isLineParams(action)) return state
         const params = {
             ...state.params,
             ...action.params
@@ -30,8 +38,8 @@ export const lineReducer = handleActions<LineState>({
             params
         }
     },
-    [ELineAction.SET_TYPE]: (state: LineState, action: SetLineTypeAction) => {
-
+    [ELineAction.SET_TYPE]: (state: LineState, action) => {
+        if (!isLineType(action)) return state
         return {
             ...state,
             params: {

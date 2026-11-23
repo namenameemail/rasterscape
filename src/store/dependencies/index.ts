@@ -24,8 +24,21 @@ export type DependenciesState = {
     },
 };
 
+const isDependencyIds = (action: unknown): action is {cfId: string, patternId: string} =>
+    typeof action === 'object' && !!action
+    && 'cfId' in action && typeof action.cfId === 'string'
+    && 'patternId' in action && typeof action.patternId === 'string'
+
+const withoutId = (lists: {[id: string]: string[]}, id: string, nextList: string[] | undefined) => {
+    const next = {...lists}
+    if (nextList?.length) next[id] = nextList
+    else delete next[id]
+    return next
+}
+
 export const dependenciesReducer = handleActions<DependenciesState>({
-    [EDependenciesAction.ADD_CF_TO_PATTERN_DEP]: (state: DependenciesState, action: AddCfToPatternDepAction) => {
+    [EDependenciesAction.ADD_CF_TO_PATTERN_DEP]: (state: DependenciesState, action) => {
+        if (!isDependencyIds(action)) return state
         const changeFunctionToPatternItem = state.changeFunctionToPattern[action.cfId];
         if (changeFunctionToPatternItem?.includes(action.patternId)) {
             return state;
@@ -40,21 +53,18 @@ export const dependenciesReducer = handleActions<DependenciesState>({
         }
 
     },
-    [EDependenciesAction.REMOVE_CF_TO_PATTERN_DEP]: (state: DependenciesState, action: RemoveCfToPatternDepAction) => {
+    [EDependenciesAction.REMOVE_CF_TO_PATTERN_DEP]: (state: DependenciesState, action) => {
+        if (!isDependencyIds(action)) return state
 
         const changeFunctionToPatternItem = state.changeFunctionToPattern[action.cfId]?.filter(patternId => patternId !== action.patternId);
 
         return {
             ...state,
-            changeFunctionToPattern: {
-                ...state.changeFunctionToPattern,
-                [action.cfId]: changeFunctionToPatternItem?.length
-                    ? changeFunctionToPatternItem
-                    : undefined
-            },
+            changeFunctionToPattern: withoutId(state.changeFunctionToPattern, action.cfId, changeFunctionToPatternItem),
         }
     },
-    [EDependenciesAction.ADD_PATTERN_TO_CF_DEP]: (state: DependenciesState, action: AddPatternToCfDepAction) => {
+    [EDependenciesAction.ADD_PATTERN_TO_CF_DEP]: (state: DependenciesState, action) => {
+        if (!isDependencyIds(action)) return state
         const patternToChangeFunctionItem = state.patternToChangeFunction[action.patternId];
         if (patternToChangeFunctionItem?.includes(action.patternId)) {
             return state;
@@ -69,18 +79,14 @@ export const dependenciesReducer = handleActions<DependenciesState>({
         }
 
     },
-    [EDependenciesAction.REMOVE_PATTERN_TO_CF_DEP]: (state: DependenciesState, action: RemovePatternToCfDepAction) => {
+    [EDependenciesAction.REMOVE_PATTERN_TO_CF_DEP]: (state: DependenciesState, action) => {
+        if (!isDependencyIds(action)) return state
 
         const patternToChangeFunctionItem = state.patternToChangeFunction[action.patternId]?.filter(cfId => cfId !== action.cfId);
 
         return {
             ...state,
-            patternToChangeFunction: {
-                ...state.patternToChangeFunction,
-                [action.patternId]: patternToChangeFunctionItem?.length
-                    ? patternToChangeFunctionItem
-                    : undefined
-            },
+            patternToChangeFunction: withoutId(state.patternToChangeFunction, action.patternId, patternToChangeFunctionItem),
         }
     },
     [EProjectsAction.RESTORE_DEPENDENCIES]: (_state: DependenciesState, action: any) => action.state,

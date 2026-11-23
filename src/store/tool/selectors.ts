@@ -2,34 +2,38 @@ import {createSelector} from "reselect";
 import {AppState} from "../index";
 import {DrawToolParams, DrawToolType, EToolType} from "./types";
 import {PatternState} from "../patterns/pattern/types";
-import {PatternsState} from "../patterns/types";
 
-export const toolTypeSelector =
-    createSelector<AppState, EToolType, Record<EToolType.Line | EToolType.Brush, DrawToolType>, DrawToolType>(
-        (state: AppState) => state.tool.current,
-        (state: AppState) => ({
-            [EToolType.Line]: state.line.params.type,
-            [EToolType.Brush]: state.brush.params.brushType
-        }),
-        (tool, toolTypes) =>
-            toolTypes[tool]
-    );
+const drawType = (tool: EToolType, brush: DrawToolType, line: DrawToolType): DrawToolType | undefined => {
+    if (tool === EToolType.Brush) return brush
+    if (tool === EToolType.Line) return line
+    return undefined
+}
 
-export const toolParamsSelector =
-    createSelector<AppState, EToolType, Record<EToolType.Line | EToolType.Brush, DrawToolParams>, DrawToolParams>(
-        (state: AppState) => state.tool.current,
-        (state: AppState) => ({
-            [EToolType.Line]: state.line.params,
-            [EToolType.Brush]: state.brush.params.paramsByType[state.brush.params.brushType]
-        }),
-        (tool, toolsParams) =>
-            toolsParams[tool]
-    );
+const drawParams = (tool: EToolType, brush: DrawToolParams, line: DrawToolParams): DrawToolParams | undefined => {
+    if (tool === EToolType.Brush) return brush
+    if (tool === EToolType.Line) return line
+    return undefined
+}
 
-export const toolPatternSelector =
-    createSelector<AppState,DrawToolParams, PatternsState, PatternState>(
-        toolParamsSelector,
-        (state: AppState) => state.patterns,
-        (toolParams, patterns) =>
-            toolParams?.['patternId'] ? patterns[toolParams['patternId']] : null
-    );
+export const toolTypeSelector = createSelector(
+    (state: AppState) => state.tool.current,
+    (state: AppState) => state.brush.params.brushType,
+    (state: AppState) => state.line.params.type,
+    drawType,
+);
+
+export const toolParamsSelector = createSelector(
+    (state: AppState) => state.tool.current,
+    (state: AppState) => state.brush.params.paramsByType[state.brush.params.brushType],
+    (state: AppState) => state.line.params,
+    drawParams,
+);
+
+export const toolPatternSelector = createSelector(
+    toolParamsSelector,
+    (state: AppState) => state.patterns,
+    (toolParams, patterns): PatternState | null => {
+        if (!toolParams || !('patternId' in toolParams) || typeof toolParams.patternId !== 'string') return null
+        return patterns[toolParams.patternId] ?? null
+    }
+);

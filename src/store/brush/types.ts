@@ -16,7 +16,7 @@ export interface BrushPatternParams {
     size: number
     opacity: number
 
-    patternId: string
+    patternId: string | null
 }
 
 export interface BrushShapeParams {

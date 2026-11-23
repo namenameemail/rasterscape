@@ -1,4 +1,3 @@
-import {createSelector} from "reselect";
+import {AppState} from "../index";
 
-export const getCFState = state => state.changeFunctions;
-
+export const getCFState = (state: AppState) => state.changeFunctions;

@@ -1,14 +1,21 @@
-import {handleActions} from "redux-actions";
 import * as immutable from 'object-path-immutable';
 import {AppState} from "../index";
 import {ChangeAction, ChangeToStartValueAction, EChangeAction} from "./actions";
 import {changeFunctionFactory} from "../changeFunctions/factory";
 
-export const changeReducer = handleActions<AppState>({
-    [EChangeAction.CHANGE]: (state: AppState, action: ChangeAction) => {
-        // console.log(state, action.time, action.position);
+const isChange = (action: unknown): action is ChangeAction =>
+    typeof action === 'object' && !!action
+    && 'time' in action && typeof action.time === 'number'
+    && 'position' in action && typeof action.position === 'object' && !!action.position
+    && 'patternId' in action.position && typeof action.position.patternId === 'string'
 
-        const {changeFunctions: {functions: changeFunctions}, changingValues, patterns, position} = state;
+const isToStart = (action: unknown): action is ChangeToStartValueAction =>
+    typeof action === 'object' && !!action && 'path' in action && typeof action.path === 'string'
+
+export const changeReducer = (state: AppState, action: {type: string}): AppState => {
+    if (action.type === EChangeAction.CHANGE) {
+        if (!isChange(action)) return state
+        const {changeFunctions: {functions: changeFunctions}, changingValues, patterns} = state;
 
         return Object.values(changingValues).reduce((res, changingValue) => {
 
@@ -23,7 +30,9 @@ export const changeReducer = handleActions<AppState>({
                     startValue
                 } = changingValue;
 
-                const pattern = patterns[action.position.patternId];
+                const patternId = action.position.patternId
+                if (!patternId) return res
+                const pattern = patterns[patternId];
 
                 // console.log(path, active);
                 if (!active) return res;
@@ -41,7 +50,10 @@ export const changeReducer = handleActions<AppState>({
                     pattern,
                     startValue,
                     time: action.time,
-                    position: action.position
+                    position: {
+                        x: action.position.x ?? 0,
+                        y: action.position.y ?? 0,
+                    }
                 });
 
                 if (nextValue === undefined)
@@ -55,20 +67,22 @@ export const changeReducer = handleActions<AppState>({
 
             return res.set(vPath, nextValue)
         }, immutable.wrap(state)).value();
-    },
-    [EChangeAction.TO_START_VALUE]: (state: AppState, action: ChangeToStartValueAction) => {
+    }
+    if (action.type === EChangeAction.TO_START_VALUE) {
+        if (!isToStart(action)) return state
         const {path} = action;
         const {changingValues} = state;
 
         return changingValues[path]
             ? immutable.wrap(state).set(path, changingValues[path].startValue).value()
             : state;
-    },
-    [EChangeAction.ALL_TO_START_VALUE]: (state: AppState) => {
+    }
+    if (action.type === EChangeAction.ALL_TO_START_VALUE) {
         const {changingValues} = state;
 
-        return Object.values(changingValues).reduce((res, {active, path, range, changeFunctionId, startValue}) => {
+        return Object.values(changingValues).reduce((res, {path, startValue}) => {
             return res.set(path, startValue)
         }, immutable.wrap(state)).value();
-    },
-}, {});
+    }
+    return state
+}

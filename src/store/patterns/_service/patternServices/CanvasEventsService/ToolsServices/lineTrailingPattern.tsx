@@ -73,7 +73,7 @@ export class LineTrailingPattern implements ToolService {
             patternId: toolPatternId,
             patternDirection,
         } = state.line.params;
-        const toolPattern = state.patterns[toolPatternId];
+        const toolPattern = toolPatternId ? state.patterns[toolPatternId] : undefined;
         const coordinates = state.position.coordinates;
         const selectionService = patternsService.pattern[this.patternService.patternId].selectionService;
         const clipMask = selectionService.maskCanvas;
@@ -103,7 +103,7 @@ export class LineTrailingPattern implements ToolService {
             });
 
         if (useGpu) {
-            const masked = patternsService.pattern[toolPatternId]?.valuesService.ensureMaskedGpu();
+            const masked = toolPatternId ? patternsService.pattern[toolPatternId]?.valuesService.ensureMaskedGpu() : undefined;
             if (!masked) return;
 
             const width = patternSize * masked.width;
@@ -160,9 +160,9 @@ export class LineTrailingPattern implements ToolService {
             return;
         }
 
-        patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
+        if (toolPatternId) patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
 
-        const linePatternImage = patternsService.pattern[toolPatternId]?.valuesService.masked;
+        const linePatternImage = toolPatternId ? patternsService.pattern[toolPatternId]?.valuesService.masked : undefined;
         if (!linePatternImage) return;
 
         context.fillStyle = getRandomColor();

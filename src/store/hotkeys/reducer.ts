@@ -1,5 +1,5 @@
 import {handleActions} from "redux-actions";
-import {HotkeysState} from "./types";
+import {ButtonHotkeyValue, HotkeyControlType, HotkeysState} from "./types";
 import {EHotkeysAction} from "./consts";
 import {immutableSplice} from "../../utils/array";
 import {
@@ -13,30 +13,67 @@ import {
     SettingModeAction
 } from "./actions";
 
+const isObject = (action: unknown): action is Record<string, unknown> =>
+    typeof action === 'object' && !!action
+
+const isCreateHotkey = (action: unknown): action is CreateHotkeyAction =>
+    isObject(action) && typeof action.path === 'string' && isObject(action.options)
+    && typeof action.options.label === 'string'
+    && (action.options.key === null || typeof action.options.key === 'string')
+    && (action.options.code === null || typeof action.options.code === 'string')
+
+const isHotkeyPath = (action: unknown): action is HotkeyPathAction =>
+    isObject(action) && typeof action.path === 'string'
+
+const isHotkeyKey = (action: unknown): action is HotkeyKeyAction =>
+    isObject(action) && typeof action.path === 'string' && typeof action.index === 'number'
+
+const isSetHotkeyKey = (action: unknown): action is SetHotkeyKeyAction =>
+    isHotkeyKey(action)
+    && ('key' in action && (action.key === null || typeof action.key === 'string'))
+    && ('code' in action && (action.code === null || typeof action.code === 'string'))
+
+const isOnRelease = (action: unknown): action is SetHotkeyOnReleaseAction =>
+    isHotkeyKey(action) && 'onRelease' in action && typeof action.onRelease === 'boolean'
+
+const isSetting = (action: unknown): action is SettingModeAction =>
+    isObject(action) && typeof action.state === 'boolean'
+
+const isHighlight = (action: unknown): action is HighlightHotkeyAction =>
+    isObject(action)
+    && (action.path === null || typeof action.path === 'string')
+    && (action.index === null || typeof action.index === 'number')
+
+const isFlag = (action: unknown): action is AutofocusAction =>
+    isObject(action) && typeof action.value === 'boolean'
+
 export const hotkeysReducer = handleActions<HotkeysState>({
-    [EHotkeysAction.CREATE]: (state: HotkeysState, action: CreateHotkeyAction): HotkeysState => {
+    [EHotkeysAction.CREATE]: (state: HotkeysState, action): HotkeysState => {
+        if (!isCreateHotkey(action)) return state
+        const button: ButtonHotkeyValue = {
+            maxKeysCount: action.options.maxKeysCount,
+            keys: [{
+                key: action.options.key,
+                code: action.options.code,
+                onRelease: false,
+            }],
+            path: action.path,
+            controlType: action.options.controlType ?? HotkeyControlType.Button,
+            label: action.options.label,
+            labelData: action.options.labelData ?? [],
+            labelFormatter: action.options.labelFormatter,
+        }
         return {
             ...state,
             buttons: {
                 ...state.buttons,
-                [action.path]: {
-                    maxKeysCount: action.options.maxKeysCount,
-                    keys: [{
-                        key: action.options.key,
-                        code: action.options.code,
-                        onRelease: false,
-                    }],
-                    path: action.path,
-                    controlType: action.options.controlType,
-                    label: action.options.label,
-                    labelData: action.options.labelData,
-                    labelFormatter: action.options.labelFormatter,
-                }
+                [action.path]: button
             }
         }
     },
 
-    [EHotkeysAction.SET_KEY]: (state: HotkeysState, action: SetHotkeyKeyAction) => {
+    [EHotkeysAction.SET_KEY]: (state: HotkeysState, action) => {
+        if (!isSetHotkeyKey(action)) return state
         const {path, index, key, code} = action;
         const button = state.buttons[path];
 
@@ -57,7 +94,8 @@ export const hotkeysReducer = handleActions<HotkeysState>({
             }
         }
     },
-    [EHotkeysAction.REMOVE_KEY]: (state: HotkeysState, action: HotkeyKeyAction) => {
+    [EHotkeysAction.REMOVE_KEY]: (state: HotkeysState, action) => {
+        if (!isHotkeyKey(action)) return state
         const {path, index} = action;
         const button = state.buttons[path];
 
@@ -74,7 +112,8 @@ export const hotkeysReducer = handleActions<HotkeysState>({
             }
         }
     },
-    [EHotkeysAction.SET_ON_RELEASE]: (state: HotkeysState, action: SetHotkeyOnReleaseAction) => {
+    [EHotkeysAction.SET_ON_RELEASE]: (state: HotkeysState, action) => {
+        if (!isOnRelease(action)) return state
         const {path, index, onRelease} = action;
         const button = state.buttons[path];
 
@@ -95,14 +134,17 @@ export const hotkeysReducer = handleActions<HotkeysState>({
             }
         }
     },
-    [EHotkeysAction.REMOVE]: (state: HotkeysState, action: HotkeyPathAction) => {
-        const {[action.path]: removed, ...buttons} = state.buttons;
+    [EHotkeysAction.REMOVE]: (state: HotkeysState, action) => {
+        if (!isHotkeyPath(action)) return state
+        const buttons = {...state.buttons}
+        delete buttons[action.path]
         return {
             ...state,
             buttons,
         }
     },
-    [EHotkeysAction.SET_SETTING]: (state, action: SettingModeAction) => {
+    [EHotkeysAction.SET_SETTING]: (state, action) => {
+        if (!isSetting(action)) return state
         return {
             ...state,
             setting: action.state,
@@ -114,20 +156,23 @@ export const hotkeysReducer = handleActions<HotkeysState>({
             buttons: {},
         }
     },
-    [EHotkeysAction.HIGHLIGHT]: (state, action: HighlightHotkeyAction) => {
+    [EHotkeysAction.HIGHLIGHT]: (state, action) => {
+        if (!isHighlight(action)) return state
         return {
             ...state,
             highlightedPath: action.path,
             highlightedIndex: action.index,
         }
     },
-    [EHotkeysAction.AUTOFOCUS]: (state, action: AutofocusAction) => {
+    [EHotkeysAction.AUTOFOCUS]: (state, action) => {
+        if (!isFlag(action)) return state
         return {
             ...state,
             autofocus: action.value,
         }
     },
-    [EHotkeysAction.AUTOBLUR]: (state, action: AutofocusAction) => {
+    [EHotkeysAction.AUTOBLUR]: (state, action) => {
+        if (!isFlag(action)) return state
         return {
             ...state,
             autoblur: action.value,

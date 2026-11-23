@@ -1,6 +1,5 @@
-import {ActivateValueChangingAction, DeactivateValueChangingAction, SetValueInChangingListAction} from "./types";
 import {toStartValue} from "../change/actions";
-import {AppState} from "../index";
+import {AppDispatch, AppState} from "../index";
 
 
 // todo typescript
@@ -13,7 +12,7 @@ export enum EChangingValuesAction {
 }
 
 export const setValueInChangingList =
-    (path: string, changeFunctionId: string, range: [number, number], startValue: number) => (dispatch) => {
+    (path: string, changeFunctionId: string, range: [number, number], startValue: number) => (dispatch: AppDispatch) => {
         dispatch(toStartValue(path));
         dispatch({
             type: EChangingValuesAction.SET_VALUE_IN_CHANGING_LIST,
@@ -22,14 +21,14 @@ export const setValueInChangingList =
     };
 
 export const setStartValue =
-    (path: string, startValue: number) => (dispatch) => {
+    (path: string, startValue: number) => (dispatch: AppDispatch) => {
         dispatch({
             type: EChangingValuesAction.SET_START_VALUE,
             path, startValue
         })
     };
 
-export const activateValueChanging = (path: string) => (dispatch, getState) => {
+export const activateValueChanging = (path: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const {changingValues} = state;
@@ -39,7 +38,7 @@ export const activateValueChanging = (path: string) => (dispatch, getState) => {
     }
 };
 
-export const deactivateValueChanging = (path: string) => (dispatch, getState) => {
+export const deactivateValueChanging = (path: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const {changingValues} = state;

@@ -1,5 +1,5 @@
 import {Middleware} from 'redux';
-import {AppState, patternsService} from '../store';
+import {AppDispatch, AppState, patternsService} from '../store';
 import {saveCurrentProject, setProjectDirty} from '../store/projects/actions';
 import {EVideoAction} from '../store/patterns/video/consts';
 import {profileAutosave} from '../utils/projectProfile';
@@ -32,7 +32,7 @@ let autosaveEnabled = false;
 let autosavePaused = false;
 let readAppState: (() => AppState) | null = null;
 let dirtyGeneration = 0;
-let idleDispatch: ((action: unknown) => unknown) | null = null;
+let idleDispatch: AppDispatch | null = null;
 
 export function getDirtyGeneration(): number {
     return dirtyGeneration;
@@ -110,7 +110,7 @@ function handlePointerUp(): void {
     }, 0);
 }
 
-function deferAutosaveUntilIdle(dispatch): void {
+function deferAutosaveUntilIdle(dispatch: AppDispatch): void {
     cancelScheduledProjectAutosave();
 
     if (idleDispatch) {
@@ -148,7 +148,7 @@ export function resumeProjectAutosave(): void {
     profileAutosave('resumed', autosaveSnapshot(readAppState?.()));
 }
 
-function runAutosaveDispatch(dispatch, source: 'debounce' | 'retry') {
+function runAutosaveDispatch(dispatch: AppDispatch, source: 'debounce' | 'retry') {
     const state = readAppState?.();
 
     if (shouldDeferAutosave(state)) {
@@ -176,7 +176,7 @@ function runAutosaveDispatch(dispatch, source: 'debounce' | 'retry') {
         });
 }
 
-function scheduleAutosave(dispatch) {
+function scheduleAutosave(dispatch: AppDispatch) {
     if (!autosaveEnabled || autosavePaused) {
         profileAutosave('debounce skipped', {
             enabled: autosaveEnabled,
@@ -211,7 +211,7 @@ function scheduleAutosave(dispatch) {
     });
 }
 
-export function scheduleAutosaveRetry(dispatch): void {
+export function scheduleAutosaveRetry(dispatch: AppDispatch): void {
     if (!autosaveEnabled || autosavePaused) {
         return;
     }
@@ -288,7 +288,7 @@ export const projectAutosaveMiddleware: Middleware = (store) => {
     };
 };
 
-export function enableProjectAutosave(dispatch): void {
+export function enableProjectAutosave(dispatch: AppDispatch): void {
     autosaveEnabled = true;
     profileAutosave('enabled', autosaveSnapshot(readAppState?.()));
 

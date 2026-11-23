@@ -1,4 +1,4 @@
-import {AppState, patternsService} from '../index';
+import {AppDispatch, AppState, patternsService} from '../index';
 import {EPatternsAction} from '../patterns/consts';
 import {PatternsState} from '../patterns/types';
 import {EToolType} from '../tool/types';
@@ -54,7 +54,7 @@ export function syncPatternServicesFromState(patterns: PatternsState, state: App
     }
 }
 
-export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch, getState: () => AppState) => {
+export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch: AppDispatch, getState: () => AppState) => {
     profileMark('open.hydrate.unload');
     unloadAllPatternServices();
     dispatch(stopPatternDeleteHold());

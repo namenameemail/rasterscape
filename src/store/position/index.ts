@@ -3,7 +3,6 @@ import {Action} from "redux";
 import {getRepeatingCoords, RepeatingCoordinatesItem} from "../patterns/repeating/helpers";
 import {AppState} from "../index";
 import {ThunkResult} from "../../utils/actions/types";
-import {coordHelper5} from "../../components/Area/canvasPosition.servise";
 
 export enum EPositionAction {
     SET = "position/set",
@@ -11,14 +10,20 @@ export enum EPositionAction {
 }
 
 export interface PositionState {
-    patternId: string
-    x: number
-    y: number
+    patternId: string | null
+    x?: number
+    y?: number
     coordinates: RepeatingCoordinatesItem[][]
 }
 
+const isSetPosition = (action: unknown): action is SetPositionAction =>
+    typeof action === 'object' && !!action
+    && 'patternId' in action && typeof action.patternId === 'string'
+    && 'coordinates' in action && Array.isArray(action.coordinates)
+
 export const positionReducer = handleActions<PositionState>({
-    [EPositionAction.SET]: (state, action: SetPositionAction) => {
+    [EPositionAction.SET]: (state, action) => {
+        if (!isSetPosition(action)) return state
         return {
             ...state,
             patternId: action.patternId,
@@ -42,7 +47,7 @@ export interface SetPositionAction extends Action {
     coordinates: RepeatingCoordinatesItem[][]
 }
 
-export const setPosition = (patternId: string, x: number, y: number): ThunkResult<SetPositionAction, AppState> =>
+export const setPosition = (patternId: string, x: number, y: number): ThunkResult<SetPositionAction | undefined, AppState> =>
     (dispatch, getState) => {
 
         const {patterns, tool} = getState();
@@ -51,7 +56,7 @@ export const setPosition = (patternId: string, x: number, y: number): ThunkResul
         if (!pattern) return;
 
         const coordinates = getRepeatingCoords({
-            repeatsParams: pattern.config.repeating ? pattern.repeating.params : null,
+            repeatsParams: pattern.config.repeating && pattern.repeating ? pattern.repeating.params : null,
             width: pattern.width,
             height: pattern.height,
             x,
@@ -68,18 +73,19 @@ export const setPosition = (patternId: string, x: number, y: number): ThunkResul
         })
     };
 
-export const resetPosition = (patternId: string): ThunkResult<SetPositionAction, AppState> =>
+export const resetPosition = (patternId: string): ThunkResult<SetPositionAction | undefined, AppState> =>
     (dispatch, getState) => {
 
         if (!getState().patterns[patternId]) return;
 
+        const coordinates: RepeatingCoordinatesItem[][] = []
         return dispatch({
             type: EPositionAction.SET,
             patternId,
-            coordinates: []
+            coordinates
         })
     };
-export const pushPosition = (patternId: string, x: number, y: number): ThunkResult<SetPositionAction, AppState> =>
+export const pushPosition = (patternId: string, x: number, y: number): ThunkResult<SetPositionAction | undefined, AppState> =>
     (dispatch, getState) => {
         const {patterns, tool, position} = getState();
         const pattern = patterns[patternId];
@@ -87,7 +93,7 @@ export const pushPosition = (patternId: string, x: number, y: number): ThunkResu
         if (!pattern) return;
 
         const coordinates = getRepeatingCoords({
-            repeatsParams: pattern.config.repeating ? pattern.repeating.params : null,
+            repeatsParams: pattern.config.repeating && pattern.repeating ? pattern.repeating.params : null,
             width: pattern.width,
             height: pattern.height,
             x,

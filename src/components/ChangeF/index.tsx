@@ -16,7 +16,7 @@ export interface ChangeFStateProps {
     cfs: string[]
     changingMode: ChangingMode
     tutorial: boolean
-    highlighted: string
+    highlighted: string | null
     typeHighlighted: ECFType[]
 }
 

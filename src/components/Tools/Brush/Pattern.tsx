@@ -111,7 +111,7 @@ const PatternBrushComponent: React.FC<PatternBrushProps> = (props) => {
             <PatternsSelect
                 name={'brushPattern'}
                 hkLabel={'brush.pattern'}
-                value={params.patternId}
+                value={params.patternId ?? undefined}
                 onChange={handlePatternChange}
             />
         </>

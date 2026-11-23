@@ -1,6 +1,6 @@
 import {BrushPatternParams, BrushSelectParams, BrushShapeParams, EBrushType} from "./types";
 import {Action} from "redux";
-import {AppState, patternsService} from "../index";
+import {AppDispatch, AppState, patternsService} from "../index";
 import {EToolType} from "../tool/types";
 import {syncPatternsCook} from "../patterns/cook/syncCook";
 
@@ -19,7 +19,7 @@ export type SetBrushPatternParamsAction = SetBrushParamsAction<BrushPatternParam
 export type SetBrushShapeParamsAction = SetBrushParamsAction<BrushShapeParams>;
 export type SetBrushSelectParamsAction = SetBrushParamsAction<BrushSelectParams>;
 
-export const setPatternBrushParams = (params: Partial<BrushPatternParams>) => (dispatch, getState: () => AppState) => {
+export const setPatternBrushParams = (params: Partial<BrushPatternParams>) => (dispatch: AppDispatch, getState: () => AppState) => {
     const prev = getState().brush.params.paramsByType[EBrushType.Pattern].patternId;
     dispatch({type: EBrushAction.SET_PATTERN_PARAMS, params});
     if ('patternId' in params) {
@@ -37,7 +37,7 @@ export interface SetBrushTypeAction extends Action {
     brushType: EBrushType
 }
 
-export const setBrushType = (brushType: EBrushType) => (dispatch) => {
+export const setBrushType = (brushType: EBrushType) => (dispatch: AppDispatch) => {
 
     patternsService.bindTool(EToolType.Brush, brushType);
     dispatch({type: EBrushAction.SET_TYPE, brushType});

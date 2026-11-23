@@ -1,13 +1,21 @@
 import {Translations} from "../language/helpers";
+import {ChangeFunctionState} from "../changeFunctions/types";
 
 export enum LabelFormatter {
     ChangeFunction = 'ChangeFunction'
 }
 
+type Translate = (key: string, options?: unknown) => string
+
+type LabelData = {
+    data0?: {type: ChangeFunctionState['type'], number: number}
+}
+
 export const labelFormatters: {
-    [formatter: string]: (t, label, data) => string
+    [formatter: string]: (t: Translate, label: string, data: LabelData) => string
 } = {
     [LabelFormatter.ChangeFunction]: (t, label, data): string => {
-        return t(label, data) + ' | ' + Translations.cfName(t)(data.data0);
+        const name = data.data0 ? Translations.cfName(t)(data.data0) : ''
+        return t(label, data) + (name ? ' | ' + name : '')
     }
 };

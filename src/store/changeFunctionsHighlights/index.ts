@@ -8,21 +8,34 @@ export enum ECFHighlightsAction {
 }
 
 export interface ChangeFunctionHighlightsState {
-    highlighted: string
+    highlighted: string | null
     typeHighlighted: ECFType[]
 }
 
+const highlightName = (action: unknown): string | null => {
+    if (typeof action !== 'object' || !action || !('cfName' in action)) return null
+    return typeof action.cfName === 'string' ? action.cfName : null
+}
+
+const isCfType = (value: unknown): value is ECFType =>
+    value === ECFType.WAVE || value === ECFType.FXY || value === ECFType.DEPTH
+
+const highlightTypes = (action: unknown): ECFType[] => {
+    if (typeof action !== 'object' || !action || !('cfType' in action) || !Array.isArray(action.cfType)) return []
+    return action.cfType.filter(isCfType)
+}
+
 export const changeFunctionHighlightsReducer = handleActions<ChangeFunctionHighlightsState>({
-    [ECFHighlightsAction.SET]: (state: ChangeFunctionHighlightsState, action: CFHighlightSetAction) => {
+    [ECFHighlightsAction.SET]: (state: ChangeFunctionHighlightsState, action) => {
         return {
             ...state,
-            highlighted: action.cfName
+            highlighted: highlightName(action)
         }
     },
-    [ECFHighlightsAction.SET_TYPE]: (state: ChangeFunctionHighlightsState, action: CFTypeHighlightSetAction) => {
+    [ECFHighlightsAction.SET_TYPE]: (state: ChangeFunctionHighlightsState, action) => {
         return {
             ...state,
-            typeHighlighted: action.cfType || []
+            typeHighlighted: highlightTypes(action)
         }
     },
 }, {

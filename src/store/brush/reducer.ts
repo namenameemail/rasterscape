@@ -1,21 +1,27 @@
 import {handleActions} from "redux-actions";
-import {BrushParams, EBrushShapeType, EBrushType} from "./types";
+import {BrushParams, BrushPatternParams, BrushSelectParams, BrushShapeParams, EBrushShapeType, EBrushType} from "./types";
 import {
     EBrushAction,
-    SetBrushShapeParamsAction,
-    SetBrushPatternParamsAction,
-    SetBrushSelectParamsAction,
+    SetBrushParamsAction,
     SetBrushTypeAction
 } from "./actions";
 import {EProjectsAction} from "../projects/consts";
 import {ECompositeOperation} from "../compositeOperations";
+import {isEnum} from "../../components/Tools/isEnum";
+
+const isBrushTypeAction = (action: unknown): action is SetBrushTypeAction =>
+    typeof action === 'object' && !!action && 'brushType' in action && isEnum(action.brushType, EBrushType)
+
+const isBrushParamsAction = <T>(action: unknown): action is SetBrushParamsAction<T> =>
+    typeof action === 'object' && !!action && 'params' in action && typeof action.params === 'object' && !!action.params
 
 export interface BrushState {
     params: BrushParams
 }
 
 export const brushReducer = handleActions<BrushState>({
-    [EBrushAction.SET_TYPE]: (state: BrushState, action: SetBrushTypeAction) => {
+    [EBrushAction.SET_TYPE]: (state: BrushState, action) => {
+        if (!isBrushTypeAction(action)) return state
         const params = {
             ...state.params,
             brushType: action.brushType,
@@ -25,7 +31,8 @@ export const brushReducer = handleActions<BrushState>({
             params,
         }
     },
-    [EBrushAction.SET_PATTERN_PARAMS]: (state: BrushState, action: SetBrushPatternParamsAction) => {
+    [EBrushAction.SET_PATTERN_PARAMS]: (state: BrushState, action) => {
+        if (!isBrushParamsAction<BrushPatternParams>(action)) return state
         const params = {
             ...state.params,
             paramsByType: {
@@ -41,7 +48,8 @@ export const brushReducer = handleActions<BrushState>({
             params,
         }
     },
-    [EBrushAction.SET_FORM_PARAMS]: (state: BrushState, action: SetBrushShapeParamsAction) => {
+    [EBrushAction.SET_FORM_PARAMS]: (state: BrushState, action) => {
+        if (!isBrushParamsAction<BrushShapeParams>(action)) return state
         const params = {
             ...state.params,
             paramsByType: {
@@ -57,7 +65,8 @@ export const brushReducer = handleActions<BrushState>({
             params,
         }
     },
-    [EBrushAction.SET_SELECT_PARAMS]: (state: BrushState, action: SetBrushSelectParamsAction) => {
+    [EBrushAction.SET_SELECT_PARAMS]: (state: BrushState, action) => {
+        if (!isBrushParamsAction<BrushSelectParams>(action)) return state
         const params = {
             ...state.params,
             paramsByType: {

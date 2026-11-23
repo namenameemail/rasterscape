@@ -1,18 +1,16 @@
-import {EToolType, SetCurrentToolAction} from "./types";
-import {AppState, patternsService} from "../index";
+import {EToolType} from "./types";
+import {AppDispatch, AppState, patternsService} from "../index";
 
 export enum EToolAction {
     SET_CURRENT = "tools/set-current"
 }
 
-export const setCurrentTool = (tool: EToolType) => (dispatch, getState: () => AppState) => {
+export const setCurrentTool = (tool: EToolType) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state = getState();
-    const toolType = {
-        [EToolType.Brush]: state.brush.params.brushType,
-        [EToolType.Line]: state.line.params.type,
-    }[tool]
-
-    patternsService.bindTool(tool, toolType);
+    if (tool === EToolType.Brush)
+        patternsService.bindTool(tool, state.brush.params.brushType);
+    if (tool === EToolType.Line)
+        patternsService.bindTool(tool, state.line.params.type);
 
     dispatch({type: EToolAction.SET_CURRENT, tool});
 }

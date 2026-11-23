@@ -1,4 +1,4 @@
-import {AppState} from '../index';
+import {AppDispatch, AppState} from '../index';
 import {
     createProjectId,
     deleteProject as deleteProjectFromDb,
@@ -51,7 +51,7 @@ const waitWithTimeout = (promise: Promise<void>, ms: number): Promise<void> =>
         );
     });
 
-const abandonInFlightSave = (dispatch) => {
+const abandonInFlightSave = (dispatch: AppDispatch) => {
     saveEpoch += 1;
     terminateProjectSerializeWorker();
     saveInFlight = null;
@@ -69,7 +69,7 @@ const setProjectLoading = (loading: boolean, messageKey = 'projects.loading') =>
     messageKey,
 });
 
-const markProjectClean = (dispatch) => {
+const markProjectClean = (dispatch: AppDispatch) => {
     resetDirtyGeneration();
     dispatch(setProjectDirty(false));
 };
@@ -77,7 +77,7 @@ const markProjectClean = (dispatch) => {
 const runWithProjectLoader = (
     work: () => void | Promise<void>,
     messageKey = 'projects.loading',
-) => async (dispatch) => {
+) => async (dispatch: AppDispatch) => {
     dispatch(setProjectLoading(true, messageKey));
     await yieldToUi();
 
@@ -108,7 +108,7 @@ export const setProjectsPanelOpen = (open: boolean) => ({
     open,
 });
 
-export const saveCurrentProject = (options?: {resaveAfterInFlight?: boolean}) => async (dispatch, getState: () => AppState) => {
+export const saveCurrentProject = (options?: {resaveAfterInFlight?: boolean}) => async (dispatch: AppDispatch, getState: () => AppState) => {
     if (saveInFlight && !options?.resaveAfterInFlight) {
         profileAutosave('coalesced into in-flight save');
         return saveInFlight;
@@ -218,7 +218,7 @@ export const saveCurrentProject = (options?: {resaveAfterInFlight?: boolean}) =>
     await saveInFlight;
 };
 
-const saveBeforeSwitch = () => async (dispatch, getState: () => AppState) => {
+const saveBeforeSwitch = () => async (dispatch: AppDispatch, getState: () => AppState) => {
     cancelScheduledProjectAutosave();
 
     if (!getState().projects.currentProjectId || !getState().projects.isDirty) {
@@ -236,7 +236,7 @@ const openError = (error: unknown) => error instanceof Error
     ? {message: error.message, stack: error.stack?.split('\n').slice(0, 8).join('\n')}
     : {message: String(error)};
 
-export const switchProject = (projectId: string) => async (dispatch, getState: () => AppState) => {
+export const switchProject = (projectId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const {currentProjectId} = getState().projects;
 
     if (currentProjectId === projectId) {
@@ -250,7 +250,7 @@ export const switchProject = (projectId: string) => async (dispatch, getState: (
         pauseProjectAutosave();
 
         try {
-            await profileAsync('open.saveBefore', () => dispatch(saveBeforeSwitch()));
+            await profileAsync('open.saveBefore', () => Promise.resolve(dispatch(saveBeforeSwitch())));
 
             const payload = await profileAsync('open.payload', () => getProjectPayload(projectId));
             if (!payload) {
@@ -279,7 +279,7 @@ export const switchProject = (projectId: string) => async (dispatch, getState: (
     }));
 };
 
-export const createProject = (name?: string) => async (dispatch, getState: () => AppState) => {
+export const createProject = (name?: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     await dispatch(runWithProjectLoader(async () => {
         pauseProjectAutosave();
 
@@ -303,7 +303,7 @@ export const createProject = (name?: string) => async (dispatch, getState: () =>
     }));
 };
 
-export const renameProject = (projectId: string, name: string) => async (dispatch, getState: () => AppState) => {
+export const renameProject = (projectId: string, name: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const trimmed = name.trim();
     if (!trimmed) {
         return;
@@ -326,14 +326,14 @@ export const renameProject = (projectId: string, name: string) => async (dispatc
     )));
 };
 
-export const duplicateProject = (projectId: string) => async (dispatch, getState: () => AppState) => {
+export const duplicateProject = (projectId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const source = getState().projects.list.find(item => item.id === projectId);
     const newName = `${source?.name || 'Project'} copy`;
     const meta = await duplicateProjectInDb(projectId, newName);
     dispatch(setProjectsList([meta, ...getState().projects.list]));
 };
 
-export const deleteProject = (projectId: string) => async (dispatch, getState: () => AppState) => {
+export const deleteProject = (projectId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const {currentProjectId, list} = getState().projects;
 
     await deleteProjectFromDb(projectId);
@@ -351,7 +351,7 @@ export const deleteProject = (projectId: string) => async (dispatch, getState: (
     }
 };
 
-export const exportProject = (projectId: string) => async (dispatch) => {
+export const exportProject = (projectId: string) => async (dispatch: AppDispatch) => {
     await dispatch(runWithProjectLoader(async () => {
         const record = await getProject(projectId);
         if (!record) {
@@ -381,7 +381,7 @@ export const exportProject = (projectId: string) => async (dispatch) => {
     }, 'projects.exporting'));
 };
 
-export const importProjectFromFile = (file: File) => async (dispatch, getState: () => AppState) => {
+export const importProjectFromFile = (file: File) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const text = await file.text();
     const parsed = parseProjectExportFile(text);
 
@@ -397,7 +397,7 @@ export const importProjectFromFile = (file: File) => async (dispatch, getState: 
     }));
 };
 
-export const initProjects = () => async (dispatch) => {
+export const initProjects = () => async (dispatch: AppDispatch) => {
     const list = await listProjects();
 
     if (!list.length) {
@@ -431,6 +431,6 @@ export const initProjects = () => async (dispatch) => {
     }
 };
 
-export const refreshProjectsList = () => async (dispatch) => {
+export const refreshProjectsList = () => async (dispatch: AppDispatch) => {
     dispatch(setProjectsList(await listProjects()));
 };

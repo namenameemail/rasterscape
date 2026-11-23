@@ -33,7 +33,7 @@ export interface LineParams {
     opacity: number
     type: ELineType
     compositeOperation: ECompositeOperation
-    patternId: string
+    patternId?: string
 
     cap: ELineCapType
     join: ELineJoinType

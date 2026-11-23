@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 19:33 — [21 мелкие срезы стора и вход](tech-debt/done/01-typecheck-21-store-slices.md)
 - 2026-11-23 19:18 — [20 остальные экшены паттерна](tech-debt/done/01-typecheck-20-store-patterns.md)
 - 2026-11-23 19:07 — [19 мелкие общие компоненты](tech-debt/done/01-typecheck-19-shared-widgets.md)
 - 2026-11-23 18:59 — [18 каркас паттерна](tech-debt/done/01-typecheck-18-pattern-chrome.md)
