@@ -15,11 +15,12 @@ import {HKLabelProps} from "../types";
 import {ButtonHotkeyInputs} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyInputs";
 import {useRef} from "react";
 import {HotkeyControlType} from "../../../../../store/hotkeys/types";
+import keyboardjs from "keyboardjs";
 
 export interface ButtonHKStateProps {
     isHotkeyed: boolean
     settingMode: boolean
-    highlightedPath: string
+    highlightedPath: string | null
     autofocus?: boolean
     autoblur?: boolean
 }
@@ -37,15 +38,15 @@ export interface ButtonHKOwnProps extends ButtonSelectProps, HKLabelProps {
     maxKeysCount?: number
     containerClassName?: string
 
-    onClick?(data?: ButtonSelectEventData)
+    onClick?(data?: ButtonSelectEventData): void
 
-    onMouseDown?(data?: ButtonSelectEventData)
+    onMouseDown?(data?: ButtonSelectEventData): void
 
-    onMouseUp?(data?: ButtonSelectEventData)
+    onMouseUp?(data?: ButtonSelectEventData): void
 
-    onMouseEnter?(data?: ButtonSelectEventData)
+    onMouseEnter?(data?: ButtonSelectEventData): void
 
-    onMouseLeave?(data?: ButtonSelectEventData)
+    onMouseLeave?(data?: ButtonSelectEventData): void
 }
 
 export interface ButtonHKProps extends ButtonHKStateProps, ButtonHKActionProps, ButtonHKOwnProps {
@@ -94,39 +95,44 @@ const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKP
 
     const buttonRef = useRef<ButtonSelectImperativeHandlers>(null);
 
-    React.useImperativeHandle(ref, () => (buttonRef.current), [buttonRef]);
+    React.useImperativeHandle(ref, () => ({
+        focus: () => buttonRef.current?.focus(),
+        blur: () => buttonRef.current?.blur(),
+        getElement: () => buttonRef.current?.getElement() ?? null,
+        click: (e) => buttonRef.current?.click(e),
+    }), [buttonRef]);
 
-    const handleHotkeyTrigger = React.useCallback((e, _, __, isRelease) => {
+    const handleHotkeyTrigger = React.useCallback((e: keyboardjs.KeyEvent, _hotkey?: unknown, _data?: unknown, isRelease?: boolean) => {
         buttonRef.current?.click(e);
         !isRelease && setTimeout(setPressed, 200, false);
     }, [setPressed, buttonRef]);
 
-    const handlePress = React.useCallback((_e) => {
+    const handlePress = React.useCallback((_e?: unknown) => {
         setPressed(true);
     }, [setPressed]);
 
-    const handleRelease = React.useCallback((_e) => {
+    const handleRelease = React.useCallback((_e?: unknown) => {
         setPressed(false);
     }, [setPressed]);
 
-    const handleClick = React.useCallback((data) => {
-        onClick?.({...data, path})
+    const handleClick = React.useCallback((data?: ButtonSelectEventData) => {
+        onClick?.({...data, value: data?.value, path})
     }, [path, onClick]);
 
-    const handleMouseDown = React.useCallback((data) => {
-        onMouseDown?.({...data, path})
+    const handleMouseDown = React.useCallback((data?: ButtonSelectEventData) => {
+        onMouseDown?.({...data, value: data?.value, path})
     }, [path, onMouseDown]);
 
-    const handleMouseUp = React.useCallback((data) => {
-        onMouseUp?.({...data, path})
+    const handleMouseUp = React.useCallback((data?: ButtonSelectEventData) => {
+        onMouseUp?.({...data, value: data?.value, path})
     }, [path, onMouseUp]);
 
-    const handleMouseEnter = React.useCallback((data) => {
-        onMouseEnter?.({...data, path});
+    const handleMouseEnter = React.useCallback((data?: ButtonSelectEventData) => {
+        onMouseEnter?.({...data, value: data?.value, path});
     }, [path, onMouseEnter]);
 
-    const handleMouseLeave = React.useCallback((data) => {
-        onMouseLeave?.({...data, path})
+    const handleMouseLeave = React.useCallback((data?: ButtonSelectEventData) => {
+        onMouseLeave?.({...data, value: data?.value, path})
     }, [path, onMouseLeave]);
 
     return (
@@ -166,7 +172,7 @@ const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKP
 });
 
 const mapStateToProps: MapStateToProps<ButtonHKStateProps, ButtonHKOwnProps, AppState> = (state, {path}) => ({
-    isHotkeyed: !!state.hotkeys.buttons[path],
+    isHotkeyed: !!path && !!state.hotkeys.buttons[path],
     settingMode: state.hotkeys.setting,
     highlightedPath: state.hotkeys.highlightedPath,
     autoblur: state.hotkeys.autoblur,

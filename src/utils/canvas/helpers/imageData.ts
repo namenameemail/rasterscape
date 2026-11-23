@@ -1,8 +1,10 @@
 import {createCanvas} from "./base";
 
-export const canvasToImageData = (canvas: HTMLCanvasElement): ImageData => {
+export const canvasToImageData = (canvas: HTMLCanvasElement): ImageData | null => {
+    const context = canvas.getContext('2d');
+    if (!context) return null;
     try {
-        return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        return context.getImageData(0, 0, canvas.width, canvas.height);
     } catch (e) {
         console.log(e)
         return null;
@@ -11,26 +13,20 @@ export const canvasToImageData = (canvas: HTMLCanvasElement): ImageData => {
 
 export function imageDataToCanvas(imageData: ImageData): HTMLCanvasElement {
 
-    let {canvas, context} = createCanvas(imageData.width, imageData.height);
+    const {canvas, context} = createCanvas(imageData.width, imageData.height);
 
     context.putImageData(imageData, 0, 0);
-
-    context = null;
 
     return canvas;
 }
 
-export const imageToImageData = (image): ImageData => {
+export const imageToImageData = (image: CanvasImageSource & {width: number, height: number}): ImageData => {
 
-    let {context} = createCanvas(image.width, image.height);
+    const {context} = createCanvas(image.width, image.height);
 
     context.drawImage(image, 0, 0);
 
-    const imageData = context.getImageData(0, 0, image.width, image.height);
-
-    context = null;
-
-    return imageData;
+    return context.getImageData(0, 0, image.width, image.height);
 };
 
 
@@ -42,6 +38,7 @@ export const resizeImageData = (imageData: ImageData, width: number, height: num
 
 
     const context = newCanvas.getContext("2d");
+    if (!context) throw new Error('no 2d context');
 
     context.imageSmoothingEnabled = false;
 
@@ -49,7 +46,9 @@ export const resizeImageData = (imageData: ImageData, width: number, height: num
         ? context.drawImage(oldCanvas, 0, 0, width, height)
         : context.drawImage(oldCanvas, 0, height - oldCanvas.height, oldCanvas.width, oldCanvas.height);
 
-    return canvasToImageData(newCanvas);
+    const resized = canvasToImageData(newCanvas);
+    if (!resized) throw new Error('no image data');
+    return resized;
 };
 
 export const imageDataToBase64 = (imageData: ImageData): string => {
@@ -123,7 +122,7 @@ export const copyImageData = (imageData: ImageData): ImageData => {
     );
 };
 
-export const getColorByCoordinate = (imageData: ImageData, x, y) => {
+export const getColorByCoordinate = (imageData: ImageData | null | undefined, x: number, y: number) => {
     if (!imageData)
         return;
 

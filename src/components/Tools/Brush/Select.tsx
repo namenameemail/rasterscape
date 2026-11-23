@@ -3,10 +3,13 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import {setSelectBrushParams} from "../../../store/brush/actions";
 import {BrushSelectParams, EBrushType} from "../../../store/brush/types";
+import {ECompositeOperation} from "../../../store/compositeOperations";
+import {isEnum} from "../isEnum";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {SelectDrop} from "../../_shared/buttons/complex/SelectDrop";
 import {compositeOperationSelectItems} from "../../../store/compositeOperations";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
+import {SelectButtonsEventData} from "../../_shared/buttons/complex/SelectButtons";
 import {WithTranslation, withTranslation} from "react-i18next";
 
 export interface SelectBrushStateProps {
@@ -25,48 +28,40 @@ export interface SelectBrushProps extends SelectBrushStateProps, SelectBrushActi
 
 }
 
-const sizeRange = [0, 200] as [number, number];
-const sizeValueD = ValueD.VerticalLinear(0.5);
+const patternSizeRange: [number, number] = [0, 5];
 
-const patternSizeRange = [0, 5] as [number, number];
-const patternSizeValueD = ValueD.VerticalLinear(125);
+const opacityRange: [number, number] = [0, 1];
 
-const opacityRange = [0, 1] as [number, number];
-const opacityValueD = ValueD.VerticalLinear(100);
-
-const opacityValueText = value => value.toFixed(2);
-const patternSizeValueText = value => (value * 100).toFixed(0) + '%';
+const opacityValueText = (value: any) => value.toFixed(2);
+const patternSizeValueText = (value: any) => (value * 100).toFixed(0) + '%';
 
 const SelectBrushComponent: React.FC<SelectBrushProps> = (props) => {
 
     const {params, t, setSelectBrushParams} = props;
 
-    const handleSizeChange = React.useCallback(({value}) => {
+    const handleCompositeChange = React.useCallback((data?: SelectButtonsEventData) => {
+        if (!data || !isEnum(data.value, ECompositeOperation)) return
         setSelectBrushParams({
-            size: value
+            compositeOperation: data.value
         })
     }, [setSelectBrushParams]);
 
-
-    const handleCompositeChange = React.useCallback(({value}) => {
+    const handleOpacityChange = React.useCallback((data?: ButtonNumberEventData) => {
+        if (!data || typeof data.value !== 'number') return
         setSelectBrushParams({
-            compositeOperation: value
+            opacity: data.value
         })
     }, [setSelectBrushParams]);
 
-    const handleOpacityChange = React.useCallback(({value}) => {
-        setSelectBrushParams({
-            opacity: value
-        })
+    const handleParamChange = React.useCallback((data?: ButtonNumberEventData) => {
+        if (!data || data.name !== 'size' || typeof data.value !== 'number') return
+        setSelectBrushParams({size: data.value})
     }, [setSelectBrushParams]);
 
-    const handleParamChange = React.useCallback(({value, name}) => {
-        setSelectBrushParams({
-            [name]: value
-        })
-    }, [setSelectBrushParams]);
-
-    const compositeOperationText = React.useMemo(() => ({value}) => t('brush.compositeOperations.' + value), [t])
+    const compositeOperationText = React.useMemo(() => (item: any) => {
+        const {value} = item;
+        return t('brush.compositeOperations.' + value)
+    }, [t])
 
     return (
         <>

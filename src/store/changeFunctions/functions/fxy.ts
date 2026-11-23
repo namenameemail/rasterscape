@@ -1,6 +1,6 @@
-import {xyParaboloid, xySis2, xySq} from "./_helpers";
-import {coordHelper5} from "../../../components/Area/canvasPosition.servise";
+import {isRecord, xyParaboloid, xySis2, xySq} from "./_helpers";
 import {patternsService} from "../../index";
+import {ChangeFunctionInput, ChangeFunctionPattern, ChangeFunctionPosition} from "../types";
 
 export enum FxyType {
     Parab = 'parab',
@@ -16,6 +16,7 @@ export interface SqParams {
     c: number
     h: number
     end: number
+    map?: number[][]
 }
 
 export interface ParabParams {
@@ -36,7 +37,7 @@ export interface Sis2Params {
     XA: number
     xdd: number
     ydd: number
-
+    map?: number[][]
 }
 
 export enum FxyArrayType {
@@ -120,14 +121,61 @@ export const fxyInitialParams: FxyParams = {
 
 };
 
+const hasNumber = (value: Record<string, unknown>, key: string) =>
+    typeof value[key] === 'number';
+
+export const isParabParams = (value: unknown): value is ParabParams =>
+    isRecord(value) && hasNumber(value, 'zd') && hasNumber(value, 'end') && hasNumber(value, 'x') && hasNumber(value, 'y');
+
+export const isSqParams = (value: unknown): value is SqParams =>
+    isRecord(value) && hasNumber(value, 'a') && hasNumber(value, 'b') && hasNumber(value, 'c') && hasNumber(value, 'h') && hasNumber(value, 'end');
+
+export const isSis2Params = (value: unknown): value is Sis2Params =>
+    isRecord(value)
+    && hasNumber(value, 'end') && hasNumber(value, 'cosA') && hasNumber(value, 'h')
+    && hasNumber(value, 'xN') && hasNumber(value, 'yN') && hasNumber(value, 'xD') && hasNumber(value, 'yD')
+    && hasNumber(value, 'XA') && hasNumber(value, 'xdd') && hasNumber(value, 'ydd');
+
+export const isCoordinateParams = (value: unknown): value is FxyArrayCoordinateParams =>
+    isRecord(value)
+    && value.valuesArray instanceof Int32Array
+    && hasNumber(value, 'from') && hasNumber(value, 'to')
+    && hasNumber(value, 'drawWidth') && hasNumber(value, 'drawHeight');
+
+export const isFxyArrayParams = (value: unknown): value is FxyArrayParams =>
+    isRecord(value)
+    && (value.type === FxyArrayType.X || value.type === FxyArrayType.Y)
+    && isRecord(value.typeParams);
+
+export const isFxyParams = (value: unknown): value is FxyParams =>
+    isRecord(value)
+    && (value.type === FxyType.Parab || value.type === FxyType.Sq || value.type === FxyType.Sis2 || value.type === FxyType.Array)
+    && isRecord(value.typeParams);
+
+interface FxyCall {
+    startValue: number
+    range: [number, number]
+    params: AnyFxyParams | undefined
+    pattern?: ChangeFunctionPattern
+    position: ChangeFunctionPosition
+}
+
 const fxyArrayFunctionByType: {
-    [type: string]: ({startValue, range, params, pattern, position}) => number
+    [type in FxyArrayType]: (input: {
+        startValue: number
+        range: [number, number]
+        params: FxyArrayCoordinateParams
+        pattern?: ChangeFunctionPattern
+        position: ChangeFunctionPosition
+    }) => number | undefined
 } = {
-    [FxyArrayType.X]: ({startValue, range, params, pattern, position}) => {
+    [FxyArrayType.X]: ({range, params, pattern, position}) => {
 
-        const {valuesArray, from, to, drawWidth, drawHeight} = params as FxyArrayCoordinateParams;
+        const {valuesArray, from, to, drawWidth, drawHeight} = params;
 
-        const width = patternsService.pattern[pattern.id].canvasService.canvas.width;
+        const runtime = pattern && patternsService.pattern[pattern.id];
+        const width = runtime?.canvasService.canvas?.width
+        if (width == null) return
 
         const i = Math.max(Math.min(
             Math.floor(position.x / width * drawWidth),
@@ -140,7 +188,6 @@ const fxyArrayFunctionByType: {
 
         const amplitude = Math.abs(to - from);
         const min = Math.min(from, to);
-        const inverse = to < from;
 
         const newValue = min * R + amplitude * R * coordinateValue;
         const res = Math.min(
@@ -152,11 +199,13 @@ const fxyArrayFunctionByType: {
         );
         return res;
     },
-    [FxyArrayType.Y]: ({startValue, range, params, pattern, position}) => {
+    [FxyArrayType.Y]: ({range, params, pattern, position}) => {
 
-        const {valuesArray, from, to, drawWidth, drawHeight} = params as FxyArrayCoordinateParams;
+        const {valuesArray, from, to, drawWidth, drawHeight} = params;
 
-        const height = patternsService.pattern[pattern.id].canvasService.canvas.height;
+        const runtime = pattern && patternsService.pattern[pattern.id];
+        const height = runtime?.canvasService.canvas?.height
+        if (height == null) return
 
         const i = Math.max(Math.min(
             Math.floor(position.y / height * drawWidth),
@@ -169,7 +218,6 @@ const fxyArrayFunctionByType: {
 
         const amplitude = Math.abs(to - from);
         const min = Math.min(from, to);
-        const inverse = to < from;
 
         const newValue = min * R + amplitude * R * coordinateValue;
         const res = Math.min(
@@ -184,17 +232,22 @@ const fxyArrayFunctionByType: {
     },
 };
 
-const fxyFunctionByType = {
+const fxyFunctionByType: {
+    [type in FxyType]: (input: FxyCall) => number | undefined
+} = {
     [FxyType.Parab]: ({startValue, range, params, pattern, position}) => {
 
-        if (!pattern) return;
+        if (!pattern || !isParabParams(params)) return;
 
         const {x, y, end, zd} = params;
 
         const f = xyParaboloid(1 / 2, 1 / 2, x, y);
 
-        const width = patternsService.pattern[pattern.id].canvasService.canvas.width;
-        const height = patternsService.pattern[pattern.id].canvasService.canvas.height;
+        const runtime = patternsService.pattern[pattern.id];
+        const canvas = runtime?.canvasService.canvas
+        if (!canvas) return
+        const width = canvas.width;
+        const height = canvas.height;
 
         const xnorm = position.x / width;
         const ynorm = position.y / height;
@@ -213,14 +266,16 @@ const fxyFunctionByType = {
     },
     [FxyType.Sq]: ({startValue, range, params, pattern, position}) => {
 
-        if (!pattern) return;
+        if (!pattern || !isSqParams(params)) return;
 
         const {a, b, c, h: zd, end} = params;
 
         const f = xySq(a, b, c);
 
-        const width = patternsService.pattern[pattern.id].canvasService.canvas?.width || 0;
-        const height = patternsService.pattern[pattern.id].canvasService.canvas?.height || 0;
+        const runtime = patternsService.pattern[pattern.id];
+        if (!runtime) return
+        const width = runtime.canvasService.canvas?.width || 0;
+        const height = runtime.canvasService.canvas?.height || 0;
 
         const xnorm = position.x / width;
         const ynorm = position.y / height;
@@ -239,11 +294,15 @@ const fxyFunctionByType = {
     },
     [FxyType.Sis2]: ({startValue, range, params, pattern, position}) => {
 
+        if (!pattern || !isSis2Params(params)) return
         const {end} = params;
         const f = xySis2(params);
 
-        const width = patternsService.pattern[pattern.id].canvasService.canvas.width;
-        const height = patternsService.pattern[pattern.id].canvasService.canvas.height;
+        const runtime = patternsService.pattern[pattern.id];
+        const canvas = runtime?.canvasService.canvas
+        if (!canvas) return
+        const width = canvas.width;
+        const height = canvas.height;
 
         const xnorm = position.x / width;
         const ynorm = position.y / height;
@@ -261,8 +320,10 @@ const fxyFunctionByType = {
     },
     [FxyType.Array]: ({startValue, range, params: functionParams, pattern, position}) => {
 
-        const {type, typeParams} = functionParams as FxyArrayParams;
+        if (!isFxyArrayParams(functionParams)) return
+        const {type, typeParams} = functionParams;
         const params = typeParams[type];
+        if (!isCoordinateParams(params)) return
 
         return fxyArrayFunctionByType[type]?.({startValue, range, params, pattern, position});
 
@@ -270,7 +331,8 @@ const fxyFunctionByType = {
 };
 
 export const fxyChangeFunction = () => {
-    return ({params, range, pattern, startValue, time, position}) => {
+    return ({params, range, pattern, startValue, position}: ChangeFunctionInput) => {
+        if (!isFxyParams(params)) return
 
         return fxyFunctionByType[params.type]({
             startValue,

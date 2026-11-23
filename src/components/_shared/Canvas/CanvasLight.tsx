@@ -1,13 +1,8 @@
-import React, {RefObject} from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom';
 import "../../../styles/canvas.scss";
 import classNames from "classnames";
-import {getOffset} from "../../../utils/offset";
-import {rotate} from "../../../utils/draw";
-import {RotationValue} from "../../../store/patterns/rotating/types";
 import {DemonstrationSubApp} from "./Demonstration";
-import _throttle from 'lodash/throttle';
-import {coordHelper, coordHelper3, coordHelper4, coordHelper5} from "../../Area/canvasPosition.servise";
 
 export interface CanvasProps {
     name?: string
@@ -15,47 +10,47 @@ export interface CanvasProps {
     width?: number
     height?: number
     className?: string
-    style?: any
+    style?: React.CSSProperties
 
     children?: React.ReactNode
 
 
 
 
-    onDown?(e: MouseEvent)
+    onDown?(e: MouseEvent): void
 
-    onUp?(e: MouseEvent)
+    onUp?(e: MouseEvent): void
 
-    onChange?(imageData?: ImageData)
+    onChange?(imageData?: ImageData): void
 
-    onLeave?(e?)
-    onEnter?(e?)
+    onLeave?(e?: MouseEvent): void
+    onEnter?(e?: MouseEvent): void
 
-    onEnterDraw?(e?)
+    onEnterDraw?(e?: React.MouseEvent): void
 
-    onLeaveDraw?(e?)
+    onLeaveDraw?(e?: MouseEvent | React.MouseEvent): void
 
     demonstration?: boolean
 
-    onDemonstrationUnload?()
+    onDemonstrationUnload?(): void
 
-    onCanvasRef?(canvas: HTMLCanvasElement)
+    onCanvasRef?(canvas: HTMLCanvasElement | null): void
 }
 
 export interface CanvasState {
     drawing: boolean
-    startEvent: any
+    startEvent: MouseEvent | null
     modalWindowOpen: boolean
     mouseInsideCanvas: boolean
 }
 
 export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
 
-    canvas: HTMLCanvasElement;
+    canvas: HTMLCanvasElement | null = null;
 
-    modalWindow;
+    modalWindow: Window | null = null;
 
-    constructor(props) {
+    constructor(props: CanvasProps) {
         super(props);
 
         this.state = {
@@ -67,23 +62,29 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
 
     }
 
-    handleCanvasRef = (element: HTMLCanvasElement) => {
-        this.canvas = (element);
+    handleCanvasRef = (element: HTMLCanvasElement | null) => {
+        this.canvas = element;
         this.props.onCanvasRef?.(element);
     };
 
     openModal = () => {
         const {width, height, name, onDemonstrationUnload} = this.props;
 
-        this.modalWindow = window.open(``, name, `width=${width},height=${height}`);
-        this.modalWindow.onbeforeunload = onDemonstrationUnload;
+        const modal = window.open(``, name ?? '', `width=${width},height=${height}`);
+        const canvas = this.canvas
+        if (!modal || !canvas || !name) return
+        if (!('captureStream' in canvas)) return
+        const capture = canvas.captureStream
+        if (typeof capture !== 'function') return
+        const stream = capture.call(canvas, 25)
+        if (!(stream instanceof MediaStream)) return
+        this.modalWindow = modal
+        modal.onbeforeunload = onDemonstrationUnload ?? null;
 
-        this.modalWindow.document.body.style = 'margin: 0';
+        modal.document.body.style.margin = '0';
 
-        const div = this.modalWindow.document.createElement('div');
-        this.modalWindow.document.body.appendChild(div);
-
-        const stream = this.canvas["captureStream"](25);
+        const div = modal.document.createElement('div');
+        modal.document.body.appendChild(div);
 
         ReactDOM.render(<DemonstrationSubApp name={name} stream={stream}/>, div);
 
@@ -101,6 +102,7 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
     };
 
     componentDidMount() {
+        if (!this.canvas) return
 
         this.canvas.addEventListener("mousedown", this.mouseDownHandler);
         this.canvas.addEventListener("mouseenter", this.mouseEnterHandler);
@@ -111,6 +113,7 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
     }
 
     componentWillUnmount() {
+        if (!this.canvas) return
         this.canvas.removeEventListener("mousedown", this.mouseDownHandler);
         this.canvas.removeEventListener("mouseenter", this.mouseEnterHandler);
         this.canvas.removeEventListener("mouseleave", this.mouseLeaveHandler);
@@ -134,7 +137,8 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
      DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
      * */
 
-    private mouseDownHandler = e => {
+    private mouseDownHandler = (e: MouseEvent | TouchEvent) => {
+        if (!(e instanceof MouseEvent)) return
         e.preventDefault();
 
         document.addEventListener("mouseup", this.mouseUpHandler);
@@ -170,7 +174,8 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
      * */
 
 
-    private mouseUpHandler = e => {
+    private mouseUpHandler = (e: MouseEvent | TouchEvent) => {
+        if (!(e instanceof MouseEvent)) return
 
         document.removeEventListener("mouseup", this.mouseUpHandler);
 
@@ -201,21 +206,21 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
      LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER
      * */
 
-    mouseEnterHandler = (e) => {
+    mouseEnterHandler = (e: MouseEvent) => {
 
         const {onEnter} = this.props;
 
         onEnter?.(e);
     };
 
-    mouseLeaveHandler = (e) => {
+    mouseLeaveHandler = (e: MouseEvent) => {
 
         const {onLeave} = this.props;
 
         onLeave?.(e);
     };
 
-    wrapperEnterHandler = (e) => {
+    wrapperEnterHandler = (e: React.MouseEvent) => {
         this.setState({mouseInsideCanvas: true});
 
         if (!this.state.drawing) {
@@ -226,7 +231,7 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
         }
     };
 
-    wrapperLeaveHandler = (e) => {
+    wrapperLeaveHandler = (e: React.MouseEvent) => {
         this.setState({mouseInsideCanvas: false});
 
         if (!this.state.drawing) {
@@ -239,7 +244,7 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
 
 
     render() {
-        const { width, height, className, style, children, disabled} = this.props;
+        const {className, style, children, disabled} = this.props;
         // console.log("canvas render", this.state);
         return (
             <div

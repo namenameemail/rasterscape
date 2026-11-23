@@ -1,9 +1,10 @@
-import * as React from "react";
 import cn from "classnames";
 import {MessageComponentType, withT} from "./helpers";
 
 export const ChannelPublicData: MessageComponentType = withT((props) => {
-    const {unreaded, data, t} = props;
+    const {data, t} = props;
+    const channel = data.channelPublicData
+    if (!channel) return null
     const {
         owner,
         channelSign,
@@ -11,9 +12,9 @@ export const ChannelPublicData: MessageComponentType = withT((props) => {
         members,
         description,
         isMeMember,
-        isMeAdmin,
         rank, score,
-    } = data.channelPublicData;
+    } = channel;
+    const memberList = members ?? []
     return (
         <div
             className={'channelData-container'}
@@ -43,10 +44,10 @@ export const ChannelPublicData: MessageComponentType = withT((props) => {
                         <div>{t('channel.data.score')}</div>
                         <div className={'long'}><span>{rank}/{score}</span></div>
                     </div>
-                    {!!(isPrivate || members.length) && (
+                    {!!(isPrivate || memberList.length) && (
                         <div>
                             <div>{t('channel.data.members')}</div>
-                            <div className={'tall'}><span>{(members || []).join(', ')}</span></div>
+                            <div className={'tall'}><span>{memberList.join(', ')}</span></div>
                         </div>
                     )}
                 </div>

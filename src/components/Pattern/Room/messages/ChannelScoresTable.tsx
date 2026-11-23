@@ -1,9 +1,9 @@
-import * as React from "react";
 import {MessageComponentType, withT} from "./helpers";
 import './scores.scss';
 
 export const ChannelScoresTable: MessageComponentType = withT((props) => {
-    const {unreaded, data, t} = props;
+    const {data, t} = props;
+    if (!data.scores) return null
 
     return (
         <div
@@ -18,7 +18,7 @@ export const ChannelScoresTable: MessageComponentType = withT((props) => {
                     {t('channel.scores.channels')}
                 </div>
                 <div className={'scores-table'}>
-                    {data.scores.map(({sign, score, rank}, i) => {
+                    {data.scores.map(({sign, score, rank}) => {
                         return (
                             <div className={'scores-table-row'}>
                                 <div className={'rank'}>

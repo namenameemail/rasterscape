@@ -7,7 +7,7 @@ export interface SinAmplitudeProps extends AmplitudeComponentProps, WithTranslat
 
 }
 
-export const SinAmplitudeComponent: React.FC<SinAmplitudeProps> = ({t, changeFunction, range, params, changingStartValue, changeFunctionId, changing, buttonWidth}) => {
+export const SinAmplitudeComponent: React.FC<SinAmplitudeProps> = ({t, changeFunction, range, params, changingStartValue = 0}) => {
     const startVPerc = ((changingStartValue - range[0]) / (range[1] - range[0]));
 
     const ampWidth = (Math.min(startVPerc, params.a) + Math.min(1 - startVPerc, params.a));
@@ -20,7 +20,7 @@ export const SinAmplitudeComponent: React.FC<SinAmplitudeProps> = ({t, changeFun
                 left: `${(Math.max(startVPerc - params.a, 0)) * 100}%`
             }}>
                     <span>
-                    {Translations.cf(t)(changeFunction)}
+                    {Translations.cf(t)(changeFunction!)}
                     </span>
         </div>
     );

@@ -1,11 +1,9 @@
-import * as React from "react";
-
 export interface Vector {
     x: number,
     y: number,
 }
 
-export const createVector = (x, y): Vector => ({x, y});
+export const createVector = (x: number, y: number): Vector => ({x, y});
 export const vectorAdd = (v1: Vector, v2: Vector | number) => {
     return typeof v2 === 'object' ? createVector(
         v1?.x + (v2 as Vector)?.x,
@@ -35,5 +33,3 @@ export const vectorMul = (v1: Vector, c: number) => {
 export const vectorLength = (v: Vector) => {
     return Math.sqrt(Math.pow(v.x, 2) + Math.pow(v.y, 2));
 };
-
-

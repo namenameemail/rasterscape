@@ -1,10 +1,14 @@
-import {AddCFAction, ECFType} from "./types";
+import {Action} from "redux";
+import {ThunkDispatch} from "redux-thunk";
+import {AddCFAction, ChangeFunctionParams, ECFType} from "./types";
 import {AppState} from "../index";
 import {setChangingMode} from "../changing/actions";
 import {ChangingMode} from "../changing/types";
 import {addPatternToCfDependency, removePatternToCfDependency} from "../dependencies";
-import {CfDepthParams} from "./functions/depth";
+import {isDepthParams} from "./functions/depth";
 import {syncPatternCook} from "../patterns/cook/syncCook";
+
+type AppDispatch = ThunkDispatch<AppState, undefined, Action>
 
 export enum EChangeFunctionsAction {
     ADD_CF = "change-functions/add",
@@ -17,7 +21,7 @@ export enum EChangeFunctionsAction {
 export const addCF = (cfType: ECFType): AddCFAction =>
     ({type: EChangeFunctionsAction.ADD_CF, cfType});
 
-export const removeCF = (name: string) => (dispatch, getState: () => AppState) => {
+export const removeCF = (name: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     dispatch({type: EChangeFunctionsAction.REMOVE_CF, name});
 
     const cfs = getState().changeFunctions.functions;
@@ -28,14 +32,14 @@ export const removeCF = (name: string) => (dispatch, getState: () => AppState) =
     }
 }
 
-export const changeCFParams = (id: string, params: any) => (dispatch, getState: () => AppState) => {
+export const changeCFParams = (id: string, params: ChangeFunctionParams) => (dispatch: AppDispatch, _getState: () => AppState) => {
 
     dispatch({type: EChangeFunctionsAction.CHANGE_PARAMS, params, id});
 
 };
 
 
-export const addDepthCfPattern = (id: string, patternId: any) => (dispatch, getState: () => AppState) => {
+export const addDepthCfPattern = (id: string, patternId: string) => (dispatch: AppDispatch, _getState: () => AppState) => {
 
 
     console.log(id, patternId);
@@ -45,12 +49,17 @@ export const addDepthCfPattern = (id: string, patternId: any) => (dispatch, getS
     syncPatternCook(patternId);
 };
 
-export const removeDepthCfPattern = (id: string, index: number) => (dispatch, getState: () => AppState) => {
-    const cfPatternsItems = (getState().changeFunctions.functions[id].params as CfDepthParams).items;
-    const patternId = cfPatternsItems[index].patternId;
+export const removeDepthCfPattern = (id: string, index: number) => (dispatch: AppDispatch, getState: () => AppState) => {
+    const current = getState().changeFunctions.functions[id]
+    if (!current || !isDepthParams(current.params)) return
+    const item = current.params.items[index]
+    if (!item) return
+    const patternId = item.patternId
 
     dispatch({type: EChangeFunctionsAction.CF_DEPTH_REMOVE_PATTERN, id, index});
-    const cfPatternsNewItems = (getState().changeFunctions.functions[id].params as CfDepthParams).items;
+    const next = getState().changeFunctions.functions[id]
+    if (!next || !isDepthParams(next.params)) return
+    const cfPatternsNewItems = next.params.items;
 
     if (!cfPatternsNewItems.some(item => item.patternId === patternId))
         dispatch(removePatternToCfDependency(patternId, id));

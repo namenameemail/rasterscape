@@ -3,9 +3,10 @@ import {ToolService, ToolHandlers} from "../types";
 import {createCanvas, HelperCanvas} from "../../../../../../utils/canvas/helpers/base";
 import {CanvasServiceEvent} from "../types";
 import {PatternService} from "../../../PatternService";
-import {EBrushType} from "../../../../../brush/types";
+import {EBrushShapeType, EBrushType} from "../../../../../brush/types";
 import {getRandomColor} from "../../../../../../utils/utils";
-import {circle} from "../../../../../../utils/canvas/helpers/geometry";
+import {circle, polygon} from "../../../../../../utils/canvas/helpers/geometry";
+import {polygonBox} from "../../../../../../gl/polygonShape";
 import {bufferForDrawCanvas} from "../drawTarget";
 import {StampDrawParams} from "../../../../../../gl/stampMat";
 
@@ -51,7 +52,11 @@ export class BrushShape implements ToolService {
 
         const state = this.patternService.storeService.getState();
         const pattern = state.patterns[this.patternService.patternId];
-        const {size, opacity, compositeOperation} = state.brush.params.paramsByType[EBrushType.Shape];
+        const shape = state.brush.params.paramsByType[EBrushType.Shape];
+        const {size, opacity, compositeOperation} = shape;
+        const polygonShape = shape.shapeType === EBrushShapeType.Polygon;
+        const sides = Math.min(16, Math.max(3, Math.round(shape.sides || 5)));
+        const kink = shape.kink ?? 100;
         const coordinates = state.position.coordinates;
         const points = coordinates[0] ?? [];
         if (!points.length || size <= 0) return;
@@ -61,6 +66,7 @@ export class BrushShape implements ToolService {
         const useGpu = !!dest;
 
         if (useGpu && dest) {
+            const box = polygonShape ? polygonBox(size, sides, kink) : size;
             const stamps: StampDrawParams[] = points.map(({x, y}) => ({
                 x, y,
                 angleB: 0,
@@ -69,15 +75,16 @@ export class BrushShape implements ToolService {
                 yc: 0,
                 xd: 0,
                 yd: 0,
-                width: size,
-                height: size,
+                width: box,
+                height: box,
                 color: hexRgb(getRandomColor()),
             }));
-            dest.stampCirclesGpu(stamps, opacity, clipMask, compositeOperation);
+            if (polygonShape) dest.stampPolygonsGpu(stamps, sides, kink, size / 2, opacity, clipMask, compositeOperation);
+            else dest.stampCirclesGpu(stamps, opacity, clipMask, compositeOperation);
             return;
         }
 
-        const rotation = pattern.rotation.value;
+        const rotation = pattern.rotation?.value;
         const angle = rotation ? rotation.angle : 0;
 
         this.helperCanvas1.clear();
@@ -87,12 +94,11 @@ export class BrushShape implements ToolService {
                 x, y,
                 ({context: c}) => {
                     c.fillStyle = getRandomColor();
-                    circle(c, 0, 0, size / 2);
+                    if (polygonShape) polygon(c, sides, kink, size / 2);
+                    else circle(c, 0, 0, size / 2);
                 }
             )(this.helperCanvas1);
         });
-
-        dest?.ensureCpu();
 
         context.globalCompositeOperation = compositeOperation;
         context.globalAlpha = opacity;

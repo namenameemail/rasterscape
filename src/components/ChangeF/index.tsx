@@ -2,18 +2,12 @@ import * as React from "react";
 import classNames from "classnames";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store";
-import {ChangeFunctions} from "../../store/changeFunctions/reducer";
-import {addCF, changeCFParams, removeCF} from "../../store/changeFunctions/actions";
+import {addCF} from "../../store/changeFunctions/actions";
 import {ECFType} from "../../store/changeFunctions/types";
-import {Button} from "../_shared/buttons/simple/Button";
-import {setChangingMode, startChanging, stopChanging} from "../../store/changing/actions";
+import {setChangingMode} from "../../store/changing/actions";
 import {ChangingMode} from "../../store/changing/types";
-import {FxyCF} from "./Fxy";
-import {getCFs} from "../../store/changeFunctions/selectors";
-import {DepthCF} from "./Depth/DeepthCF";
-import {WaveCF} from "./Wave";
 import {enumToSelectItems} from "../../utils/utils";
-import {SelectButtons} from "../_shared/buttons/complex/SelectButtons";
+import {SelectButtons, SelectButtonsEventData} from "../_shared/buttons/complex/SelectButtons";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {ChangeFItem} from "./ChangeFItem";
 import './styles.scss';
@@ -27,17 +21,9 @@ export interface ChangeFStateProps {
 }
 
 export interface ChangeFActionProps {
-    changeCFParams(id: string, params: any)
+    addCF(cfType: ECFType): void
 
-    addCF(cfType: ECFType)
-
-    removeCF(id: string)
-
-    startChanging()
-
-    stopChanging()
-
-    setChangingMode(mode: ChangingMode)
+    setChangingMode(mode: ChangingMode): void
 }
 
 export interface ChangeFOwnProps {
@@ -52,15 +38,15 @@ export interface ChangeFState {
 
 }
 
-const CFComponentByType = {
-    [ECFType.WAVE]: WaveCF,
-    [ECFType.FXY]: FxyCF,
-    [ECFType.DEPTH]: DepthCF,
-};
-
 const modesItems = enumToSelectItems(ChangingMode);
 
-const getTypeClassName = typeHighlighted => type => classNames({['highlighted']: typeHighlighted.includes(type)});
+const isEcfType = (value: unknown): value is ECFType =>
+    value === ECFType.WAVE || value === ECFType.FXY || value === ECFType.DEPTH
+
+const isChangingMode = (value: unknown): value is ChangingMode =>
+    value === ChangingMode.Auto || value === ChangingMode.On || value === ChangingMode.Off
+
+const getTypeClassName = (typeHighlighted: ECFType[]) => (type?: unknown) => classNames({['highlighted']: isEcfType(type) && typeHighlighted.includes(type)});
 const typesItems = Object.values(ECFType);
 
 const ChangeFComponent: React.FC<ChangeFProps> = (props) => {
@@ -70,33 +56,24 @@ const ChangeFComponent: React.FC<ChangeFProps> = (props) => {
         changingMode,
         highlighted,
         typeHighlighted,
-        changeCFParams,
-        removeCF,
         addCF,
         setChangingMode,
         t,
     } = props;
 
-    const handleChange = React.useCallback((value, name) => {
-        changeCFParams(name, value);
-
-    }, [changeCFParams]);
-
-    const handleDelete = React.useCallback(({value}) => {
-        removeCF(value);
-    }, [removeCF]);
-
-    const handleAddCF = React.useCallback((data) => {
+    const handleAddCF = React.useCallback((data?: SelectButtonsEventData) => {
+        if (!isEcfType(data?.value)) return
         addCF(data.value);
     }, [addCF]);
 
-    const handleModeChange = React.useCallback(({value}) => {
-        setChangingMode(value);
+    const handleModeChange = React.useCallback((data?: SelectButtonsEventData) => {
+        if (!isChangingMode(data?.value)) return
+        setChangingMode(data.value);
     }, [setChangingMode]);
 
-    const getTypeValue = React.useMemo(() => type => type, []);
-    const getTypeText = React.useMemo(() => type => t('cf.type.' + type), [t]);
-    const getModeText = React.useMemo(() => ({value}) => t('cf.mode.' + value), [t]);
+    const getTypeValue = React.useMemo(() => (type?: unknown) => type, []);
+    const getTypeText = React.useMemo(() => (type?: unknown) => typeof type === 'string' ? t('cf.type.' + type) : '', [t]);
+    const getModeText = React.useMemo(() => (item?: {value?: unknown}) => typeof item?.value === 'string' ? t('cf.mode.' + item.value) : '', [t]);
 
     return (
         <div className="change-functions">
@@ -146,7 +123,7 @@ const mapStateToProps: MapStateToProps<ChangeFStateProps, {}, AppState> = (state
 });
 
 const mapDispatchToProps: MapDispatchToProps<ChangeFActionProps, ChangeFOwnProps> = {
-    changeCFParams, addCF, startChanging, stopChanging, setChangingMode, removeCF
+    addCF, setChangingMode
 };
 
 export const ChangeF = connect<ChangeFStateProps, ChangeFActionProps, ChangeFOwnProps, AppState>(

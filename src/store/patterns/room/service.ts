@@ -1,7 +1,4 @@
 import { io, Socket } from "socket.io-client";
-import {base64ToImageData, imageDataToBase64} from "../../../utils/canvas/helpers/imageData";
-import {updateImage} from "../pattern/actions";
-import {receiveDrawer, receiveMembers, receiveMessage} from "./actions";
 import {MessageData} from "./types";
 
 export const createRoomSocket = (name: string, handlers: RoomSocketHandlers) => {
@@ -13,15 +10,15 @@ export const createRoomSocket = (name: string, handlers: RoomSocketHandlers) => 
 };
 
 export interface RoomSocketHandlers {
-    onImage(imageBase64: string)
+    onImage(imageBase64: string): void
 
-    onMessage(data: MessageData, isMine: boolean)
+    onMessage(data: MessageData, isMine: boolean): void
 
-    onDrawer(drawer: string)
+    onDrawer(drawer: string): void
 
-    onMembers(members: string)
+    onMembers(members: string): void
 
-    onAuth(token: string)
+    onAuth(token: string): void
 }
 
 export class RoomSocket {
@@ -66,7 +63,7 @@ export class RoomSocket {
         });
     };
 
-    message = (right, left, imageBase64: string) => {
+    message = (right: string, left: string, imageBase64?: string) => {
         this.socket.emit("message", {
             right,
             left,
@@ -83,7 +80,7 @@ export class RoomSocket {
 export class RoomSockets {
 
     sockets: {
-        [patternId: string]: RoomSocket
+        [patternId: string]: RoomSocket | undefined
     } = {};
 
     add = (id: string, socket: RoomSocket) => {
@@ -91,11 +88,11 @@ export class RoomSockets {
     };
 
     leave = (id: string) => {
-        this.sockets[id].leave();
+        this.sockets[id]?.leave();
         this.sockets[id] = undefined;
     };
 
-    get = (id: string): RoomSocket => this.sockets[id];
+    get = (id: string): RoomSocket | undefined => this.sockets[id];
 
 }
 

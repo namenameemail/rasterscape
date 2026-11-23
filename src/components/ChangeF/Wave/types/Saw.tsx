@@ -1,18 +1,19 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../../styles/sawChangeFunction.scss";
-import {WaveType} from "../../../../store/changeFunctions/functions/wave";
+import {SawParams, WaveType} from "../../../../store/changeFunctions/functions/wave";
 import {Saw} from "../../../_shared/canvases/WebWorkerCanvas";
 import {ChangeFunctionState} from "../../../../store/changeFunctions/types";
+import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
 
 export interface SawCFProps {
-    params: any
+    params: SawParams
 
     name: string
 
     functionParams: ChangeFunctionState
 
-    onChange(value?: any, name?: string)
+    onChange(value: SawParams, name: string): void
 
 }
 
@@ -21,13 +22,16 @@ export interface SawCFState {
 }
 
 
-const tRange = [0, 40000] as [number, number];
-const seRange = [0, 1] as [number, number];
+const tRange: [number, number] = [0, 40000];
+const seRange: [number, number] = [0, 1];
 
 export class SawCF extends React.PureComponent<SawCFProps, SawCFState> {
 
-    handleParamChange = ({value, name}) => {
-        this.props.onChange({...this.props.params, [name.split('.').reverse()[0]]: value}, this.props.name)
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'start' && key !== 'end' && key !== 't') return
+        this.props.onChange({...this.props.params, [key]: data.value}, this.props.name)
     };
 
     render() {

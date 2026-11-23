@@ -90,7 +90,7 @@ export interface PatternComponentOwnProps {
 
 export interface PatternComponentProps extends PatternComponentStateProps, PatternComponentActionProps, PatternComponentOwnProps, WithTranslation {
 
-    onSelectionChange(id: string, selectionValue: Segments, bBox: SVGRect)
+    onSelectionChange(id: string, selectionValue: Segments, bBox: SVGRect | null): void
 
     onRemove(id: string)
 
@@ -127,7 +127,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
 
     handleMaskChange = () => this.props.updateMask(this.props.id);
 
-    handleSelectionChange = (value, bBox: SVGRect) =>
+    handleSelectionChange = (value: Segments, bBox: SVGRect | null) =>
         this.props.onSelectionChange(this.props.id, value, bBox);
 
     handleRemove = () => this.props.onRemove(this.props.id);

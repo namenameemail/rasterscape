@@ -1,18 +1,18 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../../styles/noiseChangeFunction.scss";
-import {ValueD} from "../../../_shared/buttons/complex/ButtonNumber";
-import {WaveType} from "../../../../store/changeFunctions/functions/wave";
+import {NoiseParams, WaveType} from "../../../../store/changeFunctions/functions/wave";
 import {Noise} from "../../../_shared/canvases/WebWorkerCanvas";
 import {ChangeFunctionState} from "../../../../store/changeFunctions/types";
+import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
 
 export interface NoiseCFProps {
-    params: any
+    params: NoiseParams
 
     name: string
     functionParams: ChangeFunctionState
 
-    onChange(value?: any, name?: string)
+    onChange(value: NoiseParams, name: string): void
 
 }
 
@@ -20,14 +20,17 @@ export interface NoiseCFState {
 
 }
 
-const tRange = [0, 5000] as [number, number];
+const tRange: [number, number] = [0, 5000];
 
-const seRange = [0, 1] as [number, number];
+const seRange: [number, number] = [0, 1];
 
 export class NoiseCF extends React.PureComponent<NoiseCFProps, NoiseCFState> {
 
-    handleParamChange = ({value, name}) => {
-        this.props.onChange({...this.props.params, [name.split('.').reverse()[0]]: value}, this.props.name)
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'start' && key !== 'end' && key !== 'f') return
+        this.props.onChange({...this.props.params, [key]: data.value}, this.props.name)
     };
 
     render() {

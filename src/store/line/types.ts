@@ -41,6 +41,7 @@ export interface LineParams {
 
     patternDirection: boolean
     patternMouseCentered: boolean
+    stamp: boolean
 }
 
 export interface SetLineParamsAction extends Action {

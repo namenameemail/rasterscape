@@ -2,7 +2,8 @@ import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store";
 import {setSelectToolParams} from "../../store/selectTool/actions";
-import {ESelectionMode, SelectToolParams} from "../../store/selectTool/types";
+import {ECurveType, ESelectionMode, SelectToolParams} from "../../store/selectTool/types";
+import {isEnum} from "./isEnum";
 import {SelectDrop} from "../_shared/buttons/complex/SelectDrop";
 import {createSelector} from "reselect";
 import {ButtonNumberCF} from "../_shared/buttons/hotkeyed/ButtonNumberCF";
@@ -11,6 +12,8 @@ import {withTranslation, WithTranslation} from "react-i18next";
 import '../../styles/selectTool.scss';
 import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
 import {ButtonSelectEventData} from "../_shared/buttons/simple/ButtonSelect";
+import {ButtonNumberEventData} from "../_shared/buttons/complex/ButtonNumber";
+import {SelectButtonsEventData} from "../_shared/buttons/complex/SelectButtons";
 import {ParamConfig} from "../_shared/Params.types";
 
 export interface SelectToolStateProps {
@@ -23,7 +26,7 @@ export interface SelectToolStateProps {
 }
 
 export interface SelectToolActionProps {
-    setSelectToolParams(params: SelectToolParams)
+    setSelectToolParams(params: SelectToolParams): void
 }
 
 export interface SelectToolOwnProps {
@@ -36,25 +39,39 @@ export interface SelectToolProps extends SelectToolStateProps, SelectToolActionP
 
 class SelectToolComponent extends React.PureComponent<SelectToolProps> {
 
-    handleParamChange = (data) => {
-        const {value, name} = data;
+    handleParamChange = (data?: ButtonNumberEventData | SelectButtonsEventData) => {
+        if (!data) return
         const {setSelectToolParams, paramsValue} = this.props;
-        setSelectToolParams({
-            ...paramsValue,
-            [name]: value
-        })
+        const {name, value} = data;
+        if (name === 'mode' && isEnum(value, ESelectionMode)) {
+            setSelectToolParams({...paramsValue, mode: value})
+            return
+        }
+        if (name === 'curveType' && isEnum(value, ECurveType)) {
+            setSelectToolParams({...paramsValue, curveType: value})
+            return
+        }
+        if ((name === 'beta' || name === 'tension' || name === 'alpha') && typeof value === 'number') {
+            setSelectToolParams({...paramsValue, [name]: value})
+        }
     };
-    handleBooleanParamChange = (data: ButtonSelectEventData) => {
-        const {selected, name} = data;
+    handleBooleanParamChange = (data?: ButtonSelectEventData) => {
+        if (!data || data.name !== 'autoReset') return
         const {setSelectToolParams, paramsValue} = this.props;
         setSelectToolParams({
             ...paramsValue,
-            [name]: !selected
+            autoReset: !data.selected
         })
     };
 
-    modeText = ({text}) => this.props.t(`selectTypes.${text.toLowerCase()}`);
-    curveTypeText = ({value}) => this.props.t(`select.curveType.${value}`);
+    modeText = (item: any) => {
+        const {text} = item;
+        return this.props.t(`selectTypes.${text.toLowerCase()}`);
+    };
+    curveTypeText = (item: any) => {
+        const {value} = item;
+        return this.props.t(`select.curveType.${value}`);
+    };
 
     render() {
         const {paramsValue, paramsConfigMap, t} = this.props;
@@ -94,7 +111,7 @@ class SelectToolComponent extends React.PureComponent<SelectToolProps> {
                         {Object.values(otherParams).map(({name, props}) => (
                             <ButtonNumberCF
                                 withoutCF
-                                value={paramsValue[name]}
+                                value={name === 'beta' || name === 'tension' || name === 'alpha' ? paramsValue[name] : undefined}
                                 name={name}
                                 path={`selectTool.params.${name}`}
                                 hkLabel={'select.hotkeysDescription.curveParam.' + name}
@@ -115,7 +132,7 @@ class SelectToolComponent extends React.PureComponent<SelectToolProps> {
 
 const paramsConfigMapSelector = createSelector(
     [(state: AppState) => state.selectTool.paramsConfig],
-    (paramsConfig) => paramsConfig.reduce((res, paramConfig) => {
+    (paramsConfig) => paramsConfig.reduce((res: {[key: string]: ParamConfig}, paramConfig) => {
         res[paramConfig.name] = paramConfig;
         return res;
     }, {}));

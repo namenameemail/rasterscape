@@ -1,5 +1,4 @@
 import * as React from "react";
-import {CSSProperties} from "react";
 import {pointsDistance} from "../../../utils/geometry";
 import {SVG} from "../../_shared/SVG";
 import * as d3 from "d3";
@@ -18,7 +17,7 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import classNames from "classnames";
 import {EToolType} from "../../../store/tool/types";
-import {CurveValueName, ECurveType, ESelectionMode, SelectToolParams} from "../../../store/selectTool/types";
+import {ECurveType, ESelectionMode, SelectToolParams} from "../../../store/selectTool/types";
 import "./selection.scss"
 import {Segments, SelectionParams} from "../../../store/patterns/selection/types";
 
@@ -32,7 +31,37 @@ const lineFunction = d3
 
 const HANDLER_SIZE = 5;
 
-const differenceStyle: CSSProperties = {mixBlendMode: 'difference'};
+const canSetPathData = (el: object): el is SVGPathElement & {setPathData(path: Segment[]): void} =>
+    'setPathData' in el && typeof el.setPathData === 'function'
+
+const writePath = (el: SVGPathElement | null, path: Segment[]) => {
+    if (!el || !canSetPathData(el)) return
+    el.setPathData(path)
+}
+
+const pointOf = (segment?: Segment): [number, number] | undefined => {
+    const values = segment?.values
+    if (!values || values.length < 2) return
+    return [values[0], values[1]]
+}
+
+const firstPoint = (path: Segments): [number, number] | undefined =>
+    pointOf(path.filter(({type}) => type === ESegType.M).reverse()[0])
+
+const curveFactory = (params: SelectToolParams) => {
+    const type = params.curveType
+    if (type === ECurveType.CurveBundle) return d3.curveBundle.beta(params.beta)
+    if (type === ECurveType.CurveCardinal) return d3.curveCardinal.tension(params.tension)
+    if (type === ECurveType.CurveCatmullRom) return d3.curveCatmullRom.alpha(params.alpha)
+    if (type === ECurveType.CurveBasis) return d3.curveBasis
+    if (type === ECurveType.CurveMonotoneX) return d3.curveMonotoneX
+    if (type === ECurveType.CurveMonotoneY) return d3.curveMonotoneY
+    if (type === ECurveType.CurveNatural) return d3.curveNatural
+    if (type === ECurveType.CurveStep) return d3.curveStep
+    if (type === ECurveType.CurveStepBefore) return d3.curveStepBefore
+    if (type === ECurveType.CurveStepAfter) return d3.curveStepAfter
+    return d3.curveLinear
+}
 
 export const selectionModesSelectItems = arrayToSelectItems(
     [ESelectionMode.Rect, ESelectionMode.Line, ESelectionMode.Points]);
@@ -61,7 +90,7 @@ export interface CanvasSelectionOwnProps {
     style?: any
     transparent?: boolean
 
-    onChange?(value: any, bBox: SVGRect)
+    onChange?(value: Segments, bBox: SVGRect | null): void
 }
 
 export interface CanvasSelectionProps extends CanvasSelectionStateProps, CanvasSelectionActionProps, CanvasSelectionOwnProps {
@@ -76,8 +105,8 @@ export interface CanvasSelectionState {
     offsetY: number
     points: any[]
     closed: boolean
-    path: any[]
-    prevPath: any[] // нужно чтобы знать когда обновлять стейт из пропсов
+    path: Segments
+    prevPath: Segments | null
     curvePath: any[]
     currentSliceN: number
     cursor?: SelectionCursorType
@@ -90,14 +119,14 @@ export enum SelectionCursorType {
 
 class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps, CanvasSelectionState> {
 
-    canvasRef;
-    pathRef;
-    pathRefWhiteDash;
-    pathPointsRef;
-    maskPathRef;
-    maskRef;
+    canvasRef = React.createRef<SVGSVGElement>()
+    pathRef = React.createRef<SVGPathElement>()
+    pathRefWhiteDash = React.createRef<SVGPathElement>()
+    pathPointsRef = React.createRef<SVGPathElement>()
+    maskPathRef = React.createRef<SVGPathElement>()
+    maskRef = React.createRef<SVGMaskElement>()
 
-    static getDerivedStateFromValue = (value?: Segments) => {
+    static getDerivedStateFromValue = (value: Segments) => {
         return {
             prevPath: value,
             path: value,
@@ -105,7 +134,7 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
         }
     }
 
-    static getDerivedStateFromProps(nextProps: CanvasSelectionProps, prevState) {
+    static getDerivedStateFromProps(nextProps: CanvasSelectionProps, prevState: CanvasSelectionState) {
         const {value} = nextProps;
 
         return (
@@ -115,23 +144,16 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
         );
     }
 
-    constructor(props) {
+    constructor(props: CanvasSelectionProps) {
         super(props);
 
         const {value} = props;
 
-        this.canvasRef = React.createRef();
-        this.pathRef = React.createRef();
-        this.pathRefWhiteDash = React.createRef();
-        this.pathPointsRef = React.createRef();
-        this.maskPathRef = React.createRef();
-        this.maskRef = React.createRef();
-
         this.state = {
-            startX: null,
-            startY: null,
-            offsetX: null,
-            offsetY: null,
+            startX: 0,
+            startY: 0,
+            offsetX: 0,
+            offsetY: 0,
             points: [],
             closed: true,
             path: [],
@@ -163,9 +185,9 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
         // }, 200);
 
 
-        this.maskPathRef.current && this.maskPathRef.current.setPathData(this.state.path);
-        this.pathRef.current && this.pathRef.current.setPathData(this.state.path);
-        this.pathRefWhiteDash.current && this.pathRefWhiteDash.current.setPathData(this.state.path);
+        writePath(this.maskPathRef.current, this.state.path);
+        writePath(this.pathRef.current, this.state.path);
+        writePath(this.pathRefWhiteDash.current, this.state.path);
     }
 
     componentDidUpdate(prevProps: CanvasSelectionProps) {
@@ -173,15 +195,16 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
             this.selectToolHandlers[prevProps.selectToolParams.mode].exit(this.props.selectToolParams.mode)
         }
 
-        this.maskPathRef.current && this.maskPathRef.current.setPathData(this.state.path);
-        this.pathRef.current && this.pathRef.current.setPathData(this.state.path);
-        this.pathRefWhiteDash.current && this.pathRefWhiteDash.current.setPathData(this.state.path);
+        writePath(this.maskPathRef.current, this.state.path);
+        writePath(this.pathRef.current, this.state.path);
+        writePath(this.pathRefWhiteDash.current, this.state.path);
     }
 
     commitChanges = () => {
         const {onChange} = this.props;
+        const mask = this.maskPathRef.current
 
-        onChange && onChange(this.state.path, this.maskPathRef.current && this.maskPathRef.current.getBBox());
+        onChange && onChange(this.state.path, mask ? mask.getBBox() : null);
     };
 
     isClosedOrEmptyPath = () => {
@@ -196,11 +219,11 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
 
     selectToolHandlers: {
         [mode: string]: {
-            down(e?)
-            up(e?)
-            drag(e?)
-            exit(e?)
-            move?(e?)
+            down(e: MouseEvent): void
+            up(e: MouseEvent): void
+            drag(e: MouseEvent): void
+            exit(mode: ESelectionMode): void
+            move?(e: MouseEvent): void
         }
     } = {
         [ESelectionMode.Rect]: ({
@@ -211,35 +234,40 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                 if (!autoReset) {
                     if (path.length) {
 
-                        const nearest: NearestSegmentData = getNearestSegment(path, e.offsetX, e.offsetY);
+                        const nearest: NearestSegmentData | undefined = getNearestSegment(path, e.offsetX, e.offsetY);
 
                         if (nearest && nearest.distance < HANDLER_SIZE * 2) {
+                            const slice = nearest.slice
+                            const sliceN = nearest.sliceN
+                            if (!slice || sliceN == null) return
 
-                            if (nearest.slice.length !== 5) {
+                            if (slice.length !== 5) {
                                 return this.setState(state => ({
                                     startX: e.offsetX,
                                     startY: e.offsetY,
                                     offsetX: 0,
                                     offsetY: 0,
-                                    currentSliceN: nearest.sliceN,
-                                    path: Path[EPathModeType.Rect](state.path, [e.offsetX, e.offsetY, e.offsetX, e.offsetY], nearest.sliceN)
+                                    currentSliceN: sliceN,
+                                    path: Path[EPathModeType.Rect](state.path, [e.offsetX, e.offsetY, e.offsetX, e.offsetY], sliceN)
                                 }));
                             } else {
+                                const values = nearest.segment.values
+                                const startInSlice = nearest.startInSlice
+                                if (!values || values.length < 2 || startInSlice == null) return
+                                const opposite = slice[(startInSlice + 2) % 4]?.values
+                                if (!opposite || opposite.length < 2) return
 
-                                const oppositeIndex = (nearest.startInSlice + 2) % 4;
-                                const oppositeSeg = nearest.slice[oppositeIndex];
+                                const offsetX = values[0] - e.offsetX;
+                                const offsetY = values[1] - e.offsetY;
 
-                                const offsetX = nearest.segment.values[0] - e.offsetX;
-                                const offsetY = nearest.segment.values[1] - e.offsetY;
-
-                                const startX = oppositeSeg.values[0];
-                                const startY = oppositeSeg.values[1];
+                                const startX = opposite[0];
+                                const startY = opposite[1];
 
                                 return this.setState(state => ({
                                     startX, startY,
                                     offsetX, offsetY,
-                                    currentSliceN: nearest.sliceN,
-                                    path: Path[EPathModeType.Rect](state.path, [startX, startY, e.offsetX + offsetX, e.offsetY + offsetY], nearest.sliceN)
+                                    currentSliceN: sliceN,
+                                    path: Path[EPathModeType.Rect](state.path, [startX, startY, e.offsetX + offsetX, e.offsetY + offsetY], sliceN)
                                 }));
                             }
                         }
@@ -252,7 +280,7 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                         path: Path[EPathModeType.Rect](path, [e.offsetX, e.offsetY, e.offsetX, e.offsetY], currentSliceN)
                     }));
                 } else {
-                    this.setState(({currentSliceN, path}) => ({
+                    this.setState(() => ({
                         currentSliceN: 0,
                         offsetX: 0,
                         offsetY: 0,
@@ -264,7 +292,7 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
 
             },
             drag: e => {
-                this.setState(({path, startX, startY, offsetX, offsetY, currentSliceN}) => ({
+                this.setState(({path, startX, startY, currentSliceN}) => ({
                     path: Path[EPathModeType.Rect](path, [startX, startY, e.offsetX, e.offsetY], currentSliceN)
                 }));
             },
@@ -274,7 +302,7 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                     currentSliceN: state.path.filter(({type}) => type === ESegType.M).length
                 }), this.commitChanges);
             },
-            exit: (nextMode) => {
+            exit: (_nextMode) => {
             },
         }),
         [ESelectionMode.SimplePoints]: { // OLD OLD OLD OLD
@@ -294,9 +322,10 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                         }))
                     }
 
-                    const subFirst = path.filter(({type}) => type === ESegType.M).reverse()[0];
+                    const subFirst = firstPoint(path)
+                    if (!subFirst) return
 
-                    if (pointsDistance(e.offsetX, e.offsetY, subFirst.values[0], subFirst.values[1]) < HANDLER_SIZE * 2) {
+                    if (pointsDistance(e.offsetX, e.offsetY, subFirst[0], subFirst[1]) < HANDLER_SIZE * 2) {
                         this.setState(({path}) => ({
                             path: Path[EPathModeType.Z](path),
                             currentSliceN: path.filter(({type}) => type === ESegType.M).length
@@ -355,13 +384,14 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                     if (!curvePath.length) {
                         this.setState(({path}) => ({curvePath: getLastSlice(path)}))
                     }
-                    const subFirst = path.filter(({type}) => type === ESegType.M).reverse()[0];
+                    const subFirst = firstPoint(path)
+                    if (!subFirst) return
 
-                    if (pointsDistance(e.offsetX, e.offsetY, subFirst.values[0], subFirst.values[1]) < HANDLER_SIZE * 2) {
+                    if (pointsDistance(e.offsetX, e.offsetY, subFirst[0], subFirst[1]) < HANDLER_SIZE * 2) {
                         // если пришли к началу
 
                         this.setState(({path, curvePath}) => {
-                            let newCurvePath = Path[EPathModeType.L](curvePath, [subFirst.values[0], subFirst.values[1]]);
+                            let newCurvePath = Path[EPathModeType.L](curvePath, [subFirst[0], subFirst[1]]);
                             newCurvePath = Path[EPathModeType.Z](newCurvePath);
 
                             return {
@@ -407,8 +437,8 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                     return;
                 }
 
-                const subFirst = path.filter(({type}) => type === ESegType.M).reverse()[0];
-                if (pointsDistance(e.offsetX, e.offsetY, subFirst.values[0], subFirst.values[1]) < HANDLER_SIZE * 2) {
+                const subFirst = firstPoint(path)
+                if (subFirst && pointsDistance(e.offsetX, e.offsetY, subFirst[0], subFirst[1]) < HANDLER_SIZE * 2) {
                     if (cursor !== SelectionCursorType.end)
                         this.setState({cursor: SelectionCursorType.end});
                 } else {
@@ -431,30 +461,23 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                     path: Path[EPathModeType.L](path, [e.offsetX, e.offsetY])
                 }));
             },
-            up: e => {
+            up: () => {
                 this.setState(({path}) => ({
                     path: Path[EPathModeType.Z](path),
                     currentSliceN: path.filter(({type}) => type === ESegType.M).length
                 }), this.commitChanges);
             },
-            exit: (nextMode) => {
+            exit: (_nextMode) => {
             }
         }
     };
 
-    line = (path, line) => {
-        const {selectToolParams} = this.props;
-        const {curveType} = selectToolParams;
-        const curveValue = selectToolParams[CurveValueName[curveType]];
-
-        let curve = d3[curveType || "curveLinear"];
-        if (Object.keys(CurveValueName).indexOf(curveType) !== -1)
-            curve = curve[CurveValueName[curveType]](curveValue);
-
+    line = (path: Segments, line: Segments) => {
+        const drawn = lineFunction.curve(curveFactory(this.props.selectToolParams))(getLastSlice(line))
+        if (!drawn) return path
         return Path[EPathModeType.Slice](
             path,
-            stringToPathData(
-                lineFunction.curve(curve)(getLastSlice(line))),
+            stringToPathData(drawn),
             this.state.currentSliceN);
     };
 
@@ -470,7 +493,7 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
         const {path} = this.state;
 
         // const subFirst = this.isSecondPoint() && path.filter(({type}) => type === ESegType.M).reverse()[0];
-        const subFirst = !this.isClosedOrEmptyPath() && path.filter(({type}) => type === ESegType.M).reverse()[0];
+        const subFirst = !this.isClosedOrEmptyPath() ? firstPoint(path) : undefined
 
         return (
             <div
@@ -529,8 +552,8 @@ class CanvasSelectionComponent extends React.PureComponent<CanvasSelectionProps,
                         {/*ПЕРВАЯ ТОЧКА*/}
                         {(subFirst) && (
                             <rect
-                                x={subFirst.values[0] - 2}
-                                y={subFirst.values[1] - 2}
+                                x={subFirst[0] - 2}
+                                y={subFirst[1] - 2}
                                 width={4}
                                 height={4}
                                 fillOpacity={1}

@@ -1,25 +1,27 @@
-export function getOffset(elem: HTMLElement) {
-    if (elem.getBoundingClientRect) {
-        // "правильный" вариант
-        return getOffsetRect(elem)
+type PageOffset = {top: number, left: number, box: DOMRect | null}
+
+export function getOffset(elem: HTMLElement): {top: number, left: number, box: DOMRect} {
+    if (typeof elem.getBoundingClientRect === "function") {
+        const rect = getOffsetRect(elem)
+        return {top: rect.top, left: rect.left, box: rect.box!}
     } else {
-        // пусть работает хоть как-то
-        return getOffsetSum(elem)
+        const sum = getOffsetSum(elem)
+        return {top: sum.top, left: sum.left, box: sum.box ?? new DOMRect()}
     }
 }
 
-export function getOffsetSum(elem) {
+export function getOffsetSum(elem: HTMLElement | null): PageOffset {
     let top=0, left=0;
     while(elem) {
-        top = top + parseInt(elem.offsetTop);
-        left = left + parseInt(elem.offsetLeft);
-        elem = elem.offsetParent;
+        top = top + parseInt(String(elem.offsetTop));
+        left = left + parseInt(String(elem.offsetLeft));
+        elem = elem.offsetParent as HTMLElement | null;
     }
 
     return {top: top, left: left, box: null}
 }
 
-export function getOffsetRect(elem) {
+export function getOffsetRect(elem: HTMLElement): PageOffset {
     // (1)
     let box = elem.getBoundingClientRect();
 

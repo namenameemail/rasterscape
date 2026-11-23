@@ -7,7 +7,7 @@ import {Draw} from "./Draw";
 import "./area.scss";
 import cn from "classnames";
 import {RotationValue} from "../../store/patterns/rotating/types";
-import {Segments, SelectionParams, SelectionValue} from "../../store/patterns/selection/types";
+import {Segments, SelectionParams} from "../../store/patterns/selection/types";
 import {EBrushType} from "../../store/brush/types";
 
 export interface AreaStateProps {
@@ -34,7 +34,7 @@ export interface AreaOwnProps {
 
     onImageChange(imageData: ImageData): void
 
-    onSelectionChange(selectionValue: SelectionValue, bBox: SVGRect): void
+    onSelectionChange(selectionValue: Segments, bBox: SVGRect | null): void
 
     demonstration?: boolean
 
@@ -60,28 +60,28 @@ export interface AreaState {
     offsetCenterStyle?: any
 }
 
-const getAreaStyle = (rotation: RotationValue, width, height) => rotation?.rotateDrawAreaElement ? {
+const getAreaStyle = (rotation?: RotationValue, _width?: number, _height?: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${rotation.offset.xd}px) translateY(${-rotation.offset.yd}px)`,
 } : null;
 
-const getStyle = (rotation: RotationValue, width, height) => rotation?.rotateDrawAreaElement ? {
+const getStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transformOrigin: `${width / 2 + rotation.offset?.xc}px ${height / 2 - rotation.offset?.yc}px`,
     transform: `rotate(${rotation.angle}deg)`,
 } : null;
-const getRotationCenterStyle = (rotation: RotationValue, width, height) => rotation?.rotateDrawAreaElement ? {
+const getRotationCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2 + rotation.offset?.xc}px) translateY(${height / 2 - rotation.offset?.yc}px)`,
 } : null;
-const getOffsetCenterStyle = (rotation: RotationValue, width, height) => rotation?.rotateDrawAreaElement ? {
+const getOffsetCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2 - rotation.offset?.xd}px) translateY(${height / 2 + rotation.offset?.yd}px)`,
 } : null;
-const getCenterStyle = (rotation: RotationValue, width, height) => rotation?.rotateDrawAreaElement ? {
+const getCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2}px) translateY(${height / 2}px)`,
 } : null;
 
 class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
 
 
-    constructor(props) {
+    constructor(props: AreaProps) {
         super(props);
         this.state = {
             style: getStyle(props.rotation, props.width, props.height),
@@ -94,7 +94,7 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
     }
 
 
-    static getDerivedStateFromProps(props, state) {
+    static getDerivedStateFromProps(props: AreaProps, _state: AreaState) {
         // if (state.rotation !== props.rotation) {
         return {
             rotation: props.rotation,
@@ -190,7 +190,7 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
     }
 }
 
-const mapStateToProps: MapStateToProps<AreaStateProps, AreaOwnProps, AppState> = (state, {name}) => ({
+const mapStateToProps: MapStateToProps<AreaStateProps, AreaOwnProps, AppState> = (state) => ({
     currentTool: state.tool.current,
     brushType: state.brush.params.brushType,
     selectUnable: false,//state.tool.current === EToolType.Line

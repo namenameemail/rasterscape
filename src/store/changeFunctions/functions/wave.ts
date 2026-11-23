@@ -1,4 +1,5 @@
-import {coordHelper4, coordHelper5} from "../../../components/Area/canvasPosition.servise";
+import {isRecord} from "./_helpers";
+import {ChangeFunctionInput, ChangeFunctionRun} from "../types";
 
 export enum WaveType {
     Sin = 'sin',
@@ -124,19 +125,65 @@ export const waveInitialParams: WaveParams = {
 };
 export const waveParamsConfig = {}; //?
 
+const hasNumber = (value: Record<string, unknown>, key: string) =>
+    typeof value[key] === 'number';
+
+const isDrawCenterParams = (value: unknown): value is DrawCenterParams =>
+    isRecord(value)
+    && value.valuesArray instanceof Int32Array
+    && hasNumber(value, 'drawWidth') && hasNumber(value, 'drawHeight') && hasNumber(value, 'period')
+    && hasNumber(value, 'offset') && hasNumber(value, 'amplitude')
+    && typeof value.loop === 'boolean';
+
+const isDrawStretchParams = (value: unknown): value is DrawStretchParams =>
+    isRecord(value)
+    && value.valuesArray instanceof Int32Array
+    && hasNumber(value, 'drawWidth') && hasNumber(value, 'drawHeight') && hasNumber(value, 'period')
+    && hasNumber(value, 'from') && hasNumber(value, 'to')
+    && typeof value.loop === 'boolean';
+
+export const isDrawParams = (value: unknown): value is DrawParams =>
+    isRecord(value)
+    && (value.type === DrawType.Center || value.type === DrawType.Stretch)
+    && isRecord(value.typeParams);
+
+export const isSinParams = (value: unknown): value is SinParams =>
+    isRecord(value) && hasNumber(value, 'a') && hasNumber(value, 't') && hasNumber(value, 'o');
+
+export const isSawParams = (value: unknown): value is SawParams =>
+    isRecord(value) && hasNumber(value, 'start') && hasNumber(value, 'end') && hasNumber(value, 't');
+
+export const isNoiseParams = (value: unknown): value is NoiseParams =>
+    isRecord(value) && hasNumber(value, 'start') && hasNumber(value, 'end') && hasNumber(value, 'f');
+
+export const isWaveParams = (value: unknown): value is WaveParams =>
+    isRecord(value)
+    && (value.type === WaveType.Sin || value.type === WaveType.Saw || value.type === WaveType.Noise || value.type === WaveType.Draw)
+    && isRecord(value.typeParams);
+
+interface WaveCall {
+    startValue: number
+    range: [number, number]
+    params: AnyWaveParams | undefined
+    time: number
+}
+
+interface WaveStep {
+    value?: number
+    prev?: {period?: number}
+}
+
 const drawWaveFunctionByType: {
-    [type: string]: (options: {
+    [type in DrawType]: (options: {
         startValue: number
         range: [number, number]
-        params: AnyDrawWaveParams
+        params: AnyDrawWaveParams | undefined
         time: number
-    }, prev?: any) => {
-        value?: number
-        prev?: any // хранилище для межитерационных данных
-    }
+    }, prev?: {period?: number}) => WaveStep
 } = {
-    [DrawType.Center]: ({startValue, range, params, time}, prev) => {
-        const {offset, period, loop, drawWidth, drawHeight, amplitude, valuesArray} = params as DrawCenterParams;
+    [DrawType.Center]: ({startValue, range, params, time}, _prev) => {
+        if (!isDrawCenterParams(params)) return {}
+        const {offset, period, loop, drawWidth, drawHeight, amplitude, valuesArray} = params;
 
         const t = (time % period) / period; // смещение по времени внутри цыкла в процентах %
 
@@ -158,8 +205,9 @@ const drawWaveFunctionByType: {
             value: Math.min(Math.max(newValue, range[0]), range[1]),
         };
     },
-    [DrawType.Stretch]: ({startValue, range, params, time}, prev) => {
-        const {from, to, period, loop, drawWidth, drawHeight, valuesArray} = params as DrawStretchParams;
+    [DrawType.Stretch]: ({range, params, time}, _prev) => {
+        if (!isDrawStretchParams(params)) return {}
+        const {from, to, period, loop, drawWidth, drawHeight, valuesArray} = params;
 
         const amplitude = Math.abs(to - from);
         const min = Math.min(from, to);
@@ -194,23 +242,16 @@ const drawWaveFunctionByType: {
 };
 
 const waveFunctionByType: {
-    [type: string]: (options: {
-        startValue: number
-        range: [number, number]
-        params: any
-        time: number
-    }, prev?: any) => {
-        value?: number
-        prev?: any // хранилище для межитерационных данных
-    }
+    [type in WaveType]: (options: WaveCall, prev?: {period?: number}) => WaveStep
 } = {
     [WaveType.Sin]: ({startValue, range, params, time}) => {
+        if (!isSinParams(params)) return {}
         return {
             value: startValue + params.a * (range[1] - range[0]) * Math.sin((time) / params.t * 2 * Math.PI + params.o * 2 * Math.PI)
         }
     },
     [WaveType.Saw]: ({startValue, range, params, time}) => {
-        if (!params.t) return {};
+        if (!isSawParams(params) || !params.t) return {};
 
         const t = (time % params.t) / params.t; // смещение по времени внутри цыкла в процентах %
 
@@ -240,7 +281,8 @@ const waveFunctionByType: {
         return {value: newValue + range[0]};
     },
     [WaveType.Noise]: ({startValue, range, params, time}, prev) => {
-        const {start: amplitude, end, f} = params;
+        if (!isNoiseParams(params)) return {}
+        const {start: amplitude, f} = params;
         const T = f;
         const period = Math.floor(time / T);
 
@@ -271,10 +313,11 @@ const waveFunctionByType: {
         }
     },
     [WaveType.Draw]: ({startValue, range, params, time}, prev) => {
+        if (!isDrawParams(params)) return {}
         const {
             type,
             typeParams,
-        }: DrawParams = params;
+        } = params;
 
         return drawWaveFunctionByType[type](
             {startValue, range, params: typeParams[type], time}, prev
@@ -282,9 +325,10 @@ const waveFunctionByType: {
     }
 };
 
-export const waveChangeFunction = () => {
-    let prev = {};
-    return ({params, range, pattern, startValue, time, position}) => {
+export const waveChangeFunction = (): ChangeFunctionRun => {
+    let prev: {period?: number} | undefined = {};
+    return ({params, range, startValue, time}: ChangeFunctionInput) => {
+        if (!isWaveParams(params)) return
         const {
             value,
             prev: newPrev

@@ -1,7 +1,7 @@
 import React, {useCallback, useMemo, useState} from 'react'
 import {useDrag} from 'bbuutoonnss'
 import {createVector, Vector, vectorMul, vectorsAdd} from '../../../../utils/vector'
-import {createVector3D, Vector3D, vector3DMul, vectors3DAdd} from '../../../../utils/vector3d'
+import {createVector3D, Vector3D, vector3DMul} from '../../../../utils/vector3d'
 import {
     CameraAxis,
     VideoOffset,
@@ -10,6 +10,8 @@ import {SelectDrop} from "../../../_shared/buttons/complex/SelectDrop";
 import {HoverHideable} from "../../../_shared/HoverHideable/HoverHideable";
 import './styles.scss';
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
+import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
+import {SelectButtonsEventData} from "../../../_shared/buttons/complex/SelectButtons";
 import {VideoParams} from "../../../../store/patterns/video/types";
 import cn from 'classnames'
 
@@ -41,7 +43,7 @@ const toSvgCoord = (v: Vector3D): Vector => {
         vectorMul(k, scale * v.z))
 }
 
-const Line = (props: { v1, v2 } & React.SVGProps<SVGLineElement>) => {
+const Line = (props: { v1: Vector3D, v2: Vector3D } & React.SVGProps<SVGLineElement>) => {
     const {v1, v2, ...rest} = props
     const V1: Vector = toSvgCoord(v1)
     const V2: Vector = toSvgCoord(v2)
@@ -59,10 +61,10 @@ const Line = (props: { v1, v2 } & React.SVGProps<SVGLineElement>) => {
     )
 }
 
-const Shape = (props: { vs } & React.SVGProps<SVGPathElement>) => {
+const Shape = (props: { vs: Vector3D[] } & React.SVGProps<SVGPathElement>) => {
     const {vs, ...rest} = props
     const d = useMemo(() => {
-        return vs.reduce((res, v, index) => {
+        return vs.reduce((res: string, v: Vector3D, index: number) => {
             const V: Vector = toSvgCoord(v)
             if (!index) {
                 return res + `M ${V.x}, ${V.y} `
@@ -87,11 +89,10 @@ const g1 = {x: 0, y: 0, z: 1}
 const g2 = {x: 0, y: 1, z: 0}
 const g3 = {x: 0, y: 1, z: 1}
 const g4 = {x: 1, y: 0, z: 0}
-const g5 = {x: 1, y: 0, z: 1}
 const g6 = {x: 1, y: 1, z: 0}
 const g7 = {x: 1, y: 1, z: 1}
 //
-const cameraAxisGetValue = id => id
+const cameraAxisGetValue = (id?: string) => id
 
 const percentRange = [0, 1] as [number, number]
 
@@ -123,7 +124,6 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
     const c2m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
     const c3m = useMemo(() => createVector3D(x0m, y1m, z1m), [value])
     const c4m = useMemo(() => createVector3D(x1m, y0m, z0m), [value])
-    const c5m = useMemo(() => createVector3D(x1m, y0m, z1m), [value])
     const c6m = useMemo(() => createVector3D(x1m, y1m, z0m), [value])
     const c7m = useMemo(() => createVector3D(x1m, y1m, z1m), [value])
 
@@ -136,20 +136,11 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
     const c6 = useMemo(() => createVector3D(x1, y1, z0), [value])
     const c7 = useMemo(() => createVector3D(x1, y1, z1), [value])
 
-    const x0Y0Z0 = useMemo(() => createVector3D(x0, 0, 0), [value])
     const x0mY0Z0 = useMemo(() => createVector3D(x0m, 0, 0), [value])
-    const x0Y0Z1 = useMemo(() => createVector3D(x0, 0, 1), [value])
-    const x0Y1Z0 = useMemo(() => createVector3D(x0, 1, 0), [value])
-    const x0Y1Z1 = useMemo(() => createVector3D(x0, 1, 1), [value])
     const x0mY1Z1 = useMemo(() => createVector3D(x0m, 1, 1), [value])
-    const x1Y0Z0 = useMemo(() => createVector3D(x1, 0, 0), [value])
     const x1mY0Z0 = useMemo(() => createVector3D(x1m, 0, 0), [value])
-    const x1Y0Z1 = useMemo(() => createVector3D(x1, 0, 1), [value])
-    const x1Y1Z0 = useMemo(() => createVector3D(x1, 1, 0), [value])
-    const x1Y1Z1 = useMemo(() => createVector3D(x1, 1, 1), [value])
     const x1mY1Z1 = useMemo(() => createVector3D(x1m, 1, 1), [value])
 
-    const y0X0Z0 = useMemo(() => createVector3D(0, y0, 0), [value])
     const y0mX0Z0 = useMemo(() => createVector3D(0, y0m, 0), [value])
     const y0X0Z1 = useMemo(() => createVector3D(0, y0, 1), [value])
     const y0mX0Z1 = useMemo(() => createVector3D(0, y0m, 1), [value])
@@ -157,132 +148,97 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
     const y0mX1Z0 = useMemo(() => createVector3D(1, y0m, 0), [value])
     const y0X1Z1 = useMemo(() => createVector3D(1, y0, 1), [value])
     const y0mX1Z1 = useMemo(() => createVector3D(1, y0m, 1), [value])
-    const y1X0Z0 = useMemo(() => createVector3D(0, y1, 0), [value])
-    const y1mX0Z0 = useMemo(() => createVector3D(0, y1m, 0), [value])
     const y1X0Z1 = useMemo(() => createVector3D(0, y1, 1), [value])
-    const y1mX0Z1 = useMemo(() => createVector3D(0, y1m, 1), [value])
     const y1X1Z0 = useMemo(() => createVector3D(1, y1, 0), [value])
     const y1X1Z1 = useMemo(() => createVector3D(1, y1, 1), [value])
 
-    const z0X0Y0 = useMemo(() => createVector3D(0, 0, z0), [value])
     const z0mX0Y0 = useMemo(() => createVector3D(0, 0, z0m), [value])
-    const z0X0Y1 = useMemo(() => createVector3D(0, 1, z0), [value])
-    const z0X1Y0 = useMemo(() => createVector3D(1, 0, z0), [value])
-    const z0X1Y1 = useMemo(() => createVector3D(1, 1, z0), [value])
     const z0mX1Y1 = useMemo(() => createVector3D(1, 1, z0m), [value])
-    const z1X0Y0 = useMemo(() => createVector3D(0, 0, z1), [value])
     const z1mX0Y0 = useMemo(() => createVector3D(0, 0, z1m), [value])
-    const z1X0Y1 = useMemo(() => createVector3D(0, 1, z1), [value])
-    const z1X1Y0 = useMemo(() => createVector3D(1, 0, z1), [value])
-    const z1X1Y1 = useMemo(() => createVector3D(1, 1, z1), [value])
     const z1mX1Y1 = useMemo(() => createVector3D(1, 1, z1m), [value])
 
 
-    const x0y0Z0 = useMemo(() => createVector3D(x0, y0, 0), [value])
-    const x0y1Z0 = useMemo(() => createVector3D(x0, y1, 0), [value])
     const x0my1mz0m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
-    const x1y0Z0 = useMemo(() => createVector3D(x1, y0, 0), [value])
-    const x1y1Z0 = useMemo(() => createVector3D(x1, y1, 0), [value])
     const x1my1mz0m = useMemo(() => createVector3D(x1m, y1m, z0m), [value])
 
     const x0my0mZ0 = useMemo(() => createVector3D(x0m, y0m, 0), [value])
-    const x0my1mZ0 = useMemo(() => createVector3D(x0m, y1m, 0), [value])
     const x1my0mZ0 = useMemo(() => createVector3D(x1m, y0m, 0), [value])
-    const x1my1mZ0 = useMemo(() => createVector3D(x1m, y1m, 0), [value])
 
     const x0my0mZ1 = useMemo(() => createVector3D(x0m, y0m, 1), [value])
     const x1my0mZ1 = useMemo(() => createVector3D(x1m, y0m, 1), [value])
     const y0mz0mX1 = useMemo(() => createVector3D(1, y0m, z0m), [value])
     const y0mz1mX1 = useMemo(() => createVector3D(1, y0m, z1m), [value])
 
-    const z0y0X0 = useMemo(() => createVector3D(0, y0, z0), [value])
-    const z0y1X0 = useMemo(() => createVector3D(0, y1, z0), [value])
     const z0my1mx0m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
-    const z1y0X0 = useMemo(() => createVector3D(0, y0, z1), [value])
-    const z1y1X0 = useMemo(() => createVector3D(0, y1, z1), [value])
     const z1my1mx0m = useMemo(() => createVector3D(x0m, y1m, z1m), [value])
 
     const z0my0mX0 = useMemo(() => createVector3D(0, y0m, z0m), [value])
-    const z0my1mX0 = useMemo(() => createVector3D(0, y1m, z0m), [value])
     const z1my0mX0 = useMemo(() => createVector3D(0, y0m, z1m), [value])
-    const z1my1mX0 = useMemo(() => createVector3D(0, y1m, z1m), [value])
 
     const z0my0mX1 = useMemo(() => createVector3D(1, y0m, z0m), [value])
     const z1my0mX1 = useMemo(() => createVector3D(1, y0m, z1m), [value])
 
 
-    const x0y0Z1 = useMemo(() => createVector3D(x0, y0, 1), [value])
-    const x0y1Z1 = useMemo(() => createVector3D(x0, y1, 1), [value])
     const x0my1mZ1 = useMemo(() => createVector3D(x0m, y1m, 1), [value])
-    const x1y0Z1 = useMemo(() => createVector3D(x1, y0, 1), [value])
-    const x1y1Z1 = useMemo(() => createVector3D(x1, y1, 1), [value])
     const x1my1mZ1 = useMemo(() => createVector3D(x1m, y1m, 1), [value])
 
-    const z0y0X1 = useMemo(() => createVector3D(1, y0, z0), [value])
-    const z0y1X1 = useMemo(() => createVector3D(1, y1, z0), [value])
     const z0my1mX1 = useMemo(() => createVector3D(1, y1m, z0m), [value])
-    const z1y0X1 = useMemo(() => createVector3D(1, y0, z1), [value])
-    const z1y1X1 = useMemo(() => createVector3D(1, y1, z1), [value])
     const z1my1mX1 = useMemo(() => createVector3D(1, y1m, z1m), [value])
 
-    const x0z0Y0 = useMemo(() => createVector3D(x0, 0, z0), [value])
-    const x0z1Y0 = useMemo(() => createVector3D(x0, 0, z1), [value])
-    const x1z0Y0 = useMemo(() => createVector3D(x1, 0, z0), [value])
-    const x1z1Y0 = useMemo(() => createVector3D(x1, 0, z1), [value])
-
-    const x0z0Y1 = useMemo(() => createVector3D(x0, 1, z0), [value])
-    const x0z1Y1 = useMemo(() => createVector3D(x0, 1, z1), [value])
-    const x1z0Y1 = useMemo(() => createVector3D(x1, 1, z0), [value])
-    const x1z1Y1 = useMemo(() => createVector3D(x1, 1, z1), [value])
 
 
-    const [current, setCurrent] = useState(null)
+
+    const [current, setCurrent] = useState<keyof VideoOffset | null>(null)
 
     const handlerChangeYR = useCallback((vec: Vector) => {
+        if (current == null) return
         const val = vectorsAdd(createVector(0, 0), vectorMul(j, -1 * vec.y), vectorMul(i, -1 * vec.x))
         onChange(current, Math.max(0, Math.min(1, val.y)))
     }, [current, onChange])
 
 
     const handlerChangeYL = useCallback((vec: Vector) => {
+        if (current == null) return
         const val = vectorsAdd(createVector(0, 0), vectorMul(j, -1 * vec.y), vectorMul(k, vec.x))
         onChange(current, Math.max(0, Math.min(1, val.y)))
     }, [current, onChange])
 
 
     const handlerChangeX = useCallback((vec: Vector) => {
+        if (current == null) return
         const val = vectorsAdd(createVector(0, 0), vectorMul(i, vec.x))
         onChange(current, Math.max(0, Math.min(1, val.x)))
     }, [current, onChange])
 
     const handlerChangeZ = useCallback((vec: Vector) => {
+        if (current == null) return
         const val = vectorsAdd(createVector(0, 0), vectorMul(k, -vec.x))
         onChange(current, Math.max(0, Math.min(1, val.x)))
     }, [current, onChange])
 
     const [yrChanging, startChangeYR] = useDrag(handlerChangeYR, -scale)
-    const [ylChanging, startChangeYL] = useDrag(handlerChangeYL, -scale)
+    const [, startChangeYL] = useDrag(handlerChangeYL, -scale)
     const [xChanging, startChangeX] = useDrag(handlerChangeX, scale)
     const [zChanging, startChangeZ] = useDrag(handlerChangeZ, -scale)
 
-    const handlerDownYR = useCallback((name) => (e) => {
+    const handlerDownYR = useCallback((name: keyof VideoOffset) => (e: React.MouseEvent) => {
         setCurrent(name)
-        startChangeYR(e, createVector(0, value[name]))
+        startChangeYR(e.nativeEvent, createVector(0, value[name]))
     }, [value, startChangeYR])
 
-    const handlerDownYL = useCallback((name) => (e) => {
+    const handlerDownYL = useCallback((name: keyof VideoOffset) => (e: React.MouseEvent) => {
         setCurrent(name)
-        startChangeYL(e, createVector(0, value[name]))
+        startChangeYL(e.nativeEvent, createVector(0, value[name]))
     }, [value, startChangeYL])
 
-    const handlerDownX = useCallback((name) => (e) => {
+    const handlerDownX = useCallback((name: keyof VideoOffset) => (e: React.MouseEvent) => {
         setCurrent(name)
-        startChangeX(e, createVector(value[name], 0))
+        startChangeX(e.nativeEvent, createVector(value[name], 0))
     }, [value, startChangeX])
 
-    const handlerDownZ = useCallback((name) => (e) => {
+    const handlerDownZ = useCallback((name: keyof VideoOffset) => (e: React.MouseEvent) => {
         setCurrent(name)
-        startChangeZ(e, createVector(value[name], 0))
+        startChangeZ(e.nativeEvent, createVector(value[name], 0))
     }, [value, startChangeZ])
 
     const handlerDownX0 = useMemo(() => handlerDownX('x0'), [handlerDownX])
@@ -294,23 +250,19 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
     const handlerDownZ0 = useMemo(() => handlerDownZ('z0'), [handlerDownZ])
     const handlerDownZ1 = useMemo(() => handlerDownZ('z1'), [handlerDownZ])
 
-    const handleChangeCameraAxis = useCallback(({value}) => {
-        onCameraAxisChange(value)
+    const handleChangeCameraAxis = useCallback((data?: SelectButtonsEventData) => {
+        if (data?.value == null) return
+        onCameraAxisChange(data.value)
     }, [onCameraAxisChange])
 
-    const handleChangeOffset = useCallback((data) => {
-        const {value, name} = data
-        onChange(name, value)
+    const handleChangeOffset = useCallback((data?: ButtonNumberEventData) => {
+        if (data?.name == null || typeof data.value !== 'number') return
+        onChange(data.name, data.value)
     }, [onChange])
 
-    const ZERO = 0
     const THIN = 0.1
-    const THINER = 0.2
-    const HANDLER = 0.4
     const ONE = 1
     const TRANSP_GREY = 'rgba(0,0,0,0.07)'
-    const SLIT_MODE = 'rgba(0,0,0,0)'
-    const SLIT_MODE_STROKE = 0.8
     const GREEN = 'green'//'rgb(256,255,0)'//'rgb(0,255, 0)'
 
     const HANDLR_OFFSET = 0.02

@@ -1,15 +1,13 @@
-import {PatternAction, PatternState} from "../pattern/types";
+import {PatternAction} from "../pattern/types";
 import {Segments, SelectionBBox, toSelectionBBox} from "./types";
-import {AppState, patternsService} from "../../index";
+import {AppDispatch, AppState, patternsService} from "../../index";
 import {addPattern} from "../actions";
 import {copyPatternToClipboard, updateImage} from "../pattern/actions";
 import {getPatternConfig, getPatternParams} from "../pattern/helpers";
-import {getMaskFromSegments, getSelectedImageData, getSelectedMask} from "./helpers";
-import {updateMask} from "../mask/actions";
+import {getSelectedImageData, getSelectedMask} from "./helpers";
 import {createCleanCanvasState} from "../../../utils/state";
 import {EPathModeType, Path} from "../../../utils/path";
 import {isMeDrawer} from "../room/helpers";
-import {patternValues} from "../values";
 import {pushHistory} from "../history/actions";
 
 export enum ESelectionAction {
@@ -25,7 +23,7 @@ export interface CreatePatternFromSelection extends PatternAction {
 }
 
 export const updateSelection = (id: string, value: Segments, bBox?: SVGRect | SelectionBBox | null) =>
-    (dispatch) => {
+    (dispatch: AppDispatch) => {
         const plainBBox = toSelectionBBox(bBox);
 
         dispatch({type: ESelectionAction.UPDATE_SELECTION, value, bBox: plainBBox, id});
@@ -35,7 +33,7 @@ export const updateSelection = (id: string, value: Segments, bBox?: SVGRect | Se
             .valuesService.update();
     };
 
-export const selectAll = (id: string) => (dispatch, getState: () => AppState) => {
+export const selectAll = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -47,7 +45,7 @@ export const selectAll = (id: string) => (dispatch, getState: () => AppState) =>
 
     const path = Path[EPathModeType.Rect]([], [0, 0, width, height]);
 
-    const segments = [...path, ...pattern.selection?.value?.segments];
+    const segments = [...path, ...(pattern.selection?.value?.segments ?? [])];
 
     const rect = document.createElementNS("http://www.w3.org/2000/svg", 'rect');
     rect.setAttributeNS(null, 'x', '0');
@@ -61,7 +59,7 @@ export const selectAll = (id: string) => (dispatch, getState: () => AppState) =>
     // dispatch({type: ESelectionAction.UPDATE_SELECTION, value: [...path, ...pattern.selection?.value?.segments], bBox, id});
 };
 
-export const createPatternFromSelection = (id: string) => (dispatch, getState) => {
+export const createPatternFromSelection = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -74,7 +72,7 @@ export const createPatternFromSelection = (id: string) => (dispatch, getState) =
 
     dispatch(addPattern(config, params));
 };
-export const cutPatternBySelection = (id: string) => (dispatch, getState) => {
+export const cutPatternBySelection = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -98,7 +96,7 @@ export const cutPatternBySelection = (id: string) => (dispatch, getState) => {
     dispatch(pushHistory(id));
 };
 
-export const clearSelectionIn = (id: string) => (dispatch, getState) => {
+export const clearSelectionIn = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
@@ -122,12 +120,12 @@ export const clearSelectionIn = (id: string) => (dispatch, getState) => {
     }
 };
 
-export const cutSelectionInToClipboard = (id: string) => (dispatch, getState) => {
+export const cutSelectionInToClipboard = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const state: AppState = getState();
 
     const pattern = state.patterns[id];
 
-    if (!isMeDrawer(pattern.room.value)) return;
+    if (!pattern || !isMeDrawer(pattern.room?.value)) return;
 
     dispatch(copyPatternToClipboard(id));
     dispatch(clearSelectionIn(id));

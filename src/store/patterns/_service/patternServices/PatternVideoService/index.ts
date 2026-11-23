@@ -4,7 +4,7 @@ import { EdgeMode, MirrorMode, ShaderVideoModule, CameraAxis, StackType } from '
 import { VideoVolumeView } from './VideoVolumeView'
 import { FxyParams } from '../../../../changeFunctions/functions/fxy'
 import { getFxyFunctionType } from './utils'
-import { VideoOffset } from './ShaderVideoModule/types'
+import { isVideoOffsetKey, VideoOffset } from './ShaderVideoModule/types'
 import { ECFType } from '../../../../changeFunctions/types'
 import { CfDepthParams } from '../../../../changeFunctions/functions/depth'
 import { VideoSourceType, VolumeBackground } from '../../../video/types'
@@ -59,25 +59,32 @@ export class PatternVideoService {
     // isOn: boolean = false
     // isPause: boolean = false
 
-    width: number
-    height: number
-    stackSize: number
+    width = 0
+    height = 0
+    stackSize = 0
     stackType: StackType = StackType.Right
     edgeMode: EdgeMode = EdgeMode.ALL
     cameraAxis: CameraAxis = CameraAxis.T
     mirrorMode: MirrorMode = MirrorMode.NO
 
-    offset: VideoOffset
+    offset: VideoOffset = {
+        x0: 0,
+        y0: 0,
+        z0: 0,
+        x1: 1,
+        y1: 1,
+        z1: 1,
+    }
 
 
-    cutOffset: number
-    depth: number
+    cutOffset = 0
+    depth = 0
 
     changeFunctionId: string | null = null
 
     sourceType: VideoSourceType = VideoSourceType.Camera
     sourcePatternId: string | null = null
-    device: MediaDeviceInfo
+    device: MediaDeviceInfo | null = null
     cameraService: CameraService = new CameraService()
     fileSource = new VideoFileSource()
     volumeView = new VideoVolumeView()
@@ -342,7 +349,8 @@ export class PatternVideoService {
         }
 
         const pattern = state.patterns[patternId]
-        const radius = Math.round(pattern.blur?.value?.radius)
+        const rawRadius = pattern.blur?.value?.radius
+        const radius = typeof rawRadius === 'number' ? Math.round(rawRadius) : 0
 
         if (radius > 0) {
             profileLogger.time('video.blur', () => {
@@ -409,14 +417,15 @@ export class PatternVideoService {
     setChangeFunction = (changeFunctionId: string | null): PatternVideoService => {
         this.changeFunctionId = changeFunctionId
 
-        this.shaderVideoModule.updateCutFunctionType(
-            getFxyFunctionType(this.changeFunctionId, this.patternService.storeService.getState()),
-        )
+        const cutType = getFxyFunctionType(this.changeFunctionId, this.patternService.storeService.getState())
+        if (cutType == null) return this
+        this.shaderVideoModule.updateCutFunctionType(cutType)
 
         return this
     }
 
-    setOffset = (param: string, value: any): PatternVideoService => {
+    setOffset = (param: string, value: number): PatternVideoService => {
+        if (!isVideoOffsetKey(param)) return this
         this.offset = { ...this.offset, [param]: value }
 
         this.shaderVideoModule.updateOffset(param, value)

@@ -50,8 +50,8 @@ export const Path = {
     }
 };
 
-export const findSliceBounds = (path, n) => {
-    let sliceStart, sliceEnd;
+export const findSliceBounds = (path: Segment[], n: number) => {
+    let sliceStart: number | undefined, sliceEnd: number | undefined;
     let m = 0;
     for (let i = 0; i < path.length; i++) {
         if (path[i].type === ESegType.M) {
@@ -97,9 +97,11 @@ export interface NearestSegmentData {
     slice?: Segment[]
 }
 
-export const getNearestSegment = (path: Segment[], x: number, y: number): NearestSegmentData => {
+export const getNearestSegment = (path: Segment[], x: number, y: number): NearestSegmentData | undefined => {
     if (!path || !path.length)
         return;
+    const origin = path[0].values;
+    if (!origin) return;
 
     const nearest: NearestSegmentData = path.slice(1).reduce((res: NearestSegmentData, segment, index) => {
         index++;
@@ -119,7 +121,7 @@ export const getNearestSegment = (path: Segment[], x: number, y: number): Neares
         startInSlice: 0,
         index: 0,
         segment: path[0],
-        distance: pointsDistance(x, y, path[0].values[0], path[0].values[1])
+        distance: pointsDistance(x, y, origin[0], origin[1])
     });
 
     let sliceStart, sliceEnd;
@@ -139,13 +141,14 @@ export const getNearestSegment = (path: Segment[], x: number, y: number): Neares
     nearest.sliceEnd = sliceEnd;
     nearest.startInSlice = sliceStart ? nearest.index % sliceStart : nearest.index;
 
-    nearest.slice = path.slice(nearest.sliceStart, nearest.sliceEnd + 1);
+    const end = nearest.sliceEnd;
+    nearest.slice = path.slice(nearest.sliceStart, end == null ? Number.NaN : end + 1);
 
 
     return nearest;
 };
 
-export const pathDataToString = (pathData): string => {
+export const pathDataToString = (pathData: unknown): string | null => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
 
     (path as any).setPathData(pathData);

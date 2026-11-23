@@ -89,16 +89,18 @@ class FrameScheduler {
 
         profileLogger.beginFrame()
 
-        for (const subscriber of this.getSortedSubscribers()) {
-            try {
-                subscriber.callback(time)
-            } catch (error) {
-                profileDebug('draw', 'frameError', {
-                    id: subscriber.id,
-                    message: error instanceof Error ? error.message : String(error),
-                })
+        profileLogger.time('frame.tick', () => {
+            for (const subscriber of this.getSortedSubscribers()) {
+                try {
+                    subscriber.callback(time)
+                } catch (error) {
+                    profileDebug('draw', 'frameError', {
+                        id: subscriber.id,
+                        message: error instanceof Error ? error.message : String(error),
+                    })
+                }
             }
-        }
+        })
 
         if (this.subscribers.size > 0) {
             this.rafId = requestAnimationFrame(this.tick)

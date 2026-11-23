@@ -82,7 +82,9 @@ export const brushReducer = handleActions<BrushState>({
                 size: 43,
                 opacity: 1,
                 compositeOperation: ECompositeOperation.SourceOver,
-                shapeType: EBrushShapeType.Circle
+                shapeType: EBrushShapeType.Circle,
+                sides: 5,
+                kink: 100,
             },
             [EBrushType.Pattern]: {
                 size: 1,

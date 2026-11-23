@@ -4,22 +4,23 @@ import {memo, useMemo, useState} from "react";
 import {KeyTrigger} from "../simple/KeyTrigger";
 import {
     createButtonHotkeyValueByPathSelector, getIsSettingMode,
-} from "store/hotkeys/selectors";
-import {ButtonHotkeyValue} from "store/hotkeys/types";
+} from "../../../store/hotkeys/selectors";
+import {ButtonHotkeyValue} from "../../../store/hotkeys/types";
+import keyboardjs from "keyboardjs";
 
 
 export interface UserHotkeyTriggerProps {
     path?: string
 
-    onPress?(e?: any, hotkey?: ButtonHotkeyValue, data?: any)  // for ButtonNumber
+    onPress?(e: keyboardjs.KeyEvent, hotkey?: ButtonHotkeyValue, data?: any): void
 
-    onRelease?(e?: any, hotkey?: ButtonHotkeyValue, data?: any) // for ButtonNumber
+    onRelease?(e: keyboardjs.KeyEvent, hotkey?: ButtonHotkeyValue, data?: any): void
 
-    onEveryPress?(e?: any, hotkey?: ButtonHotkeyValue, data?: any)  // for ButtonNumber
+    onEveryPress?(e: keyboardjs.KeyEvent, hotkey?: ButtonHotkeyValue, data?: any): void
 
-    onEveryRelease?(e?: any, hotkey?: ButtonHotkeyValue, data?: any) // for ButtonNumber
+    onEveryRelease?(e: keyboardjs.KeyEvent, hotkey?: ButtonHotkeyValue, data?: any): void
 
-    onTrigger?(e?: any, hotkey?: ButtonHotkeyValue, data?: any, release?: boolean) // for clickable Buttons
+    onTrigger?(e: keyboardjs.KeyEvent, hotkey?: ButtonHotkeyValue, data?: any, release?: boolean): void
 
     data?: any
 
@@ -34,13 +35,14 @@ export const ButtonHotkeyTrigger: React.FC<UserHotkeyTriggerProps> = memo((props
 
     const selectHotkey = useMemo(() => createButtonHotkeyValueByPathSelector(path), [path]);
 
-    const hotkey: ButtonHotkeyValue = useSelector(selectHotkey);
+    const hotkey = useSelector(selectHotkey);
 
     const isSettingMode = useSelector(getIsSettingMode);
 
     const [states, setStates] = useState<Record<number, boolean>>({});
 
-    const handlePress = React.useCallback((e, index) => {
+    const handlePress = React.useCallback((e: keyboardjs.KeyEvent, index?: number) => {
+        if (!hotkey || index == null) return
         if (Object.values(states).every((val) => !val)) {
             onPress?.(e, hotkey, data);
         }
@@ -57,7 +59,8 @@ export const ButtonHotkeyTrigger: React.FC<UserHotkeyTriggerProps> = memo((props
 
     }, [onPress, onEveryPress, states, hotkey, data, onTrigger]);
 
-    const handleRelease = React.useCallback((e, index) => {
+    const handleRelease = React.useCallback((e: keyboardjs.KeyEvent, index?: number) => {
+        if (!hotkey || index == null) return
         const newStates = {
             ...states,
             [index]: false,
@@ -75,9 +78,9 @@ export const ButtonHotkeyTrigger: React.FC<UserHotkeyTriggerProps> = memo((props
 
     }, [onRelease, onEveryRelease, states, hotkey, data, onTrigger]);
 
-    return !isSettingMode && (
+    return !isSettingMode && !!hotkey && (
         <>
-            {hotkey.keys.map(({key, code, onRelease}, index) => {
+            {hotkey.keys.map(({key, code, onRelease: _onRelease}, index) => {
                 return key && <KeyTrigger
                     debug={debug}
                     keyValue={key}

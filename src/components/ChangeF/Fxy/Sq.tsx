@@ -1,63 +1,49 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../styles/sis2ChangeFunction.scss";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
-import {HelpTooltip} from "../../tutorial/HelpTooltip";
 import {FxyType, SqParams} from "../../../store/changeFunctions/functions/fxy";
 import {Sq} from "../../_shared/canvases/WebWorkerCanvas";
 import {xySq} from "../../../store/changeFunctions/functions/_helpers";
-import {SinHelp} from "../../tutorial/tooltips/SinHelp";
-import {ChangeFunctionState} from "../../../store/changeFunctions/types";
-import {FxyArrayTypeComponentPropsWithTranslation} from "./Array/types/types";
-import {FxyTypeComponentProps, FxyTypeComponentPropsWithTranslation} from "./types";
-
-export interface SqCFProps {
-    params: any
-
-    name: string
-    functionParams: ChangeFunctionState
-
-    onChange(value?: any, name?: string)
-
-}
+import {FxyTypeComponentProps} from "./types";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 
 export interface SqCFState {
 
 }
 
-const range = {
-    end: [0, 1] as [number, number],
-    h: [-1, 1] as [number, number],
-    a: [0, 2] as [number, number],
-    b: [0, 2] as [number, number],
-    c: [0, 1] as [number, number],
+type SqKey = 'end' | 'h' | 'a' | 'b' | 'c'
+
+const range: Record<SqKey, [number, number]> = {
+    end: [0, 1],
+    h: [-1, 1],
+    a: [0, 2],
+    b: [0, 2],
+    c: [0, 1],
 };
-const pres = {
+const pres: Record<SqKey, number> = {
     end: 2,
     h: 2,
     a: 3,
     b: 3,
     c: 2,
 };
-const valueD = {
-    end: 1,
-    h: 0.5,
-    a: 0.5,
-    b: 0.5,
-    c: 0.5,
-};
+
+const isSqKey = (key: string): key is SqKey =>
+    key === 'end' || key === 'h' || key === 'a' || key === 'b' || key === 'c'
 
 export class SqCF extends React.PureComponent<FxyTypeComponentProps<SqParams>, SqCFState> {
 
-    handleParamChange = ({value, name}) => {
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (!isSqKey(key)) return
 
-        const params = {
+        const params: SqParams = {
             ...this.props.params,
-            [name.split('.').reverse()[0]]: value,
+            [key]: data.value,
         };
 
-        // это чо за мап?
-        let map: number[][] = [];
+        const map: number[][] = [];
         const f = xySq(params.a, params.b, params.c);
         for (let y = 0; y < 300; y++) {
             map[y] = [];
@@ -65,14 +51,13 @@ export class SqCF extends React.PureComponent<FxyTypeComponentProps<SqParams>, S
                 map[y][x] = f(x, y) / 300;
             }
         }
-        (params as any).map = map;
-        // это чо за мап?
+        params.map = map;
 
         this.props.onChange(params, this.props.name)
     };
 
-    leftCol = ['a', 'b', 'c'];
-    rightCol = ['h'];
+    leftCol: SqKey[] = ['a', 'b', 'c'];
+    rightCol: SqKey[] = ['h'];
 
     render() {
         const {params, name, functionParams} = this.props;

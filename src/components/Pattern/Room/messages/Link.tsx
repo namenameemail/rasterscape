@@ -1,4 +1,3 @@
-import * as React from "react";
 import {MessageComponentType} from "./helpers";
 import {BaseMessage} from "./BaseMessage";
 

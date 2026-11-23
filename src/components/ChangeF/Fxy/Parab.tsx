@@ -1,35 +1,24 @@
 import * as React from "react";
 import { ButtonNumberCF } from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../styles/XYParaboloidChangeFunction.scss";
-import { ValueD } from "../../_shared/buttons/complex/ButtonNumber";
-import { HelpTooltip } from "../../tutorial/HelpTooltip";
 import { FxyType, ParabParams } from "../../../store/changeFunctions/functions/fxy";
 import { Paraboloid } from "../../_shared/canvases/WebWorkerCanvas";
-import { SinHelp } from "../../tutorial/tooltips/SinHelp";
-import { ChangeFunctionState } from "../../../store/changeFunctions/types";
-import { FxyTypeComponentProps, FxyTypeComponentPropsWithTranslation } from "./types";
-
-export interface ParabCFProps {
-    params: any
-
-    name: string
-    functionParams: ChangeFunctionState
-
-    onChange(value?: any, name?: string): void
-
-}
+import { FxyTypeComponentProps } from "./types";
+import { ButtonNumberEventData } from "../../_shared/buttons/complex/ButtonNumber";
 
 export interface ParabCFState {
 
 }
 
-const seRange = [0, 1] as [number, number];
-const seValueD = ValueD.VerticalLinear(100);
+const seRange: [number, number] = [0, 1];
 
 export class ParabCF extends React.PureComponent<FxyTypeComponentProps<ParabParams>, ParabCFState> {
 
-    handleParamChange = ({ value, name }) => {
-        this.props.onChange({ ...this.props.params, [name.split('.').reverse()[0]]: value }, this.props.name)
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'zd' && key !== 'x' && key !== 'y' && key !== 'end') return
+        this.props.onChange({ ...this.props.params, [key]: data.value }, this.props.name)
     };
 
     render() {

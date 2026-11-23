@@ -1,6 +1,5 @@
 import * as React from "react";
 import {useCallback} from "react";
-import {coordHelper5} from "../../../../../Area/canvasPosition.servise";
 import {CutShape} from "../../../../../_shared/CutShape/CutShape";
 import {ButtonNumberCF} from "../../../../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {DrawStretchParams, DrawType, WaveType} from "../../../../../../store/changeFunctions/functions/wave";
@@ -13,53 +12,13 @@ import {SVG} from "../../../../../_shared/SVG";
 import {ButtonHK} from "../../../../../_shared/buttons/hotkeyed/ButtonHK";
 import './Stretch.scss'
 import {ButtonSelectEventData} from "../../../../../_shared/buttons/simple/ButtonSelect";
+import {ButtonNumberEventData} from "../../../../../_shared/buttons/complex/ButtonNumber";
+import {svgYAxisMarks, WaveTranslate} from "./axisMarks";
 
 const width = 208;
 const height = 138;
-const drawAxisMarks = (ctx: CanvasRenderingContext2D, width, y, period, step, t, secs?: boolean) => {
-    ctx.beginPath();
-    for (let i = step; i < period; i += step) {
-        const pointX = i / period * width;
-        ctx.moveTo(pointX, y - 3);
-        ctx.lineTo(pointX, y + 3);
 
-        const text = secs ? `${i / 1000}${t('utils.sec')}` : `${i}${t('utils.milliSec')}`;
-        ctx.fillText(text, pointX, y + 10);
-    }
-    ctx.stroke();
-};
-
-const svgYAxisMarks = (width, height, y, period, step, t, secs?: boolean) => {
-    const res = [];
-    for (let i = step; i < period; i += step) {
-        const pointX = i / period * width;
-        const text = secs ? `${i / 1000}${t('utils.sec')}` : `${i}${t('utils.milliSec')}`;
-
-        const down = y < (height / 2 + 20);
-        res.push(
-            <line
-                x1={pointX}
-                y1={y - 3}
-                x2={pointX}
-                y2={y + 3}
-                strokeWidth={1}
-                stroke={'white'}
-            />
-        );
-        res.push(
-            <text
-                x={pointX + 2}
-                y={down ? (y + 11) : (y - 6)}
-                fontSize={9}
-                fill={'white'}
-            >{text}</text>
-        );
-    }
-    return res;
-};
-
-
-export const svgTimeAxis = (width, height, y, period, t) => {
+export const svgTimeAxis = (width: number, height: number, y: number, period: number, t: WaveTranslate) => {
     let step = 0;
     if (period < 10) {
         step = 2.5;
@@ -105,7 +64,7 @@ export const svgTimeAxis = (width, height, y, period, t) => {
 };
 
 
-export const svgAmplitudeAxis = (width, height, from, to, t) => {
+export const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: WaveTranslate) => {
 
 
     const marks = [];
@@ -142,15 +101,21 @@ export const StretchDrawWave: DrawTypeComponentType<DrawStretchParams> = withTra
         onChange,
     } = props;
 
-    const handleChangeCutShape = React.useCallback((_, value: Int32Array) => {
+    const handleChangeCutShape = React.useCallback((_name: string, value: Int32Array) => {
         onChange({...params, valuesArray: value}, functionParams)
     }, [params, functionParams]);
 
-    const handleParamChange = useCallback(({value, name}) => {
-        onChange({...params, [name.split('.').reverse()[0]]: value}, functionParams)
+    const handleParamChange = useCallback((data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'drawWidth' && key !== 'drawHeight' && key !== 'period' && key !== 'from' && key !== 'to') return
+        onChange({...params, [key]: data.value}, functionParams)
     }, [onChange, params, functionParams]);
-    const handleBoolParamChange = useCallback(({selected, name}: ButtonSelectEventData) => {
-        onChange({...params, [name.split('.').reverse()[0]]: !selected}, functionParams)
+    const handleBoolParamChange = useCallback((data?: ButtonSelectEventData) => {
+        if (!data?.name) return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'loop') return
+        onChange({...params, loop: !data.selected}, functionParams)
     }, [onChange, params, functionParams]);
 
     const axisY = height;

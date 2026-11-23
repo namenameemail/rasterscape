@@ -4,7 +4,6 @@ import {WithTranslation, withTranslation} from "react-i18next";
 import {Translations} from "../../../../../store/language/helpers";
 import {
     DrawCenterParams,
-    DrawParams,
     DrawStretchParams,
     DrawType
 } from "../../../../../store/changeFunctions/functions/wave";
@@ -14,8 +13,8 @@ export interface TimeDrawAmplitudeProps extends AmplitudeComponentProps, WithTra
 }
 
 
-const getWidthAndLengthByType = {
-    [DrawType.Center]: (params: DrawCenterParams, changingStartValue, range) => {
+const getWidthAndLengthByType: Record<DrawType, (params: any, changingStartValue?: number, range?: [number, number]) => {width: number, left: number}> = {
+    [DrawType.Center]: (params: DrawCenterParams, changingStartValue = 0, range = [0, 1]) => {
         const startVPerc = ((changingStartValue - range[0]) / (range[1] - range[0]));
 
         const ampWidth = params.amplitude
@@ -41,11 +40,10 @@ export const TimeDrawAmplitudeComponent: React.FC<TimeDrawAmplitudeProps> = (pro
         params: drawParams,
         changingStartValue,
         changeFunction,
-        changing,
-        buttonWidth
     } = props;
 
-    const {width, left} = getWidthAndLengthByType[drawParams.type]?.(
+    const kind = drawParams.type as DrawType;
+    const {width, left} = getWidthAndLengthByType[kind]?.(
         drawParams.typeParams[drawParams.type],
         changingStartValue,
         range
@@ -58,7 +56,7 @@ export const TimeDrawAmplitudeComponent: React.FC<TimeDrawAmplitudeProps> = (pro
                 width: `${Math.max(width, 0) * 100}%`,
                 left: `${Math.max(left, 0) * 100}%`
             }}>
-            <span>{Translations.cf(t)(changeFunction)}</span>
+            <span>{Translations.cf(t)(changeFunction!)}</span>
         </div>
     );
 };

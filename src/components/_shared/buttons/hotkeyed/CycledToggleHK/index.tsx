@@ -1,6 +1,6 @@
 import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
-import {AppState} from "store";
+import {AppState} from "../../../../../store";
 import classNames from "classnames";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {ButtonHotkeyTrigger} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyTrigger";
@@ -8,10 +8,12 @@ import './styles.scss';
 import {CycledToggle, CycledToggleImperativeHandlers, CycledToggleProps} from "../../simple/CycledToggle";
 import {HKLabelProps} from "../types";
 import {ButtonHotkeyInputs} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyInputs";
-import {HotkeyControlType} from "store/hotkeys/types";
+import {HotkeyControlType} from "../../../../../store/hotkeys/types";
 
 export interface CycledToggleHKStateProps {
     isHotkeyed: boolean
+    autofocus?: boolean
+    autoblur?: boolean
 }
 
 export interface CycledToggleHKActionProps {
@@ -28,7 +30,7 @@ export interface CycledToggleHKProps extends CycledToggleHKStateProps, CycledTog
 const CycledToggleHKComponent: React.FC<CycledToggleHKProps> = (props) => {
 
     const {
-        t,
+        t: _t,
         isHotkeyed,
         path,
         hkLabel,
@@ -37,7 +39,7 @@ const CycledToggleHKComponent: React.FC<CycledToggleHKProps> = (props) => {
         hkData1,
         hkData2,
         hkData3,
-        highlightedPath,
+        highlightedPath: _highlightedPath,
         ...buttonProps
     } = props;
 
@@ -54,18 +56,18 @@ const CycledToggleHKComponent: React.FC<CycledToggleHKProps> = (props) => {
 
     const buttonRef = React.useRef<CycledToggleImperativeHandlers>();
 
-    const handleHotkeyTrigger = React.useCallback((e, hotkey, data, isRelease) => {
+    const handleHotkeyTrigger = React.useCallback((e?: any, _hotkey?: unknown, _data?: unknown, isRelease?: boolean) => {
         buttonRef.current?.click(e);
 
         !isRelease && setTimeout(setPressed, 200, false);
     }, [buttonRef, setPressed]);
 
-    const handlePress = React.useCallback((e) => {
+    const handlePress = React.useCallback((_e?: unknown) => {
 
         setPressed(true);
     }, [setPressed]);
 
-    const handleRelease = React.useCallback((e) => {
+    const handleRelease = React.useCallback((_e?: unknown) => {
 
         setPressed(false);
 

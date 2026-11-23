@@ -1,9 +1,8 @@
 import * as React from "react";
 import "./ButtonHotkeyInputs.scss";
-import cn from 'classnames';
 import {
     removeHotkey, createHotkey, setHotkeyKey, removeHotkeyKey, highlightHotkey, setHotkeyOnRelease,
-} from "store/hotkeys/actions";
+} from "../../../store/hotkeys/actions";
 import {useDispatch, useSelector} from "react-redux";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {HKLabelProps} from "../../_shared/buttons/hotkeyed/types";
@@ -24,16 +23,16 @@ export interface UserHotkeyInputProps extends HKLabelProps, WithTranslation {
     maxKeysCount?: number
     path: string;
 
-    onBlur?(value: string, hotkey: ButtonHotkeyValue)
+    onBlur?(value: string | null | undefined, hotkey: ButtonHotkeyValue | undefined): void
 
-    onFocus?(value: string, hotkey: ButtonHotkeyValue)
+    onFocus?(value: string | null | undefined, hotkey: ButtonHotkeyValue | undefined): void
 
 
-    onMouseEnter?(e)
+    onMouseEnter?(e: React.MouseEvent): void
 
-    onMouseMove?(e)
+    onMouseMove?(e: React.MouseEvent): void
 
-    onMouseLeave?(e)
+    onMouseLeave?(e: React.MouseEvent): void
     autofocus?: boolean
     autoblur?: boolean
 
@@ -57,12 +56,12 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
     const selectHotkey = useMemo(() => createButtonHotkeyValueByPathSelector(path), [path]);
 
     const [highlightedPath, highlightedIndex] = useSelector(getHotkeysHighlight);
-    const hotkey: ButtonHotkeyValue = useSelector(selectHotkey);
+    const hotkey = useSelector(selectHotkey);
     const isSettingMode = useSelector(getIsSettingMode)
 
     const dispatch = useDispatch();
 
-    const handleAdd = useCallback((_, key: string, code: string) => {
+    const handleAdd = useCallback((_name: number, key: string | null, code: string | null) => {
         dispatch(createHotkey(path, {
             maxKeysCount,
             key,
@@ -74,7 +73,7 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
         }))
     }, [path, type, maxKeysCount, hkData0, hkData1, hkData2, hkData3, hkLabelFormatter, hkLabel]);
 
-    const handleChange = useCallback((index: number, key: string, code: string) => {
+    const handleChange = useCallback((index: number, key: string | null, code: string | null) => {
         dispatch(setHotkeyKey(path, index, key, code))
     }, [path]);
 
@@ -82,13 +81,13 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
         dispatch(setHotkeyOnRelease(path, index, isOnRelease));
     }, [path]);
 
-    const handleFocus = useCallback((e, index, value) => {
+    const handleFocus = useCallback((_e: React.FocusEvent | undefined, index: number, value: string | null | undefined) => {
         dispatch(highlightHotkey(path, index));
 
         onFocus?.(value, hotkey);
     }, [path, onFocus, hotkey]);
 
-    const handleBlur = useCallback((e, index, value) => {
+    const handleBlur = useCallback((_e: React.FocusEvent | undefined, index: number, value: string | null | undefined) => {
 
 
         dispatch(highlightHotkey(null, null));
@@ -126,7 +125,7 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
             ))}
         </div>
     ) : (
-        !!hotkey?.keys.length && <div className={'button-hotkey-keys'}>{hotkey?.keys.map(({key, onRelease}) => <div className={onRelease ? 'button-hotkey-keys_on-release' : null}>{key}</div>)}</div>
+        !!hotkey?.keys.length && <div className={'button-hotkey-keys'}>{hotkey?.keys.map(({key, onRelease}) => <div className={onRelease ? 'button-hotkey-keys_on-release' : undefined}>{key}</div>)}</div>
     );
 });
 

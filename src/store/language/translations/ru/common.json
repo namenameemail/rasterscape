@@ -30,6 +30,10 @@
       "Circle": "кисть | круг",
       "Pattern": "кисть | паттерн"
     },
+    "shapeType": {
+      "Circle": "круг",
+      "Polygon": "многоуг."
+    },
     "compositeOperations": {
       "source-over": "обычный",
       "destination-out": "ластик",
@@ -59,6 +63,9 @@
       "size": "кисть | размер",
       "patternSize": "кисть | размер паттерна",
       "opacity": "кисть | прозрачность",
+      "shapeType": "кисть | форма",
+      "sides": "кисть | углы",
+      "kink": "кисть | излом",
       "shape": {
         "size": "кисть | форма | размер",
         "opacity": "кисть | форма | прозрачность"
@@ -119,6 +126,10 @@
       "online": "линия",
       "onframe": "кадр"
     },
+    "stamp": {
+      "preview": "превью",
+      "stamp": "штамп"
+    },
     "compositeOperations": {
       "source-over": "обычный",
       "destination-out": "ластик",
@@ -149,6 +160,7 @@
       "patternSize": "линия | размер паттерна",
       "opacity": "линия | прозрачность",
       "randomType": "линия | обновление цвета",
+      "stamp": "линия | отпечаток каждый кадр",
       "cap": {
         "butt": "линия | конец | торец",
         "round": "линия | конец | круглый",

@@ -1,5 +1,5 @@
 import {createCanvasStateFromImageData, createCleanCanvasState} from "../../utils/state";
-import {omit} from "lodash";
+import omit from "lodash/omit";
 import {PatternsState} from "./types";
 import {PatternConfig, PatternParams, PatternState} from "./pattern/types";
 import {getHistoryState} from "./history/helpers";

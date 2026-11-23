@@ -5,11 +5,11 @@ import {coordHelper} from "../../Area/canvasPosition.servise";
 
 export interface UserHotkeyTriggerProps {
     keyValue?: string
-    codeValue?: string | string[]
+    codeValue?: string | string[] | null
 
-    onPress?(e?: any, name?: any, key?: string, code?: string)
+    onPress?(e: keyboardjs.KeyEvent, name?: any, key?: string, code?: string | string[] | null): void
 
-    onRelease?(e?: any, name?: any, key?: string, code?: string)
+    onRelease?(e: keyboardjs.KeyEvent, name?: any, key?: string, code?: string | string[] | null): void
 
     name?: any
 
@@ -37,7 +37,8 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
         }
         return Array.isArray(code) ? code : [code];
     };
-    handlePress = e => {
+    handlePress = (e?: keyboardjs.KeyEvent) => {
+        if (!e) return
         const { keyValue, codeValue, withInputs } = this.props;
 
         this.props.debug && coordHelper.writeln(e.key, keyValue, codeValue);
@@ -45,7 +46,9 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
             return;
         }
 
-        if (document.activeElement.nodeName === NodeType.Input && !withInputs) {
+        const activeElement = document.activeElement
+        if (!activeElement) return
+        if (activeElement.nodeName === NodeType.Input && !withInputs) {
             return;
         }
 
@@ -54,13 +57,16 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
         onPress && onPress(e, name, keyValue, codeValue);
     };
 
-    handleRelease = e => {
+    handleRelease = (e?: keyboardjs.KeyEvent) => {
+        if (!e) return
         const { keyValue, codeValue, withInputs } = this.props;
 
         if (keyValue && e.key !== keyValue) {
             return;
         }
-        if (document.activeElement.nodeName === NodeType.Input && !withInputs) {
+        const activeElement = document.activeElement
+        if (!activeElement) return
+        if (activeElement.nodeName === NodeType.Input && !withInputs) {
             return;
         }
 
@@ -77,7 +83,7 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
         });
     }
 
-    componentDidUpdate(prevProps) {
+    componentDidUpdate(prevProps: UserHotkeyTriggerProps) {
         const prevCodes = this.getCodes(prevProps);
         const codes = this.getCodes(this.props);
 

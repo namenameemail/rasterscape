@@ -1,4 +1,3 @@
-import * as React from "react";
 import {CSSProperties} from "react";
 
 const cursorStyle: CSSProperties = {mixBlendMode: 'difference'};
@@ -7,7 +6,7 @@ export interface CursorOptions {
     minSize?: number
 }
 
-export const circle = (x, y, size, options?: CursorOptions) => {
+export const circle = (x: number, y: number, size: number, options?: CursorOptions) => {
     const circleSize = options?.minSize ? Math.max(size, options?.minSize) : size;
     return size ? (<>
         <circle
@@ -36,7 +35,7 @@ export const circle = (x, y, size, options?: CursorOptions) => {
     </>) : null;
 };
 
-export const cross = (x, y, size, rotation?, options?: CursorOptions) => {
+export const cross = (x: number, y: number, size: number, rotation?: {angle?: number}, options?: CursorOptions) => {
     const crossSize = options?.minSize ? Math.max(size, options?.minSize) : size;
     return size ? (<>
         <line
@@ -89,8 +88,9 @@ export const cross = (x, y, size, rotation?, options?: CursorOptions) => {
 
 
 
-export const rect = (x, y, width, height, options) => {
-    const transform = options.transform || `rotate(${-(options.rotation ? options.rotation.angle : 0)} ${x} ${y})`
+export const rect = (x: number, y: number, width: number, height: number, options: {transform?: string, rotation?: {angle?: number}}) => {
+    const angle = options.rotation ? (options.rotation.angle ?? Number.NaN) : 0
+    const transform = options.transform || `rotate(${-angle} ${x} ${y})`
     return (width && height) ? (<>
 
         <rect

@@ -1,11 +1,16 @@
 import * as React from "react";
 import {bindDrawFunctions} from "../../../utils/bezier";
 
+export interface CanvasDrawArgs {
+    canvas: HTMLCanvasElement
+    context: CanvasRenderingContext2D | null
+    drawFunctions: ReturnType<typeof bindDrawFunctions> | undefined
+}
+
 export interface CanvasByDrawFunctionProps {
     width: number
     height: number
-    children({canvas, context, drawFunctions})
-
+    children(args: CanvasDrawArgs): React.ReactNode
 }
 
 export interface CanvasByDrawFunctionState {
@@ -14,17 +19,16 @@ export interface CanvasByDrawFunctionState {
 
 export class CanvasByDrawFunction extends React.Component<CanvasByDrawFunctionProps, CanvasByDrawFunctionState> {
 
-    canvasRef;
-    drawFunctions;
+    canvasRef = React.createRef<HTMLCanvasElement>();
+    drawFunctions: ReturnType<typeof bindDrawFunctions> | undefined;
 
-    constructor(props) {
+    constructor(props: CanvasByDrawFunctionProps) {
         super(props);
-
-        this.canvasRef = React.createRef();
     }
 
     draw = () => {
         const canvas = this.canvasRef.current;
+        if (!canvas) return
         const context = canvas.getContext("2d");
         this.props.children({canvas, context, drawFunctions: this.drawFunctions});
     };

@@ -12,11 +12,11 @@ export const getSelectionState = getFunctionState<SelectionValue, SelectionParam
     mask: null
 }, {});
 
-export const getMaskFromSegments = (width, height, selectionValue: Segments): ImageData => {
+export const getMaskFromSegments = (width: number, height: number, selectionValue: Segments): ImageData => {
 
     const {context} = createCanvas(width, height);
 
-    const path = new Path2D(pathDataToString(selectionValue));
+    const path = new Path2D(pathDataToString(selectionValue) ?? "");
 
     context.fillStyle = "black";
     context.fill(path);
@@ -42,7 +42,7 @@ const drawSelectionMask = (
 
     const maskImageData = maskCanvas
         ? patternService.selectionService.ensureMaskCpu()
-        : getMaskFromSegments(width, height, pattern.selection.value.segments);
+        : getMaskFromSegments(width, height, pattern.selection?.value.segments ?? []);
 
     if (!maskImageData) return;
 
@@ -57,15 +57,16 @@ export const getSelectedImageData = (pattern: PatternState, withMask?: boolean, 
         patternService.valuesService.updateMasked();
     }
 
-    const {width, height} = patternService.canvasService.canvas;
+    const canvas = patternService.canvasService.canvas
+    if (!canvas) return new ImageData(Math.max(pattern.width, 1), Math.max(pattern.height, 1))
+    const {width, height} = canvas
 
     const maskedImage = withMask
         ? patternService.valuesService.masked
-        : patternService.canvasService.canvas;
+        : canvas
+    if (!maskedImage) return new ImageData(Math.max(width, 1), Math.max(height, 1))
 
     if (!inverse) {
-
-        const {width, height} = patternService.canvasService.canvas;
 
         const bbox = patternService.selectionService.bBox || {
             width,
@@ -95,8 +96,11 @@ export const getSelectedImageData = (pattern: PatternState, withMask?: boolean, 
 export const getSelectedMask = (pattern: PatternState): ImageData => {
 
     const patternService = patternsService.pattern[pattern.id];
-    const {width, height} = patternService.canvasService.canvas;
-    const bbox = patternService.selectionService.bBox;
+    const canvas = patternService.canvasService.canvas
+    if (!canvas) return new ImageData(0, 0)
+    const {width, height} = canvas
+    const bbox = patternService.selectionService.bBox
+    if (!bbox) return new ImageData(0, 0)
 
     patternService.maskService.buffer?.ensureCpu();
 
@@ -106,7 +110,8 @@ export const getSelectedMask = (pattern: PatternState): ImageData => {
     context.globalCompositeOperation = "source-in";
 
     if (pattern.config.mask) {
-        context.drawImage(patternService.maskService.canvas, 0, 0, width, height)
+        const maskCanvas = patternService.maskService.canvas
+        if (maskCanvas) context.drawImage(maskCanvas, 0, 0, width, height)
     } else {
         context.fillStyle = 'black';
         context.fillRect(0, 0, width, height);

@@ -1,21 +1,25 @@
 import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
-import {ButtonSelect} from 'bbuutoonnss';
 import {AppState} from "../../store";
-import {ELineType, LineParams} from "../../store/line/types";
+import {ELineCapType, ELineJoinType, ELineRandomType, ELineType, LineParams} from "../../store/line/types";
+import {ECompositeOperation} from "../../store/compositeOperations";
+import {isEnum} from "./isEnum";
 import {setLineParams, setLineType} from "../../store/line/actions";
 import {createSelector} from "reselect";
 import {SelectButtons} from "../_shared/buttons/complex/SelectButtons";
 import {ButtonNumberCF} from "../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {SelectDrop} from "../_shared/buttons/complex/SelectDrop";
-import {getPatternsSelectItems} from "../../store/patterns/selectors";
 import {withTranslation, WithTranslation} from "react-i18next";
 import '../../styles/lineTool.scss';
-import {capsSelectItems, joinsSelectItems, randomSelectItems} from "../../store/line/helpers";
+import {capsSelectItems, joinsSelectItems, randomSelectItems, stampSelectItems} from "../../store/line/helpers";
 import {PatternsSelect} from "../PatternsSelect";
 import {arrayToSelectItems} from "../../utils/utils";
 import {CycledToggleHK} from "../_shared/buttons/hotkeyed/CycledToggleHK";
 import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
+import {ButtonEventData} from "../_shared/buttons/simple/Button";
+import {ButtonNumberEventData} from "../_shared/buttons/complex/ButtonNumber";
+import {SelectButtonsEventData} from "../_shared/buttons/complex/SelectButtons";
+import {CycledToggleEventData} from "../_shared/buttons/simple/CycledToggle";
 import {ParamConfig} from "../_shared/Params.types";
 
 export interface LineStateProps {
@@ -27,8 +31,8 @@ export interface LineStateProps {
 }
 
 export interface LineActionProps {
-    setLineParams(params: LineParams)
-    setLineType(type: ELineType)
+    setLineParams(params: LineParams): void
+    setLineType(type: ELineType): void
 }
 
 export interface LineOwnProps {
@@ -40,52 +44,99 @@ export interface LineProps extends LineStateProps, LineActionProps, LineOwnProps
 }
 
 
-const sizeRange = [0, 500] as [number, number];
-const opacityRange = [0, 1] as [number, number];
+const sizeRange: [number, number] = [0, 500];
+const opacityRange: [number, number] = [0, 1];
 
-const patternSizeValueText = value => (value * 100).toFixed(0) + '%';
-const patternSizeRange = [0, 5] as [number, number];
+const patternSizeValueText = (value: any) => (value * 100).toFixed(0) + '%';
+const patternSizeRange: [number, number] = [0, 5];
 
 const typeSelectItems = arrayToSelectItems(Object.values(ELineType))
     .filter(({value}) => [ELineType.Solid, ELineType.SolidPattern, ELineType.TrailingPattern].includes(value));
 
 class LineComponent extends React.PureComponent<LineProps> {
 
-    handleTypeChange = (data) => {
-        const {value} = data;
-        const {setLineType} = this.props;
-        setLineType(value);
+    handleTypeChange = (data?: SelectButtonsEventData) => {
+        if (!data || !isEnum(data.value, ELineType)) return
+        this.props.setLineType(data.value);
     };
-    handleParamChange = (data) => {
-        const {value, name} = data;
+    handleParamChange = (data?: ButtonNumberEventData | SelectButtonsEventData | CycledToggleEventData) => {
+        if (!data) return
+        const {setLineParams, paramsValue} = this.props;
+        const {name, value} = data;
+        if ((name === 'size' || name === 'patternSize' || name === 'opacity') && typeof value === 'number') {
+            setLineParams({...paramsValue, [name]: value})
+            return
+        }
+        if (name === 'compositeOperation' && isEnum(value, ECompositeOperation)) {
+            setLineParams({...paramsValue, compositeOperation: value})
+            return
+        }
+        if (name === 'random' && isEnum(value, ELineRandomType)) {
+            setLineParams({...paramsValue, random: value})
+            return
+        }
+        if (name === 'cap' && isEnum(value, ELineCapType)) {
+            setLineParams({...paramsValue, cap: value})
+            return
+        }
+        if (name === 'join' && isEnum(value, ELineJoinType)) {
+            setLineParams({...paramsValue, join: value})
+        }
+    };
+    handleToggledParamChange = (data?: ButtonEventData) => {
+        if (!data) return
+        const {setLineParams, paramsValue} = this.props;
+        const next = !data.value
+        if (data.name === 'patternMouseCentered') {
+            setLineParams({...paramsValue, patternMouseCentered: next})
+        } else if (data.name === 'patternDirection') {
+            setLineParams({...paramsValue, patternDirection: next})
+        }
+    };
+
+    handleStampChange = (data?: CycledToggleEventData) => {
+        if (!data) return
         const {setLineParams, paramsValue} = this.props;
         setLineParams({
             ...paramsValue,
-            [name]: value
-        })
-    };
-    handleToggledParamChange = (data) => {
-        const {value, name} = data;
-        const {setLineParams, paramsValue} = this.props;
-        setLineParams({
-            ...paramsValue,
-            [name]: !value
+            stamp: data.value === 'stamp'
         })
     };
 
-    handlePatternChange = (pattern) => {
+    handlePatternChange = (pattern: string | string[], added?: string) => {
+        const patternId = typeof pattern === 'string' ? pattern : added
+        if (typeof patternId !== 'string') return
         const {setLineParams, paramsValue} = this.props;
         setLineParams({
             ...paramsValue,
-            patternId: pattern
+            patternId
         })
     };
 
-    compositeOperationText = ({value}) => this.props.t('line.compositeOperations.' + value);
-    lineTypeText = ({text}) => this.props.t(`lineTypes.${text.toLowerCase()}`);
-    capText = ({value}) => this.props.t('line.cap.' + value);
-    joinText = ({value}) => this.props.t('line.join.' + value);
-    randomTypeText = ({value}) => this.props.t('line.randomType.' + value);
+    compositeOperationText = (item: any) => {
+        const {value} = item;
+        return this.props.t('line.compositeOperations.' + value);
+    };
+    lineTypeText = (item: any) => {
+        const {text} = item;
+        return this.props.t(`lineTypes.${text.toLowerCase()}`);
+    };
+    capText = (item: any) => {
+        const {value} = item;
+        return this.props.t('line.cap.' + value);
+    };
+    joinText = (item: any) => {
+        const {value} = item;
+        return this.props.t('line.join.' + value);
+    };
+    randomTypeText = (item: any) => {
+        const {value} = item;
+        return this.props.t('line.randomType.' + value);
+    };
+    stampText = (item: any) => {
+        const {value} = item;
+        return this.props.t('line.stamp.' + value);
+    };
 
 
     render() {
@@ -179,6 +230,14 @@ class LineComponent extends React.PureComponent<LineProps> {
 
                     {(paramsValue.type === ELineType.SolidPattern
                         || paramsValue.type === ELineType.Solid) && (<>
+                        <CycledToggleHK
+                            path={`line.stamp`}
+                            name={"stamp"}
+                            getText={this.stampText}
+                            value={paramsValue.stamp ? 'stamp' : 'preview'}
+                            hkLabel={'line.hotkeysDescription.stamp'}
+                            items={stampSelectItems}
+                            onChange={this.handleStampChange}/>
                         <SelectDrop
                             name={"cap"}
                             getText={this.capText}
@@ -235,7 +294,7 @@ class LineComponent extends React.PureComponent<LineProps> {
 
 const paramsConfigMapSelector = createSelector(
     [(state: AppState) => state.line.paramsConfig],
-    (paramsConfig) => paramsConfig.reduce((res, paramConfig) => {
+    (paramsConfig) => paramsConfig.reduce((res: {[key: string]: ParamConfig}, paramConfig) => {
         res[paramConfig.name] = paramConfig;
         return res;
     }, {}));

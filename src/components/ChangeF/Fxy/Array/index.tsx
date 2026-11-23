@@ -1,48 +1,29 @@
 import * as React from "react";
 import './styles.scss';
-import {useCallback, useState} from "react";
+import {useCallback} from "react";
 import {ChangeFunctionState} from "../../../../store/changeFunctions/types";
-import {AnyDrawWaveParams, DrawParams, DrawType} from "../../../../store/changeFunctions/functions/wave";
 import {SelectDrop} from "../../../_shared/buttons/complex/SelectDrop";
-import {WithTranslation, withTranslation} from "react-i18next";
-import {FxyArrayTypeComponentType} from "./types/types";
+import {SelectButtonsEventData} from "../../../_shared/buttons/complex/SelectButtons";
+import {withTranslation} from "react-i18next";
 import {arrayToSelectItems} from "../../../../utils/utils";
 import {
-    AnyFxyParams,
+    FxyArrayCoordinateParams,
     FxyArrayParams,
     FxyArrayType,
-    FxyParams,
-    FxyType
+    isCoordinateParams,
 } from "../../../../store/changeFunctions/functions/fxy";
 import {FxyArrayCoordinates} from "./types/Coordinate";
 import {FxyTypeComponentPropsWithTranslation} from "../types";
 
 
-export interface FxyArrayProps extends WithTranslation {
-    params: DrawParams
-
-    name: string
-
-    functionParams: ChangeFunctionState
-
-    onChange(value: any, name: string)
-}
-
-const arrayComponentsByType: {
-    [type: string]: FxyArrayTypeComponentType<any>
-} = {
-    [FxyArrayType.X]: FxyArrayCoordinates('x'),
-    [FxyArrayType.Y]: FxyArrayCoordinates('y'),
-};
+const XCoordinates = FxyArrayCoordinates('x');
+const YCoordinates = FxyArrayCoordinates('y');
 
 const typesSelectItems = arrayToSelectItems([FxyArrayType.X, FxyArrayType.Y]);
 
-export const FxyArrayCF = withTranslation('common')((props: FxyTypeComponentPropsWithTranslation<FxyParams>) => {
+export const FxyArrayCF = withTranslation('common')((props: FxyTypeComponentPropsWithTranslation<FxyArrayParams>) => {
 
     const {params, name, functionParams, onChange, t} = props;
-
-    const [value, setValue] = useState<number[]>([]);
-    // const [value, setValue] = useState<number[]>((Array.from(Array(210))).map((o, i) => i * 140 / 210));
 
     const {
         type,
@@ -50,11 +31,12 @@ export const FxyArrayCF = withTranslation('common')((props: FxyTypeComponentProp
     } = params;
 
 
-    const typeText = ({value}) => t('cf.xy.array.type.' + value);
+    const typeText = (item?: {value?: unknown}) => {
+        if (typeof item?.value !== 'string') return ''
+        return t('cf.xy.array.type.' + item.value)
+    };
 
-    const FxyArrayTypeComponent: FxyArrayTypeComponentType<any> = arrayComponentsByType[type];
-
-    const handleChange = React.useCallback((newTypeParams: AnyFxyParams, functionParams: ChangeFunctionState) => {
+    const handleChange = React.useCallback((newTypeParams: FxyArrayCoordinateParams, _functionParams: ChangeFunctionState) => {
         onChange({
             ...params,
             typeParams: {
@@ -64,12 +46,16 @@ export const FxyArrayCF = withTranslation('common')((props: FxyTypeComponentProp
         }, name);
     }, [params, type, onChange, name]);
 
-    const handleTypeChange = useCallback(({value}) => {
+    const handleTypeChange = useCallback((data?: SelectButtonsEventData) => {
+        if (data?.value !== FxyArrayType.X && data?.value !== FxyArrayType.Y) return
         onChange({
             ...params,
-            type: value
+            type: data.value
         }, name)
     }, [onChange, name, params]);
+
+    const xParams = typeParams[FxyArrayType.X]
+    const yParams = typeParams[FxyArrayType.Y]
 
     return (
         <div className={'fxy-array'}>
@@ -83,11 +69,18 @@ export const FxyArrayCF = withTranslation('common')((props: FxyTypeComponentProp
                 onChange={handleTypeChange}
                 items={typesSelectItems}
             />
-            <FxyArrayTypeComponent
-                params={typeParams[type]}
+            {type === FxyArrayType.X && isCoordinateParams(xParams) &&
+            <XCoordinates
+                params={xParams}
                 functionParams={functionParams}
                 onChange={handleChange}
-            />
+            />}
+            {type === FxyArrayType.Y && isCoordinateParams(yParams) &&
+            <YCoordinates
+                params={yParams}
+                functionParams={functionParams}
+                onChange={handleChange}
+            />}
         </div>
     );
 });

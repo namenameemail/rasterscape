@@ -1,9 +1,23 @@
-export function bindDrawFunctions(cvs) {
+type DrawPoint = {x: number, y: number, r?: number, s?: number, e?: number}
+type DrawOffset = {x: number, y: number}
+type DrawCurve = {points: DrawPoint[], mouse?: DrawPoint | false}
+type DrawBBox = {x: {min: number, max: number}, y: {min: number, max: number}}
+type DrawColors = {line?: string, points?: string}
+type DrawShape = {
+    forward: {points: DrawPoint[]}
+    back: {points: DrawPoint[]}
+    startcap: {points: DrawPoint[]}
+    endcap: {points: DrawPoint[]}
+}
+
+export function bindDrawFunctions(cvs: HTMLCanvasElement) {
 
 
-    var ctx = cvs.getContext("2d");
+    const ctxOrNull = cvs.getContext("2d");
+    if (!ctxOrNull) throw new Error("no 2d context");
+    const ctx = ctxOrNull;
 
-    var randomColors = [];
+    var randomColors: string[] = [];
     for (var i = 0, j; i < 360; i++) {
         j = (i * 47) % 360;
         randomColors.push("hsl(" + j + ",50%,50%)");
@@ -11,7 +25,7 @@ export function bindDrawFunctions(cvs) {
     var randomIndex = 0;
 
 
-    const drawCircle = function (p, r, offset) {
+    const drawCircle = function (p: DrawPoint, r: number, offset?: DrawOffset) {
         offset = offset || {x: 0, y: 0};
         var ox = offset.x;
         var oy = offset.y;
@@ -26,7 +40,7 @@ export function bindDrawFunctions(cvs) {
             return cvs;
         },
 
-        reset: function (curve?, evt?) {
+        reset: function (curve?: DrawCurve, evt?: MouseEvent) {
             cvs.width = cvs.width;
             ctx.strokeStyle = "black";
             ctx.fillStyle = "none";
@@ -36,11 +50,11 @@ export function bindDrawFunctions(cvs) {
             randomIndex = 0;
         },
 
-        setColor: function (c) {
+        setColor: function (c: string) {
             ctx.strokeStyle = c;
         },
 
-        noColor: function (c) {
+        noColor: function () {
             ctx.strokeStyle = "transparent";
         },
 
@@ -50,7 +64,7 @@ export function bindDrawFunctions(cvs) {
             ctx.strokeStyle = c;
         },
 
-        setRandomFill: function (a) {
+        setRandomFill: function (a?: number) {
             randomIndex = (randomIndex + 1) % randomColors.length;
             a = (typeof a === "undefined") ? 1 : a;
             var c = randomColors[randomIndex];
@@ -58,7 +72,7 @@ export function bindDrawFunctions(cvs) {
             ctx.fillStyle = c;
         },
 
-        setFill: function (c) {
+        setFill: function (c: string) {
             ctx.fillStyle = c;
         },
 
@@ -66,31 +80,31 @@ export function bindDrawFunctions(cvs) {
             ctx.fillStyle = "transparent";
         },
 
-        drawSkeleton: function (curve, colors?, offset?, nocoords?) {
+        drawSkeleton: function (curve: DrawCurve, colors?: DrawColors, offset?: DrawOffset, nocoords?: boolean) {
             colors = colors || {line: "rgba(255, 255, 255, .5)", points: "black"};
             offset = offset || {x: 0, y: 0};
             var pts = curve.points;
-            ctx.strokeStyle = colors.line;
+            ctx.strokeStyle = colors.line!;
             this.drawLine(pts[0], pts[1], offset);
             if (pts.length === 3) {
-                ctx.strokeStyle = colors.line;
+                ctx.strokeStyle = colors.line!;
                 this.drawLine(pts[1], pts[2], offset);
             } else {
-                ctx.strokeStyle = colors.line;
+                ctx.strokeStyle = colors.line!;
                 this.drawLine(pts[2], pts[3], offset);
             }
-            ctx.strokeStyle = colors.points;
+            ctx.strokeStyle = colors.points!;
             if (!nocoords) this.drawPoints(pts, offset);
         },
 
-        drawCurve: function (curve, colors?, offset?) {
+        drawCurve: function (curve: DrawCurve, colors?: DrawColors, offset?: DrawOffset) {
             colors = colors || {line: "lightgrey"};
-            ctx.strokeStyle = colors.line;
+            ctx.strokeStyle = colors.line!;
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
             ctx.beginPath();
-            var p = curve.points, i;
+            var p = curve.points;
             ctx.moveTo(p[0].x + ox, p[0].y + oy);
             if (p.length === 3) {
                 ctx.quadraticCurveTo(
@@ -111,7 +125,7 @@ export function bindDrawFunctions(cvs) {
             ctx.lineWidth = 1;
         },
 
-        drawLine: function (p1, p2, offset) {
+        drawLine: function (p1: DrawPoint, p2: DrawPoint, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
@@ -123,7 +137,7 @@ export function bindDrawFunctions(cvs) {
             ctx.closePath();
         },
 
-        drawPoint: function (p, offset) {
+        drawPoint: function (p: DrawPoint, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
@@ -132,9 +146,9 @@ export function bindDrawFunctions(cvs) {
             ctx.stroke();
         },
 
-        drawPoints: function (points, offset) {
+        drawPoints: function (points: DrawPoint[], offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
-            points.forEach(function (p, i) {
+            points.forEach(function (p: DrawPoint, i: number) {
                 if (i === 2 || i === 1)
                     drawCircle(p, 3, offset);
                 else {
@@ -145,7 +159,7 @@ export function bindDrawFunctions(cvs) {
             }.bind(this));
         },
 
-        drawArc: function (p, offset) {
+        drawArc: function (p: DrawPoint & {r: number, s: number, e: number}, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
@@ -159,7 +173,7 @@ export function bindDrawFunctions(cvs) {
 
         drawCircle,
 
-        drawbbox: function (bbox, offset) {
+        drawbbox: function (bbox: DrawBBox, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
@@ -172,7 +186,7 @@ export function bindDrawFunctions(cvs) {
             ctx.stroke();
         },
 
-        drawRect: function (p, w, h, offset) {
+        drawRect: function (p: DrawPoint, w: number, h: number, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var ox = offset.x;
             var oy = offset.y;
@@ -187,7 +201,7 @@ export function bindDrawFunctions(cvs) {
 
         },
 
-        drawHull: function (hull, offset) {
+        drawHull: function (hull: DrawPoint[], _offset?: DrawOffset) {
             ctx.beginPath();
             if (hull.length === 6) {
                 ctx.moveTo(hull[0].x, hull[0].y);
@@ -209,7 +223,7 @@ export function bindDrawFunctions(cvs) {
             ctx.stroke();
         },
 
-        drawShape: function (shape, offset) {
+        drawShape: function (shape: DrawShape, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             var order = shape.forward.points.length - 1;
             ctx.beginPath();
@@ -245,7 +259,7 @@ export function bindDrawFunctions(cvs) {
             ctx.stroke();
         },
 
-        drawText: function (text, offset) {
+        drawText: function (text: string, offset?: DrawOffset) {
             offset = offset || {x: 0, y: 0};
             ctx.fillText(text, offset.x, offset.y);
         }
@@ -253,14 +267,14 @@ export function bindDrawFunctions(cvs) {
 }
 
 
-export function handleInteraction(cvs, curve, offset?) {
+export function handleInteraction(cvs: HTMLCanvasElement, curve: DrawCurve & {update: () => void}, offset?: DrawOffset) {
     offset = offset || {x: 0, y: 0};
     var Ox = offset.x;
     var Oy = offset.y;
 
     curve.mouse = false;
 
-    var fix = function (e) {
+    var fix = function (_e: MouseEvent) {
         // e = e || window.event;
         // var target = e.target || e.srcElement,
         //     rect = target.getBoundingClientRect();
@@ -269,19 +283,19 @@ export function handleInteraction(cvs, curve, offset?) {
     };
 
     var lpts = curve.points;
-    var moving = false, mx = 0, my = 0, ox = 0, oy = 0, cx, cy, mp = null;
+    var moving = false, mx = 0, my = 0, ox = 0, oy = 0, cx = 0, cy = 0, mp: DrawPoint | false | null = null;
 
     var handler = {
-        onupdate: function (evt?) {
+        onupdate: function (_evt?: MouseEvent) {
         }
     };
 
-    cvs.addEventListener("mousedown", function (evt) {
+    cvs.addEventListener("mousedown", function (evt: MouseEvent) {
         document.addEventListener("mouseup", upHandler);
         fix(evt);
         mx = evt.offsetX - Ox;
         my = evt.offsetY - Oy;
-        lpts.forEach(function (p) {
+        lpts.forEach(function (p: DrawPoint) {
             if (Math.abs(mx - p.x) < 10 && Math.abs(my - p.y) < 10) {
                 moving = true;
                 mp = p;
@@ -291,14 +305,14 @@ export function handleInteraction(cvs, curve, offset?) {
         });
     });
 
-    cvs.addEventListener("mousemove", function (evt) {
+    cvs.addEventListener("mousemove", function (evt: MouseEvent) {
 
         fix(evt);
 
         var found = false;
 
         if (!lpts) return;
-        lpts.forEach(function (p) {
+        lpts.forEach(function (p: DrawPoint) {
             var mx = evt.offsetX - Ox;
             var my = evt.offsetY - Oy;
             if (Math.abs(mx - p.x) < 10 && Math.abs(my - p.y) < 10) {
@@ -313,13 +327,14 @@ export function handleInteraction(cvs, curve, offset?) {
 
         ox = evt.offsetX - mx - Ox;
         oy = evt.offsetY - my - Oy;
+        if (!mp || typeof mp === "boolean") return;
         mp.x = cx + ox;
         mp.y = cy + oy;
         curve.update();
         handler.onupdate();
     });
 
-    const upHandler = function (evt) {
+    const upHandler = function (_evt: MouseEvent) {
         document.removeEventListener("mouseup", upHandler);
         if (!moving) return;
         // console.log(curve.points.map(function(p) { return p.x+", "+p.y; }).join(", "));
@@ -327,10 +342,8 @@ export function handleInteraction(cvs, curve, offset?) {
         mp = false;
     };
 
-    cvs.addEventListener("click", function (evt) {
+    cvs.addEventListener("click", function (evt: MouseEvent) {
         fix(evt);
-        var mx = evt.offsetX;
-        var my = evt.offsetY;
     });
 
     return handler;

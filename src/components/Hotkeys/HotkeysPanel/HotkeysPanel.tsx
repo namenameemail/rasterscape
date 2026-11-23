@@ -1,6 +1,7 @@
 import * as React from "react";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelect} from "../../_shared/buttons/simple/ButtonSelect";
+import {ButtonSelect, ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
+import {ButtonEventData} from "../../_shared/buttons/simple/Button";
 import {clearHotkeys, setAutoblur, setAutofocus} from "../../../store/hotkeys/actions";
 
 import {GlobalHotkeysInfo} from "./GlobalHotkeysInfo";
@@ -11,7 +12,7 @@ import {ButtonHotkeyListItem} from "./ButtonHotkeyListItem";
 import {KeyTrigger} from "../simple/KeyTrigger";
 
 export interface HotkeysPanelProps extends WithTranslation {
-    onClose()
+    onClose(): void
 }
 
 export const HotkeysPanel = withTranslation("common")((props: HotkeysPanelProps) => {
@@ -24,15 +25,17 @@ export const HotkeysPanel = withTranslation("common")((props: HotkeysPanelProps)
     const dispatch = useDispatch();
 
 
-    const handleSetAutofocus = React.useCallback((data) => {
+    const handleSetAutofocus = React.useCallback((data?: ButtonSelectEventData) => {
+        if (!data) return
         dispatch(setAutofocus(!data.selected));
     }, [dispatch]);
 
-    const handleSetAutoblur = React.useCallback((data) => {
+    const handleSetAutoblur = React.useCallback((data?: ButtonSelectEventData) => {
+        if (!data) return
         dispatch(setAutoblur(!data.selected));
     }, [dispatch]);
 
-    const handleClear = React.useCallback((data) => {
+    const handleClear = React.useCallback((_data?: ButtonEventData) => {
         dispatch(clearHotkeys());
     }, [dispatch]);
 
@@ -64,7 +67,7 @@ export const HotkeysPanel = withTranslation("common")((props: HotkeysPanelProps)
                 {!Object.keys(hotkeys.buttons).length && (
                     <div className={'no-user-hotkeys'}>{t('hotkeys.empty')}</div>
                 )}
-                {Object.keys(hotkeys.buttons).map((path, index) => (
+                {Object.keys(hotkeys.buttons).map((path, _index) => (
                     <ButtonHotkeyListItem value={hotkeys.buttons[path]}/>
                 ))}
             </div>

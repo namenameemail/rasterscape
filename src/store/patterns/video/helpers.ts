@@ -1,6 +1,9 @@
 import { VideoParams, VideoSourceType, VideoValue, VolumeBackground } from './types'
 import { getFunctionState } from '../../../utils/patterns/function'
 import { CameraAxis, EdgeMode, MirrorMode, StackType } from '../_service/patternServices/PatternVideoService/ShaderVideoModule'
+import { isVideoOffsetKey } from '../_service/patternServices/PatternVideoService/ShaderVideoModule/types'
+
+export { isVideoOffsetKey }
 
 export const getVideoState = getFunctionState<VideoValue, VideoParams>(
     {}, {

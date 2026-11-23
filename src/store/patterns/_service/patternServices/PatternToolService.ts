@@ -15,6 +15,12 @@ import {profileDebug} from "../../../../utils/profileDebug";
 import {PatternBuffer} from "./PatternBuffer";
 
 
+const isBrushType = (value: EBrushType | ELineType): value is EBrushType =>
+    value === EBrushType.Shape || value === EBrushType.Select || value === EBrushType.Pattern
+
+const isDrawLineType = (value: EBrushType | ELineType): value is ELineType.Solid | ELineType.SolidPattern | ELineType.TrailingPattern =>
+    value === ELineType.Solid || value === ELineType.SolidPattern || value === ELineType.TrailingPattern
+
 export const BrushServiceByType = {
     [EToolType.Brush]: {
         [EBrushType.Shape]: BrushShape,
@@ -33,10 +39,10 @@ export class PatternToolService {
     patternService: PatternService;
 
     canvasEventsService: CanvasEventsService;
-    canvasToolService: ToolService;
+    canvasToolService: ToolService | null = null;
 
     maskCanvasEventsService: CanvasEventsService;
-    maskToolService: ToolService;
+    maskToolService: ToolService | null = null;
 
     constructor(patternService: PatternService) {
         this.patternService = patternService;
@@ -267,11 +273,15 @@ export class PatternToolService {
     };
 
     bindTool = (tool: EToolType, toolType: EBrushType | ELineType, width?: number, height?: number): PatternService => {
-        const BrushService = BrushServiceByType[tool]?.[toolType];
+        const Service = tool === EToolType.Brush && isBrushType(toolType)
+            ? BrushServiceByType[EToolType.Brush][toolType]
+            : tool === EToolType.Line && isDrawLineType(toolType)
+                ? BrushServiceByType[EToolType.Line][toolType]
+                : undefined
 
-        if (BrushService) {
-            this.canvasToolService = new BrushService(this.patternService, width, height);
-            this.maskToolService = new BrushService(this.patternService, width, height);
+        if (Service) {
+            this.canvasToolService = new Service(this.patternService, width, height);
+            this.maskToolService = new Service(this.patternService, width, height);
         } else {
             this.canvasToolService = null;
             this.maskToolService = null;
@@ -281,7 +291,7 @@ export class PatternToolService {
     }
 
     setToolSize = (width: number, height: number) => {
-        this.canvasToolService?.setSize(width, height);
-        this.maskToolService?.setSize(width, height);
+        this.canvasToolService?.setSize?.(width, height);
+        this.maskToolService?.setSize?.(width, height);
     };
 }

@@ -1,8 +1,6 @@
 import * as React from "react";
-import {setHotkeyOnRelease} from "../../../store/hotkeys/actions";
-import {ButtonSelect} from "../../_shared/buttons/simple/ButtonSelect";
 import {ButtonHotkeyKeyInput} from "./ButtonHotkeyKeyInput";
-import {useDispatch, useSelector} from "react-redux";
+import {useSelector} from "react-redux";
 import {getAutoFocusBlur} from "../../../store/hotkeys/selectors";
 import {HotkeyControlType, HotkeyKeyValue} from "../../../store/hotkeys/types";
 

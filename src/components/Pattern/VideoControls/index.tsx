@@ -3,7 +3,7 @@ import { VideoParams, VideoSourceType, VolumeBackground } from '../../../store/p
 import { SelectDrop } from '../../_shared/buttons/complex/SelectDrop'
 import { connect, MapDispatchToProps, MapStateToProps } from 'react-redux'
 import { AppState } from '../../../store'
-import { ChangeFunctionState, ECFType } from '../../../store/changeFunctions/types'
+import { ChangeFunctionConstants, ECFType } from '../../../store/changeFunctions/types'
 import {
 
     setChangeFunction,
@@ -52,7 +52,7 @@ export interface VideoControlsStateProps {
 
     videoParams: VideoParams
 
-    changeFunctionsSelectItems: ChangeFunctionState[]
+    changeFunctionsSelectItems: ChangeFunctionConstants[]
     videoDisabled: boolean
     changeFunctionParams: any
 
@@ -319,8 +319,8 @@ export class VideoControlsComponent extends React.PureComponent<VideoControlsPro
 
     stackTypeGetValue = (id: StackType) => id
 
-    cfGetValue = (item: ChangeFunctionState) => item.id
-    cfGetText = (item: ChangeFunctionState) => {
+    cfGetValue = (item: ChangeFunctionConstants) => item.id
+    cfGetText = (item: ChangeFunctionConstants) => {
         const { t } = this.props
         return Translations.cfName(t)(item)
     }

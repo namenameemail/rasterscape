@@ -1,21 +1,21 @@
 export class CursorHelper {
-    setPos;
-    constructor(color, size) {
+    setPos: (x: number, y: number) => void
+    constructor(color: string, size: number) {
         const elem = document.createElement('div');
         document.body.appendChild(elem);
 
-        this.setPos = (x, y) => {
+        this.setPos = (x: number, y: number) => {
             elem.style.cssText = `position:absolute;top:${y - size/2}px;left:${x - size/2}px;width:${size}px;height:${size}px;opacity:1;z-index:100;background: ${color}; pointer-events: none;}`;
         };
     }
 }
 
 export class TextHelper {
-    setText;
-    getText;
-    write;
-    writeln;
-    clear;
+    setText: (...lines: unknown[]) => void
+    getText: () => string
+    write: (...lines: unknown[]) => void
+    writeln: (...lines: unknown[]) => void
+    clear: () => void
     readonly elem: HTMLDivElement;
     private constantText: HTMLSpanElement;
 
@@ -26,19 +26,20 @@ export class TextHelper {
         elem.appendChild(settableText);
         elem.appendChild(constantText);
 
-        constantText.innerText = text;
+        constantText.innerText = text ?? '';
         this.elem = elem;
         this.constantText = constantText;
+        const textOf = (lines: unknown[]) => lines.map(line => line == null ? '' : String(line)).join(' ')
 
-        this.setText = (...string) => {
-            settableText.innerText = string.join(' ');
+        this.setText = (...lines: unknown[]) => {
+            settableText.innerText = textOf(lines);
         };
-        this.write = (...string) => {
-            settableText.innerText = settableText.innerText + ' ' + string.join(' ');
+        this.write = (...lines: unknown[]) => {
+            settableText.innerText = settableText.innerText + ' ' + textOf(lines);
         };
-        this.writeln = (...string) => {
+        this.writeln = (...lines: unknown[]) => {
             try {
-                settableText.innerText = settableText.innerText + ' ' + string.join(' ') + '\n';
+                settableText.innerText = settableText.innerText + ' ' + textOf(lines) + '\n';
             } catch (e) {
 
             }
@@ -80,12 +81,14 @@ export class ImageDataHelper {
                 elem.width = imageData.width;
                 elem.height = imageData.height;
                 const ctx = elem.getContext('2d');
+                if (!ctx) return
                 ctx.clearRect(0, 0, elem.width, elem.height);
                 ctx.putImageData(imageData, 0, 0);
             } else {
                 elem.width = 1;
                 elem.height = 1;
                 const ctx = elem.getContext('2d');
+                if (!ctx) return
                 ctx.clearRect(0, 0, elem.width, elem.height);
             }
         };
@@ -108,12 +111,14 @@ export class ImageHelper {
                 elem.width = image.width;
                 elem.height = image.height;
                 const ctx = elem.getContext('2d');
+                if (!ctx) return
                 ctx.clearRect(0, 0, elem.width, elem.height);
                 ctx.drawImage(image, 0, 0);
             } else {
                 elem.width = 1;
                 elem.height = 1;
                 const ctx = elem.getContext('2d');
+                if (!ctx) return
                 ctx.clearRect(0, 0, elem.width, elem.height);
             }
         };

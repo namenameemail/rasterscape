@@ -1,5 +1,5 @@
 import {handleActions} from "redux-actions";
-import {SetSelectToolParamsAction, SelectToolParams, CurveValueName} from "./types";
+import {SelectToolParams} from "./types";
 import {ESelectToolAction} from "./actions";
 import {EProjectsAction} from "../projects/consts";
 import {ECurveType, ESelectionMode} from "./types";
@@ -11,8 +11,19 @@ export interface SelectToolState {
     paramsConfig: ParamConfig[]
 }
 
+const isSelectToolParams = (value: unknown): value is SelectToolParams => {
+    if (typeof value !== 'object' || !value) return false
+    if (!('mode' in value) || !('autoReset' in value) || !('beta' in value) || !('tension' in value) || !('alpha' in value)) return false
+    return typeof value.autoReset === 'boolean'
+        && typeof value.beta === 'number'
+        && typeof value.tension === 'number'
+        && typeof value.alpha === 'number'
+        && (value.mode === ESelectionMode.Line || value.mode === ESelectionMode.Rect || value.mode === ESelectionMode.SimplePoints || value.mode === ESelectionMode.Points)
+}
+
 export const selectToolReducer = handleActions<SelectToolState>({
-    [ESelectToolAction.SET_PARAMS]: (state: SelectToolState, action: SetSelectToolParamsAction) => {
+    [ESelectToolAction.SET_PARAMS]: (state, action) => {
+        if (!('params' in action) || !isSelectToolParams(action.params)) return state
         const params = {
             ...state.params,
             ...action.params
@@ -28,9 +39,9 @@ export const selectToolReducer = handleActions<SelectToolState>({
     params: {
         mode: ESelectionMode.Rect,
         curveType: ECurveType.CurveLinear,
-        [CurveValueName[ECurveType.CurveBundle]]: 0,
-        [CurveValueName[ECurveType.CurveCardinal]]: 1,
-        [CurveValueName[ECurveType.CurveCatmullRom]]: 1,
+        beta: 0,
+        tension: 1,
+        alpha: 1,
         autoReset: false,
     },
     paramsConfig: getSelectToolParamsConfig(),

@@ -1,7 +1,7 @@
 import * as React from "react";
 import classNames from "classnames";
-import {Button} from "../_shared/buttons/simple/Button";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
+import {ButtonEventData} from "../_shared/buttons/simple/Button";
 import {AppState} from "../../store";
 import {removeCF} from "../../store/changeFunctions/actions";
 import {withTranslation, WithTranslation} from "react-i18next";
@@ -9,15 +9,15 @@ import {ChangeFunctionState, ECFType} from "../../store/changeFunctions/types";
 import {WaveCF} from "./Wave";
 import {FxyCF} from "./Fxy";
 import {DepthCF} from "./Depth/DeepthCF";
-import {DeleteButton, DeleteButtonComponent} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
+import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 
 export interface ChangeFItemStateProps {
-    changeFunction: ChangeFunctionState
+    changeFunction?: ChangeFunctionState
 }
 
 export interface ChangeFItemActionProps {
 
-    removeCF(name: string)
+    removeCF(name: string): void
 }
 
 export interface ChangeFItemOwnProps {
@@ -45,6 +45,8 @@ const ChangeFItemComponent: React.FC<ChangeFItemProps> = (props) => {
         removeCF,
     } = props;
 
+    if (!changeFunction) return null
+
     const {
         type,
         number,
@@ -52,9 +54,10 @@ const ChangeFItemComponent: React.FC<ChangeFItemProps> = (props) => {
 
     const Component = CFComponentByType[type];
 
-    const handleDelete = React.useCallback(({value}) => {
-        removeCF(value);
-    }, [removeCF]);
+    const handleDelete = (data?: ButtonEventData) => {
+        if (typeof data?.value !== 'string') return
+        removeCF(data.value)
+    };
 
     return (
         <div

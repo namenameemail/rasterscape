@@ -42,13 +42,13 @@ export const bindCanvas = (id: string, canvas?: HTMLCanvasElement) => (dispatch,
 };
 export const bindPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
     patternsService.pattern[id]
-        .previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Select);
+        ?.previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Select);
 };
 
 export const bindChannelPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (dispatch, getState: () => AppState) => {
     console.log('bindChannelPreview', id, previewId);
     patternsService.pattern[id]
-        .previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Channel);
+        ?.previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Channel);
 };
 
 export const unbindPreview = (id: string, previewId: string) => (dispatch, getState: () => AppState) => {

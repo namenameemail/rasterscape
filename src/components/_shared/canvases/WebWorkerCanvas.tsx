@@ -1,29 +1,32 @@
 import * as React from "react";
 import {useRef, useEffect, useMemo} from "react";
-import {imageDataToCanvas} from "utils/canvas/helpers/imageData";
+import {imageDataToCanvas} from "../../../utils/canvas/helpers/imageData";
 import '../../../styles/canvasImageData.scss';
 import _throttle from 'lodash/throttle';
-import {WithTranslation, withTranslation, WithTranslationProps} from "react-i18next";
 
 export interface WebWorkerCanvasProps  {
     throttled?: boolean
     width: number
     height: number
-    params?: any
+    params?: unknown
     imageData?: ImageData
-    [x: string]: any
+    [x: string]: unknown
 }
 
-export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): React.ComponentType<WebWorkerCanvasProps> => {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null
+
+export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWorkerCanvasProps> => {
 
     const WebWorkerCanvas: React.FC<WebWorkerCanvasProps> = ({ throttled, width, height, params, imageData, ...otherProps}) => {
 
 
-        const canvasRef = useRef(null);
+        const canvasRef = useRef<HTMLCanvasElement>(null);
 
-        const [_error, setError] = React.useState(null);
+        const [_error, setError] = React.useState<unknown>(null);
 
         const messageHandler = React.useCallback((ev: MessageEvent) => {
+            if (!isRecord(ev.data)) return
             const {imageData, error, log} = ev.data;
 
             log && console.log(log);
@@ -34,14 +37,15 @@ export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): Rea
 
             if (error) return;
 
-            if (!imageData) return
+            if (!(imageData instanceof ImageData)) return
 
-            const canvas = canvasRef?.current;
+            const canvas = canvasRef.current;
             const context = canvas?.getContext("2d");
+            if (!context) return
 
-            context?.clearRect(0, 0, width, height);
+            context.clearRect(0, 0, width, height);
 
-            context?.drawImage(imageDataToCanvas(imageData), 0, 0, width, height);
+            context.drawImage(imageDataToCanvas(imageData), 0, 0, width, height);
         }, [_error]);
 
         const worker = useMemo(() => {
@@ -52,7 +56,15 @@ export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): Rea
         }, []);
 
         const post = React.useMemo(() => {
-            const post = (canvasRef, width, height, params, otherProps, imageData, worker) => {
+            const post = (
+                canvasRef: React.RefObject<HTMLCanvasElement>,
+                width: number,
+                height: number,
+                params: unknown,
+                otherProps: object,
+                imageData: ImageData | undefined,
+                worker: Worker,
+            ) => {
 
                 try {
                     // coordHelper2.setText(+new Date() + ' po');
@@ -63,8 +75,8 @@ export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): Rea
                     worker.postMessage({
                         imageData: imageData || context?.getImageData(0, 0, width, height) || null,
                         params: {
-                            ...otherProps,
-                            ...params
+                            ...(isRecord(otherProps) ? otherProps : {}),
+                            ...(isRecord(params) ? params : {}),
                         },
                         width, height
                     });
@@ -81,6 +93,7 @@ export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): Rea
             post(canvasRef, width, height, params, otherProps, imageData, worker);
         }, [params, width, height, throttled, imageData]);
 
+        const errorText = typeof _error === 'string' || typeof _error === 'number' ? _error : ''
         return !_error ? (
             <canvas
                 className={"canvas-image-data"}
@@ -88,7 +101,7 @@ export const webWorkerCanvas = <ParamsType extends any>(workerPath: string): Rea
                 height={height}
                 ref={canvasRef}/>
         ) : (
-            <div className={'canvas-image-data canvas-image-data-error'}>{(_error)}</div>
+            <div className={'canvas-image-data canvas-image-data-error'}>{errorText}</div>
         );
     };
     return WebWorkerCanvas;

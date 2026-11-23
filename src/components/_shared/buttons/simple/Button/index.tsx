@@ -11,29 +11,29 @@ export interface ButtonEventData {
 }
 
 export interface ButtonProps {
-    onClick?(data?: ButtonEventData)
+    onClick?(data?: ButtonEventData): void
 
-    onDoubleClick?(data?: ButtonEventData)
+    onDoubleClick?(data?: ButtonEventData): void
 
-    onMouseEnter?(data?: ButtonEventData)
+    onMouseEnter?(data?: ButtonEventData): void
 
-    onMouseLeave?(data?: ButtonEventData)
+    onMouseLeave?(data?: ButtonEventData): void
 
-    onMouseDown?(data?: ButtonEventData)
+    onMouseDown?(data?: ButtonEventData): void
 
-    onMouseUp?(data?: ButtonEventData)
+    onMouseUp?(data?: ButtonEventData): void
 
-    onMouseMove?(data?: ButtonEventData)
+    onMouseMove?(data?: ButtonEventData): void
 
-    onBlur?(data?: ButtonEventData)
+    onBlur?(data?: ButtonEventData): void
 
-    onFocus?(data?: ButtonEventData)
+    onFocus?(data?: ButtonEventData): void
 
-    onKeyDown?(e?: any)
+    onKeyDown?(e?: React.KeyboardEvent): void
 
-    onKeyUp?(e?: any)
+    onKeyUp?(e?: React.KeyboardEvent): void
 
-    onKeyPress?(e?: any)
+    onKeyPress?(e?: React.KeyboardEvent): void
 
     value?: any
     name?: string
@@ -56,13 +56,13 @@ export interface ButtonProps {
 }
 
 export interface ButtonImperativeHandlers {
-    focus()
+    focus(): void
 
-    blur()
+    blur(): void
 
-    getElement(): HTMLButtonElement
+    getElement(): HTMLButtonElement | null
 
-    click(e)
+    click(e?: React.SyntheticEvent | Event): void
 }
 
 export const Button = React.forwardRef<ButtonImperativeHandlers, ButtonProps>((props, ref) => {
@@ -156,25 +156,25 @@ export const Button2 = React.forwardRef<ButtonImperativeHandlers, ButtonProps>((
 
     const buttonRef = React.useRef<HTMLButtonElement>(null);
 
-    const getButtonEventData = React.useCallback((e): ButtonEventData => {
+    const getButtonEventData = React.useCallback((e?: React.SyntheticEvent): ButtonEventData => {
         return {
             value, name, data, e
         }
     }, [value, name, data]);
 
-    const handleClick = React.useCallback(e => {
+    const handleClick = React.useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         if (disabled) return;
 
         onClick && onClick(getButtonEventData(e))
 
-        buttonRef.current.focus();
+        buttonRef.current?.focus();
     }, [disabled, onClick, getButtonEventData, buttonRef]);
 
     const handleDoubleClick = React.useCallback(
-        e => !disabled && onDoubleClick && onDoubleClick(getButtonEventData(e)),
+        (e: React.MouseEvent<HTMLButtonElement>) => !disabled && onDoubleClick && onDoubleClick(getButtonEventData(e)),
         [disabled, onDoubleClick, getButtonEventData]);
 
-    const handleMouseEnter = React.useCallback(e => {
+    const handleMouseEnter = React.useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         if (disabled) return;
 
         if (autofocus)
@@ -184,7 +184,7 @@ export const Button2 = React.forwardRef<ButtonImperativeHandlers, ButtonProps>((
 
     }, [disabled, onMouseEnter, getButtonEventData, autofocus]);
 
-    const handleMove = React.useCallback(e => {
+    const handleMove = React.useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         if (disabled) return;
 
         if (autofocus && document.activeElement !== buttonRef.current)
@@ -194,7 +194,7 @@ export const Button2 = React.forwardRef<ButtonImperativeHandlers, ButtonProps>((
 
     }, [disabled, onMouseMove, getButtonEventData, autofocus]);
 
-    const handleMouseLeave = React.useCallback(e => {
+    const handleMouseLeave = React.useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         if (disabled) return;
 
         if (autoblur)
@@ -205,35 +205,35 @@ export const Button2 = React.forwardRef<ButtonImperativeHandlers, ButtonProps>((
     }, [disabled, onMouseLeave, getButtonEventData, autoblur]);
 
     const handleUp = React.useCallback(
-        e => !disabled && onMouseUp?.(getButtonEventData(e)),
+        (e: React.MouseEvent<HTMLButtonElement>) => !disabled && onMouseUp?.(getButtonEventData(e)),
         [disabled, onMouseUp, getButtonEventData]);
 
     const handleDown = React.useCallback(
-        e => !disabled && onMouseDown?.(getButtonEventData(e)),
+        (e: React.MouseEvent<HTMLButtonElement>) => !disabled && onMouseDown?.(getButtonEventData(e)),
         [disabled, onMouseDown, getButtonEventData]);
 
     const handleBlur = React.useCallback(
-        e => !disabled && onBlur?.(getButtonEventData(e)),
+        (e: React.FocusEvent<HTMLButtonElement>) => !disabled && onBlur?.(getButtonEventData(e)),
         [disabled, onBlur, getButtonEventData]);
 
     const handleFocus = React.useCallback(
-        e => !disabled && onFocus?.(getButtonEventData(e)),
+        (e: React.FocusEvent<HTMLButtonElement>) => !disabled && onFocus?.(getButtonEventData(e)),
         [disabled, onFocus, getButtonEventData]);
 
     const style = React.useMemo(() => ({width, height, ...styleProp}), [width, height, styleProp]);
 
     React.useImperativeHandle(ref, () => ({
         focus: () => {
-            buttonRef.current.focus();
+            buttonRef.current?.focus();
         },
         blur: () => {
-            buttonRef.current.blur();
+            buttonRef.current?.blur();
         },
         getElement: () => {
             return buttonRef.current
         },
         click: (e) => {
-            return handleClick(e)
+            handleClick(e as React.MouseEvent<HTMLButtonElement>)
         }
     }), [buttonRef, handleClick]);
 

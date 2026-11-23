@@ -13,7 +13,7 @@ export const getAutoBlur = (state: AppState) => state.hotkeys.autoblur;
 
 export const getHotkeysHighlight = createSelector(
     [getHotkeysHighlightedPath, getHotkeysHighlightedIndex],
-    (highlightedPath, highlightedIndex): [string, number] =>
+    (highlightedPath, highlightedIndex): [string | null, number | null] =>
         [highlightedPath, highlightedIndex]
 );
 
@@ -29,8 +29,8 @@ export const createHotkeysKeysByPathSelector = (path: string) => createSelector(
         buttons[path].keys
 );
 
-export const createButtonHotkeyValueByPathSelector = (path: string) => createSelector(
+export const createButtonHotkeyValueByPathSelector = (path?: string) => createSelector(
     [getHotkeysButtons],
-    (buttons): ButtonHotkeyValue =>
-        buttons[path]
+    (buttons): ButtonHotkeyValue | undefined =>
+        path == null ? undefined : buttons[path]
 );

@@ -1,13 +1,13 @@
 import {MessageData, MessageType, RoomParams, RoomValue} from "./types";
 import {getFunctionState} from "../../../utils/patterns/function";
 
-export const getRoomState = getFunctionState<RoomValue, RoomParams>(
+export const getRoomState = getFunctionState<RoomValue | null, RoomParams>(
     {}, {
         value: null
     });
 
-export const isMeDrawer = (roomValue: RoomValue) => {
-    return !roomValue?.connected || roomValue?.meDrawer;
+export const isMeDrawer = (roomValue?: RoomValue | null) => {
+    return !roomValue?.connected || !!roomValue?.meDrawer;
 };
 
 export const SIGN_LEFT = '>';
@@ -42,24 +42,25 @@ export enum SpecialSigns {
     Default = 'default',
 }
 
+const isSpecialSign = (value: string): value is SpecialSigns =>
+    value === SpecialSigns.Left || value === SpecialSigns.Empty || value === SpecialSigns.Default
+
 export const SignRules = {
     [SpecialSigns.Left]: {
-        value: text => text,
+        value: (text: string, _sign?: string, _options?: unknown) => text,
     },
     [SpecialSigns.Empty]: {
-        value: text => text,
+        value: (text: string, _sign?: string, _options?: unknown) => text,
     },
     [SpecialSigns.Default]: {
-        value: (text, sign?, options?) => (sign ? (sign+ ' ') : '') + text,
+        value: (text: string, sign?: string, _options?: unknown) => (sign ? (sign + ' ') : '') + text,
     }
 };
 
-export const getSignedMessage = (text: string, leftSide?: string, options?) => {
-
-    const sign = leftSide[0];
-
-    return (SignRules[sign] || SignRules[SpecialSigns.Default])
-        .value(text, sign, options)
+export const getSignedMessage = (text: string, leftSide?: string, options?: unknown) => {
+    const sign = leftSide?.[0]
+    const rule = sign && isSpecialSign(sign) ? SignRules[sign] : SignRules[SpecialSigns.Default]
+    return rule.value(text, sign, options)
 };
 
 export const messageFilterByType: Record<string, (newMessage: MessageData, oldMessage: MessageData) => boolean> = {

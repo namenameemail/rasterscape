@@ -1,14 +1,21 @@
 import {base64ToImage} from "./canvas/helpers/imageData";
 
-export const getImageFromClipboard = (event, callback) => {
-    const items = event.clipboardData.items;
+export const getImageFromClipboard = (
+    event: ClipboardEvent,
+    callback: (image: HTMLImageElement) => void,
+) => {
+    const items = event.clipboardData?.items;
+    if (!items) return;
     for (let index in items) {
         const item = items[index];
-        if (item.kind === 'file') {
+        if (item?.kind === 'file') {
             const blob = item.getAsFile();
+            if (!blob) continue;
             const reader = new FileReader();
-            reader.onload = async function (event) {
-                const image = await base64ToImage(event.target.result.toString());
+            reader.onload = async function (loadEvent) {
+                const result = loadEvent.target?.result;
+                if (typeof result !== 'string') return;
+                const image = await base64ToImage(result);
                 callback(image);
             };
             reader.readAsDataURL(blob);

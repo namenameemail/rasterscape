@@ -16,9 +16,9 @@ export interface KeyProps {
     keys: string | string[]
     emptyKeys?: boolean
 
-    onPress?(e?: any, keys?: string | string[], data?: any)
+    onPress?(e: keyboardjs.KeyEvent, keys?: string | string[], data?: any): void
 
-    onRelease?(e?: any, keys?: string | string[], data?: any)
+    onRelease?(e: keyboardjs.KeyEvent, keys?: string | string[], data?: any): void
 
     data?: any
 
@@ -32,7 +32,7 @@ export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
 
 export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
 
-    handlePress = e => {
+    handlePress = (e?: keyboardjs.KeyEvent) => {
         const activeElement = document.activeElement;
         const {onPress, keys, data, name} = this.props;
         const isProjectsPanel = name === 'projectsPanel' || isProjectsPanelHotkey(keys);
@@ -48,14 +48,15 @@ export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
             });
         }
 
+        if (!e || !activeElement) return
         if (activeElement.nodeName === NodeType.Input
-            && (!document.activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
+            && (!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
                 || this.props.keys.length === 1)
         ) {
             if (isProjectsPanel) {
                 profileHotkeyAltP('blocked focus in input', {
                     activeElement: activeElement.nodeName,
-                    hasHotkeysAttr: !!document.activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE),
+                    hasHotkeysAttr: !!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE),
                 });
             }
             return;
@@ -65,11 +66,13 @@ export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
         onPress && onPress(e, keys, data);
     };
 
-    handleRelease = e => {
+    handleRelease = (e?: keyboardjs.KeyEvent) => {
+        if (!e) return
         const activeElement = document.activeElement;
 
+        if (!activeElement) return
         if (activeElement.nodeName === NodeType.Input
-            && (!document.activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
+            && (!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
                 || this.props.keys.length === 1)
         ) {
             return;
@@ -91,7 +94,7 @@ export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
         }
     }
 
-    componentDidUpdate(prevProps) {
+    componentDidUpdate(prevProps: KeyProps) {
         const {keys, emptyKeys, name} = this.props;
 
         if (prevProps.keys !== keys) {

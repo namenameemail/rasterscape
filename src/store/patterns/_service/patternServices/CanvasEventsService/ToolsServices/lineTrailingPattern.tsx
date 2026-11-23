@@ -11,12 +11,12 @@ import {patternsService} from "../../../../../index";
 import {StampDrawParams} from "../../../../../../gl/stampMat";
 import {bufferForDrawCanvas} from "../drawTarget";
 
-function distanceBetween(point1, point2) {
+function distanceBetween(point1?: {x: number, y: number} | null, point2?: {x: number, y: number} | null) {
     if (!point1 || !point2) return 0;
     return Math.sqrt(Math.pow(point2.x - point1.x, 2) + Math.pow(point2.y - point1.y, 2));
 }
 
-function angleBetween(point1, point2) {
+function angleBetween(point1?: {x: number, y: number} | null, point2?: {x: number, y: number} | null) {
     if (!point1 || !point2) return 0;
     return Math.atan2(point2?.x - point1?.x, point2?.y - point1?.y);
 }
@@ -30,11 +30,11 @@ export class LineTrailingPattern implements ToolService {
     helperCanvas2: HelperCanvas;
 
     canvases: Record<string, HelperCanvas> = {};
-    prevPoints = {};
+    prevPoints: Record<string, {x: number, y: number} | null> = {};
 
     handlers: ToolHandlers = {};
 
-    constructor(patternService: PatternService, _width: number, _height: number) {
+    constructor(patternService: PatternService, _width?: number, _height?: number) {
         this.patternService = patternService;
 
         const width = _width || this.patternService.canvasService.canvas?.width || 50;
@@ -88,7 +88,7 @@ export class LineTrailingPattern implements ToolService {
 
         if (!this.draw) {
             coordinates[0]?.forEach(({x, y, id}) => {
-                this.prevPoints[id] = {x, y};
+                this.prevPoints[id ?? 'undefined'] = {x, y};
             });
             this.draw = true;
             return;
@@ -111,8 +111,9 @@ export class LineTrailingPattern implements ToolService {
             const stamps: StampDrawParams[] = [];
 
             coordinates[0]?.forEach(({x, y, id}) => {
-                const prevPoint = this.prevPoints[id];
-                this.prevPoints[id] = {x, y};
+                const pointId = id ?? 'undefined'
+                const prevPoint = this.prevPoints[pointId];
+                this.prevPoints[pointId] = {x, y};
                 if (!prevPoint) return;
 
                 const destAngle = (destinationRotation?.angle || 0)
@@ -159,7 +160,6 @@ export class LineTrailingPattern implements ToolService {
             return;
         }
 
-        dest?.ensureCpu();
         patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
 
         const linePatternImage = patternsService.pattern[toolPatternId]?.valuesService.masked;
@@ -176,8 +176,9 @@ export class LineTrailingPattern implements ToolService {
         const height = patternSize * linePatternImage.height;
 
         coordinates[0]?.forEach(({x, y, id}) => {
-            const prevPoint = this.prevPoints[id];
-            this.prevPoints[id] = {x, y};
+            const pointId = id ?? 'undefined'
+            const prevPoint = this.prevPoints[pointId];
+            this.prevPoints[pointId] = {x, y};
             if (!prevPoint) return;
 
             const destAngle = (destinationRotation?.angle || 0)

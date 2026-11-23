@@ -1,13 +1,13 @@
 import * as React from "react";
 import './styles.scss';
-import {useCallback, useState} from "react";
+import {useCallback} from "react";
 import {ChangeFunctionState} from "../../../../../store/changeFunctions/types";
 import {AnyDrawWaveParams, DrawParams, DrawType} from "../../../../../store/changeFunctions/functions/wave";
 import {SelectDrop} from "../../../../_shared/buttons/complex/SelectDrop";
+import {SelectButtonsEventData} from "../../../../_shared/buttons/complex/SelectButtons";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {CenterDrawWave} from "./types/Center";
 import {StretchDrawWave} from "./types/Stretch";
-import {DrawTypeComponentType} from "./types/types";
 import {arrayToSelectItems} from "../../../../../utils/utils";
 
 
@@ -18,15 +18,8 @@ export interface WaveDrawProps extends WithTranslation {
 
     functionParams: ChangeFunctionState
 
-    onChange(value: any, name: string)
+    onChange(value: DrawParams, name: string): void
 }
-
-const drawComponentsByType: {
-    [type: string]: DrawTypeComponentType<any>
-} = {
-    [DrawType.Center]: CenterDrawWave,
-    [DrawType.Stretch]: StretchDrawWave,
-};
 
 const typesSelectItems = arrayToSelectItems([DrawType.Center, DrawType.Stretch]);
 
@@ -34,20 +27,18 @@ export const Draw2dCF = withTranslation('common')((props: WaveDrawProps) => {
 
     const {params, name, functionParams, onChange, t} = props;
 
-    const [value, setValue] = useState<number[]>([]);
-    // const [value, setValue] = useState<number[]>((Array.from(Array(210))).map((o, i) => i * 140 / 210));
-
     const {
         type,
         typeParams,
     } = params;
 
 
-    const typeText = ({value}) => t('cf.wave.draw.type.' + value);
+    const typeText = (item?: {value?: unknown}) => {
+        if (typeof item?.value !== 'string') return ''
+        return t('cf.wave.draw.type.' + item.value)
+    };
 
-    const DrawTypeComponent: DrawTypeComponentType<any> = drawComponentsByType[type];
-
-    const handleChange = React.useCallback((newTypeParams: AnyDrawWaveParams, functionParams: ChangeFunctionState) => {
+    const handleChange = React.useCallback((newTypeParams: AnyDrawWaveParams, _functionParams: ChangeFunctionState) => {
         onChange({
             ...params,
             typeParams: {
@@ -57,10 +48,11 @@ export const Draw2dCF = withTranslation('common')((props: WaveDrawProps) => {
         }, name);
     }, [params, type, onChange, name]);
 
-    const handleTypeChange = useCallback(({value}) => {
+    const handleTypeChange = useCallback((data?: SelectButtonsEventData) => {
+        if (data?.value !== DrawType.Center && data?.value !== DrawType.Stretch) return
         onChange({
             ...params,
-            type: value
+            type: data.value
         }, name)
     }, [onChange, name, params]);
 
@@ -76,11 +68,19 @@ export const Draw2dCF = withTranslation('common')((props: WaveDrawProps) => {
                 onChange={handleTypeChange}
                 items={typesSelectItems}
             />
-            <DrawTypeComponent
-                params={typeParams[type]}
-                functionParams={functionParams}
-                onChange={handleChange}
-            />
+            {type === DrawType.Center ? (
+                <CenterDrawWave
+                    params={typeParams[DrawType.Center]}
+                    functionParams={functionParams}
+                    onChange={handleChange}
+                />
+            ) : (
+                <StretchDrawWave
+                    params={typeParams[DrawType.Stretch]}
+                    functionParams={functionParams}
+                    onChange={handleChange}
+                />
+            )}
         </div>
     );
 });

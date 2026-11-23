@@ -1,6 +1,6 @@
 import * as React from "react";
 import cn from "classnames";
-import {InputText} from "../../_shared/inputs/InputText";
+import {InputText, InputTextImperativeHandlers} from "../../_shared/inputs/InputText";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import {createRoom, leaveRoom, setDrawer} from "../../../store/patterns/room/actions";
@@ -17,11 +17,11 @@ export interface RoomControlsStateProps {
 }
 
 export interface RoomControlsActionProps {
-    createRoom(patternId: string, roomName: string)
+    createRoom(patternId: string, roomName: string): void
 
-    leaveRoom(patternId: string)
+    leaveRoom(patternId: string): void
 
-    setDrawer(patternId: string)
+    setDrawer(patternId: string): void
 }
 
 export interface RoomControlsOwnProps {
@@ -64,23 +64,18 @@ export class RoomControlsComponent extends React.PureComponent<RoomControlsProps
         setDrawer(patternId);
     };
 
-    passInputRef;
-
-    constructor(props) {
-        super(props);
-
-        this.passInputRef = React.createRef();
-    }
+    passInputRef = React.createRef<InputTextImperativeHandlers>();
 
     componentDidMount() {
-        setTimeout(this.passInputRef.current.focus, 0);
+        const input = this.passInputRef.current
+        if (input) setTimeout(input.focus, 0);
     }
 
     componentWillUnmount() {
         this.handleLeaveRoom();
     }
 
-    handleKeyPress = (e) => {
+    handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter' && this.state.roomName) {
             this.handleCreateRoom();
         }
@@ -105,7 +100,7 @@ export class RoomControlsComponent extends React.PureComponent<RoomControlsProps
                             disabled={!!connected}
                             value={this.state.roomName}
                             onKeyPress={this.handleKeyPress}
-                            onChange={roomName => this.setState({roomName})}/>
+                            onChange={(roomName: string) => this.setState({roomName})}/>
                         <ButtonHK
                             disabled={!this.state.roomName}
                             onClick={this.handleCreateRoom}
@@ -128,12 +123,15 @@ export class RoomControlsComponent extends React.PureComponent<RoomControlsProps
     }
 }
 
-const mapStateToProps: MapStateToProps<RoomControlsStateProps, RoomControlsOwnProps, AppState> = (state, {patternId}) => ({
-    connected: state.patterns[patternId].room?.value?.connected,
-    drawer: state.patterns[patternId].room?.value?.drawer,
-    meDrawer: state.patterns[patternId].room?.value?.meDrawer,
-    members: state.patterns[patternId].room?.value?.members,
-});
+const mapStateToProps: MapStateToProps<RoomControlsStateProps, RoomControlsOwnProps, AppState> = (state, {patternId}) => {
+    const room = state.patterns[patternId].room?.value
+    return {
+        connected: room?.connected ?? '',
+        drawer: room?.drawer ?? '',
+        meDrawer: room?.meDrawer ?? false,
+        members: room?.members ?? 0,
+    }
+};
 
 const mapDispatchToProps: MapDispatchToProps<RoomControlsActionProps, RoomControlsOwnProps> = {
     createRoom,

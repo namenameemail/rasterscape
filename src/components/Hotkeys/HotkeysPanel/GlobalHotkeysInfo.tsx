@@ -3,9 +3,6 @@ import cn from "classnames";
 import './GlobalHotkeysInfo.scss'
 import {WithTranslation, withTranslation} from "react-i18next";
 
-const CMD_KEY = navigator.userAgent.indexOf('Mac OS X') !== -1
-    ? '⌘'
-    : 'ctrl'
 const ALT_KEY = navigator.userAgent.indexOf('Mac OS X') !== -1
     ? '⌥'
     : 'alt'

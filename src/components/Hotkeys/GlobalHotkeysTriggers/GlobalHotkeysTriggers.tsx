@@ -26,6 +26,7 @@ import {
 } from "../../../store/activePattern";
 import { setProjectsPanelOpen } from "../../../store/projects/actions";
 import { profileHotkeyAltP } from "../../../utils/profileHotkeys";
+import keyboardjs from "keyboardjs";
 import { imageToImageData } from "../../../utils/canvas/helpers/imageData";
 import { Segments } from "../../../store/patterns/selection/types";
 
@@ -39,32 +40,27 @@ export interface GlobalHotkeysStateProps {
 }
 
 export interface GlobalHotkeysActionProps {
-    undo: typeof undo
-    redo: typeof redo
-    settingMode: typeof settingMode
-    setFullScreen: typeof setFullScreen
-    toggleDemonstration: typeof toggleDemonstration
-    onOptimization: typeof onOptimization
-    offOptimization: typeof offOptimization
-
-    cutPatternSelection(id)
-
-    addPattern(config?: PatternConfig)
-
-    cutPatternSelectionToClipboard(id)
-
-    selectAll(id)
-
-    updateSelection: (id: string, value: Segments, bBox: SVGRect) => any
-    load: typeof load
-    save: typeof save
-    doublePattern: (id: string) => void
-    copyToClipboard
-    setActivePattern: typeof setActivePattern
-    removePattern: typeof removePattern
-    startPatternDeleteHold: typeof startPatternDeleteHold
-    stopPatternDeleteHold: typeof stopPatternDeleteHold
-    setProjectsPanelOpen: typeof setProjectsPanelOpen
+    undo(id: string): void
+    redo(id: string): void
+    settingMode(state: boolean): void
+    setFullScreen(value: boolean): void
+    toggleDemonstration(id: string): void
+    onOptimization(): void
+    offOptimization(): void
+    cutPatternSelection(id: string): void
+    addPattern(config?: PatternConfig): void
+    cutPatternSelectionToClipboard(id: string): void
+    selectAll(id: string): void
+    updateSelection(id: string, value: Segments, bBox?: SVGRect | null): void
+    load(id: string, image: HTMLImageElement): void
+    save(id: string): void
+    doublePattern(id: string): void
+    copyToClipboard(id: string): void
+    setActivePattern(patternId: string | null): void
+    removePattern(id: string): void
+    startPatternDeleteHold(patternId: string): void
+    stopPatternDeleteHold(): void
+    setProjectsPanelOpen(open: boolean): void
 }
 
 export interface GlobalHotkeysOwnProps {
@@ -105,7 +101,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
                 metaKey: e.metaKey,
                 shiftKey: e.shiftKey,
                 defaultPrevented: e.defaultPrevented,
-                target: (e.target as Element | null)?.nodeName,
+                target: e.target instanceof Element ? e.target.nodeName : undefined,
                 activeElement: document.activeElement?.nodeName,
             });
         };
@@ -126,8 +122,6 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         redo,
         isSettingMode,
         settingMode,
-        full,
-        setFullScreen,
         toggleDemonstration,
         isProjectsPanelOpen,
         setProjectsPanelOpen,
@@ -174,7 +168,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         return () => window.removeEventListener('blur', handleWindowBlur);
     }, [clearDeleteHold]);
 
-    const receiveImageFromClipboard = React.useCallback((event) => {
+    const receiveImageFromClipboard = React.useCallback((event: ClipboardEvent) => {
         getImageFromClipboard(event, (image) => {
             if (activePatternId) {
                 load(activePatternId, image);
@@ -196,8 +190,10 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         };
     }, [activePatternId]);
 
-    const copyImageToClipboard = React.useCallback((e) => {
-        if (!window.getSelection().toString()) {
+    const copyImageToClipboard = React.useCallback((_e: ClipboardEvent) => {
+        const selection = window.getSelection()
+        if (!selection) return
+        if (!selection.toString()) {
             activePatternId && copyToClipboard(activePatternId);
         }
     }, [activePatternId, copyToClipboard])
@@ -209,8 +205,10 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         };
     }, [activePatternId]);
 
-    const cutImageToClipboard = React.useCallback((e) => {
-        if (!window.getSelection().toString()) {
+    const cutImageToClipboard = React.useCallback((_e: ClipboardEvent) => {
+        const selection = window.getSelection()
+        if (!selection) return
+        if (!selection.toString()) {
             activePatternId && cutPatternSelectionToClipboard(activePatternId);
         }
     }, [activePatternId, cutPatternSelectionToClipboard])
@@ -222,22 +220,22 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         };
     }, [activePatternId]);
 
-    const handleUndo = React.useCallback((e, keys) => {
+    const handleUndo = React.useCallback((e: keyboardjs.KeyEvent, _keys?: string | string[]) => {
         e.preventDefault();
         activePatternId && undo(activePatternId);
     }, [activePatternId, undo]);
 
-    const handleRedo = React.useCallback((e, keys) => {
+    const handleRedo = React.useCallback((e: keyboardjs.KeyEvent, _keys?: string | string[]) => {
         e.preventDefault();
         activePatternId && redo(activePatternId);
     }, [activePatternId, redo]);
 
-    const toggleHotkeys = React.useCallback((e) => {
+    const toggleHotkeys = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
         settingMode(!isSettingMode);
     }, [isSettingMode, settingMode]);
 
-    const toggleProjectsPanel = React.useCallback((e) => {
+    const toggleProjectsPanel = React.useCallback((e: keyboardjs.KeyEvent) => {
         profileHotkeyAltP('toggle projects panel', {
             isProjectsPanelOpen,
             defaultPrevented: e?.defaultPrevented,
@@ -246,52 +244,48 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         setProjectsPanelOpen(!isProjectsPanelOpen);
     }, [isProjectsPanelOpen, setProjectsPanelOpen]);
 
-    const toggleFullscreen = React.useCallback((e) => {
-        e.preventDefault();
-        try {
-            setFullScreen(!full);
-        } catch (e) {
-            console.error(e);
-        }
-    }, [full, setFullScreen]);
-
-    const handleToggleDemonstration = React.useCallback((e) => {
+    const handleToggleDemonstration = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!activePatternId) return
         toggleDemonstration(activePatternId);
     }, [activePatternId, toggleDemonstration]);
 
-    const handleToggleOptimization = React.useCallback((e) => {
+    const handleToggleOptimization = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
         optimization ? offOptimization() : onOptimization();
     }, [onOptimization, offOptimization, optimization]);
 
-    const handleDeleteSelected = React.useCallback((e) => {
+    const handleDeleteSelected = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
+        if (!activePatternId) return
         cutPatternSelection(activePatternId);
     }, [cutPatternSelection, activePatternId]);
 
-    const handleClearSelection = React.useCallback((e) => {
+    const handleClearSelection = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
+        if (!activePatternId) return
         updateSelection(activePatternId, [], null);
     }, [updateSelection, activePatternId]);
 
-    const handleSave = React.useCallback((e) => {
+    const handleSave = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
+        if (!activePatternId) return
         save(activePatternId);
     }, [save, activePatternId]);
 
-    const handleCopy = React.useCallback((e) => {
+    const handleCopy = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
+        if (!activePatternId) return
         doublePattern(activePatternId);
     }, [doublePattern, activePatternId]);
 
-    const handleSelectAll = React.useCallback((e) => {
+    const handleSelectAll = React.useCallback((e: keyboardjs.KeyEvent) => {
         e.preventDefault();
         activePatternId && selectAll(activePatternId);
     }, [selectAll, activePatternId]);
 
-    const handleSwitchToPattern = React.useCallback((e) => {
+    const handleSwitchToPattern = React.useCallback((e: keyboardjs.KeyEvent) => {
         if (e.altKey || e.ctrlKey || e.metaKey) {
             return;
         }
@@ -303,7 +297,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         }
     }, [patternIds, setActivePattern]);
 
-    const handleAddPattern = React.useCallback((e) => {
+    const handleAddPattern = React.useCallback((e: keyboardjs.KeyEvent) => {
         if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) {
             return;
         }
@@ -311,7 +305,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         addPattern({ history: true, selection: true, repeating: false });
     }, [addPattern]);
 
-    const handleDeleteHoldStart = React.useCallback((e) => {
+    const handleDeleteHoldStart = React.useCallback((e: keyboardjs.KeyEvent) => {
         if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) {
             return;
         }

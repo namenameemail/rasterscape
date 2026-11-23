@@ -31,6 +31,7 @@ export class BrushSelect implements ToolService {
         this.handlers = {
             onDown: (brushEvent: CanvasServiceEvent) => {
                 const event = brushEvent.events[0];
+                if (!event) return;
                 const state = this.patternService.storeService.getState();
                 const targetPattern = state.patterns[this.patternService.patternId];
                 this.offsetX = this.offsetX || (event.offsetX - targetPattern.width / 2);
@@ -102,8 +103,6 @@ export class BrushSelect implements ToolService {
             dest.stampGpu(selected.texture, selected.stampFlipY, stamps, opacity, null, compositeOperation);
             return;
         }
-
-        dest?.ensureCpu();
 
         this.patternService.valuesService.updateSelectedIfNeeded(true, dest);
         const brushPatternImage = this.patternService.valuesService.selected;

@@ -1,37 +1,36 @@
 import fs from './shaders/frag.glsl'
 import vs from './shaders/vert.glsl'
-import {coordHelper4, coordHelper5, imageDataDebug} from '../../../../../../components/Area/canvasPosition.servise'
+import {coordHelper4} from '../../../../../../components/Area/canvasPosition.servise'
 import {initShaders} from './utils/cuon-utils'
 import {Matrix4} from './utils/cuon-matrix'
 import {getGlContext} from '../../../../../../gl/GlContext'
 import {
     AnyFxyParams,
-    FxyArrayParams,
     FxyType,
-    ParabParams,
-    Sis2Params,
-    SqParams,
+    isFxyArrayParams,
+    isParabParams,
+    isSis2Params,
+    isSqParams,
 } from '../../../../../changeFunctions/functions/fxy'
-import {EdgeMode, CameraAxis, StackType, VideoOffset} from './types'
+import {EdgeMode, CameraAxis, StackType, VideoOffset, isVideoOffsetKey} from './types'
 import {
     XYCutFunctionTypeToNumber,
     CameraAxisToNumber,
     XYArrayCutFunctionTypeToNumber,
-    rgbaComponentToNumber
 } from './utils'
 import {VideoServiceInitParams} from '../index'
 import {ECFType} from '../../../../../changeFunctions/types'
-import {CfDepthParams} from '../../../../../changeFunctions/functions/depth'
+import {CfDepthParams, isDepthParams} from '../../../../../changeFunctions/functions/depth'
 import {AppState, patternsService} from '../../../../../index'
 import {profileLogger} from '../../../../../../utils/profiling/ProfileLogger'
 import {toInt32Array} from '../../../../../../utils/int32ArrayJson'
 
 export class ShaderVideoModule {
 
-    glCanvas: HTMLCanvasElement
-    gl: WebGL2RenderingContext
-    program: WebGLProgram
-    vertexBuffer: WebGLBuffer
+    glCanvas!: HTMLCanvasElement
+    gl!: WebGL2RenderingContext
+    program!: WebGLProgram
+    vertexBuffer: WebGLBuffer | null = null
 
     canvas: HTMLCanvasElement
 
@@ -44,32 +43,32 @@ export class ShaderVideoModule {
     verticesCount: number = 4
 
     // parameters
-    width: number
-    height: number
-    stackSizeWithError: number
-    stackType: StackType
-    edgeMode: EdgeMode
-    cameraAxis: CameraAxis
+    width = 0
+    height = 0
+    stackSizeWithError = 0
+    stackType: StackType = StackType.Right
+    edgeMode: EdgeMode = EdgeMode.ALL
+    cameraAxis: CameraAxis = CameraAxis.T
     mirrorH: boolean = false
     mirrorW: boolean = false
-    cutFunctionType: FxyType | ECFType.DEPTH | null
-    cutFuncParams: AnyFxyParams | CfDepthParams
+    cutFunctionType: FxyType | ECFType.DEPTH | null = null
+    cutFuncParams: AnyFxyParams | CfDepthParams | null = null
     error: number = 2 // кадры краев которые обрезаются чтобы не смешивались края
 
 
-    depth: number
-    cutOffset: number
+    depth = 0
+    cutOffset = 0
 
-    offset: {
-        x0: number
-        y0: number
-        z0: number
-        x1: number
-        y1: number
-        z1: number
+    offset: VideoOffset = {
+        x0: 0,
+        y0: 0,
+        z0: 0,
+        x1: 1,
+        y1: 1,
+        z1: 1,
     }
 
-    queueOffset: number
+    queueOffset = 0
 
     constructor() {
         this.canvas = document.createElement('canvas')
@@ -144,7 +143,7 @@ export class ShaderVideoModule {
         }
     }
 
-    cubeTexture;
+    cubeTexture: WebGLTexture | null = null
     initTexture = () => {
         const width = this.width
         const height = this.height
@@ -167,6 +166,7 @@ export class ShaderVideoModule {
         const u_CutFuncType = gl.getUniformLocation(this.program, 'u_CutFuncType')
 
         Object.keys(this.offset).forEach(key => {
+            if (!isVideoOffsetKey(key)) return
             const u_CutOffset = gl.getUniformLocation(this.program, 'u_CutOffset_' + key)
             gl.uniform1f(u_CutOffset, this.offset[key])
         })
@@ -197,7 +197,9 @@ export class ShaderVideoModule {
         gl.uniform1i(u_Mirror, this.mirrorH ? 1 : 0)
         gl.uniform1i(u_Direction, CameraAxisToNumber[this.cameraAxis])
         gl.uniform1i(u_Error, this.error)
-        gl.uniform1i(u_CutFuncType, XYCutFunctionTypeToNumber[this.cutFunctionType])
+        if (this.cutFunctionType) {
+            gl.uniform1i(u_CutFuncType, XYCutFunctionTypeToNumber[this.cutFunctionType])
+        }
 
         this.queueOffset = 0
 
@@ -237,10 +239,12 @@ export class ShaderVideoModule {
     }
 
     pushFrameFromTexture = (texture: WebGLTexture, srcW: number, srcH: number): ShaderVideoModule => {
+        const cube = this.cubeTexture
+        if (!cube) return this
         this.use()
         getGlContext().copyTexture2DTo3D(
             texture,
-            this.cubeTexture,
+            cube,
             this.queueOffset % this.stackSizeWithError,
             this.width,
             this.height,
@@ -260,7 +264,7 @@ export class ShaderVideoModule {
         gl.uniform1i(gl.getUniformLocation(this.program, 'u_CFParamTexture_' + index), unit)
     }
 
-    initVertexBuffers(gl): number {
+    initVertexBuffers(gl: WebGL2RenderingContext): void {
         const vertices = this.verticesData
         const F_SIZE = vertices.BYTES_PER_ELEMENT
 
@@ -271,7 +275,7 @@ export class ShaderVideoModule {
             const vertexBuffer = this.vertexBuffer = gl.createBuffer()
             if (!vertexBuffer) {
                 console.log('Failed to create the buffer object ')
-                return -1
+                return
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
             gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW)
@@ -287,7 +291,7 @@ export class ShaderVideoModule {
         gl.enableVertexAttribArray(a_TexCoord)
     }
 
-    createRotationMatrix(ANGLE, tx, ty, tz) { // ? deprec
+    createRotationMatrix(ANGLE: number, tx: number, ty: number, tz: number): Float32Array { // ? deprec
         const xformMatrix = new Matrix4()
 
         xformMatrix.setTranslate(tx, ty, tz)
@@ -299,16 +303,18 @@ export class ShaderVideoModule {
     draw = () => {
         this.use()
         const gl = this.gl
-        getGlContext().bindTexture2DTarget(this.frameTexture as WebGLTexture, this.width, this.height)
+        const frame = this.frameTexture
+        if (!frame) return
+        getGlContext().bindTexture2DTarget(frame, this.width, this.height)
         gl.clear(gl.COLOR_BUFFER_BIT)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, this.verticesCount)
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     }
 
     updateImage(): WebGLTexture {
-        this.ensureFrameTexture()
+        const frame = this.ensureFrameTexture()
         this.draw()
-        return this.frameTexture as WebGLTexture
+        return frame
     }
 
     pushNewFrame(source: TexImageSource): ShaderVideoModule {
@@ -360,6 +366,7 @@ export class ShaderVideoModule {
         this.offset = value
         this.use()
         Object.keys(this.offset).forEach((key) => {
+            if (!isVideoOffsetKey(key)) return
             const u_CutOffset = this.gl.getUniformLocation(this.program, 'u_CutOffset_' + key)
             this.gl.uniform1f(u_CutOffset, this.offset[key])
         })
@@ -367,6 +374,7 @@ export class ShaderVideoModule {
     }
 
     updateOffset(name: string, value: number): ShaderVideoModule {
+        if (!isVideoOffsetKey(name)) return this
         this.offset = {...this.offset, [name]: value}
 
         if (this.gl) {
@@ -410,7 +418,8 @@ export class ShaderVideoModule {
 
     updateFuncParamsByType = {
         [FxyType.Parab]: () => {
-            const params = this.cutFuncParams as ParabParams
+            const params = this.cutFuncParams
+            if (!isParabParams(params)) return
             // coordHelper4.writeln('FxyType.Parab', ...Object.keys(params))
 
             const u_CFParamF0 = this.gl.getUniformLocation(this.program, 'u_CFParamF0')
@@ -426,7 +435,8 @@ export class ShaderVideoModule {
         },
         [FxyType.Sis2]: () => {
 
-            const params = this.cutFuncParams as Sis2Params
+            const params = this.cutFuncParams
+            if (!isSis2Params(params)) return
             // coordHelper4.writeln('FxyType.Sis2', ...Object.keys(params))
 
 
@@ -456,7 +466,8 @@ export class ShaderVideoModule {
         
         [FxyType.Sq]: () => {
 
-            const params = this.cutFuncParams as SqParams
+            const params = this.cutFuncParams
+            if (!isSqParams(params)) return
             // coordHelper4.writeln('FxyType.Sis2', ...Object.keys(params))
 
             const u_CFParamF0 = this.gl.getUniformLocation(this.program, 'u_CFParamF0')
@@ -472,7 +483,8 @@ export class ShaderVideoModule {
             this.gl.uniform1f(u_CFParamF4, params.end)
         },
         [FxyType.Array]: () => {
-            const params = this.cutFuncParams as FxyArrayParams
+            const params = this.cutFuncParams
+            if (!isFxyArrayParams(params)) return
 
             const typeParams = params.typeParams[params.type];
 
@@ -492,14 +504,15 @@ export class ShaderVideoModule {
             this.gl.uniform1iv(u_CFParamIV0, toInt32Array(typeParams.valuesArray))
 
         },
-        [ECFType.DEPTH]: (state: AppState) => {
-            const params = this.cutFuncParams as CfDepthParams
+        [ECFType.DEPTH]: (_state: AppState) => {
+            const params = this.cutFuncParams
+            if (!isDepthParams(params)) return
 
             (params.items.length > 4
                     ? params.items.slice(0, 4)
                     : params.items
             ).forEach((item, index) => {
-                const {component, patternId, id, zed, zd} = item
+                const {component, patternId, id: _id, zed, zd} = item
 
                 const buffer = patternsService.pattern[patternId]?.canvasService.buffer
 
@@ -537,12 +550,12 @@ export class ShaderVideoModule {
             this.updateCutFunctionType(type)
         }
         this.use()
-        this.updateFuncParamsByType[this.cutFunctionType](state)
+        this.updateFuncParamsByType[type](state)
 
         return this
     }
 
-    paramTextures: { texture, width, height }[] = []
+    paramTextures: { texture: WebGLTexture | null, width: number, height: number }[] = []
 
     private ensureFrameTexture = (): WebGLTexture => {
         const glc = getGlContext()
@@ -563,7 +576,7 @@ export class ShaderVideoModule {
         return this.frameTexture
     }
 
-    ensureParamTexture = (index, width, height) => {
+    ensureParamTexture = (index: number, width: number, height: number): void => {
         const glTextureIndex = 1 + index
         const gl = this.gl
         let paramTexture = this.paramTextures[index]
@@ -576,7 +589,7 @@ export class ShaderVideoModule {
             }
         }
 
-        gl.activeTexture(gl['TEXTURE' + glTextureIndex])
+        gl.activeTexture(gl.TEXTURE0 + glTextureIndex)
         gl.bindTexture(gl.TEXTURE_2D, paramTexture.texture)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)

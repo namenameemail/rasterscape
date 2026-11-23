@@ -2,16 +2,16 @@ import * as React from "react";
 import "./ButtonHotkeyKeyInput.scss";
 import {
     removeHotkey, setHotkeyKey, removeHotkeyKey, highlightHotkey, setHotkeyOnRelease,
-} from "store/hotkeys/actions";
+} from "../../../store/hotkeys/actions";
 import {useDispatch, useSelector} from "react-redux";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {KeyInput} from "../simple/KeyInput";
 import {memo, useCallback, useMemo} from "react";
 import {
-    createButtonHotkeyValueByPathSelector, createHotkeysKeysByPathSelector,
+    createHotkeysKeysByPathSelector,
     getHotkeysHighlight
 } from "../../../store/hotkeys/selectors";
-import {ButtonHotkeyValue, HotkeyControlType, HotkeyKeyValue} from "../../../store/hotkeys/types";
+import {HotkeyControlType, HotkeyKeyValue} from "../../../store/hotkeys/types";
 
 // keyboardjs.bindKeyCode('KeyA', () => {
 //     coordHelper.writeln('--------------------KeyA');
@@ -23,16 +23,16 @@ export interface ButtonHotkeyKeyInputProps extends WithTranslation {
     value: HotkeyKeyValue;
     controlType: HotkeyControlType
 
-    onBlur?(value: HotkeyKeyValue)
+    onBlur?(value: HotkeyKeyValue): void
 
-    onFocus?(value: HotkeyKeyValue)
+    onFocus?(value: HotkeyKeyValue): void
 
 
-    onMouseEnter?(e)
+    onMouseEnter?(e: React.MouseEvent): void
 
-    onMouseMove?(e)
+    onMouseMove?(e: React.MouseEvent): void
 
-    onMouseLeave?(e)
+    onMouseLeave?(e: React.MouseEvent): void
 
     autofocus?: boolean
     autoblur?: boolean
@@ -55,7 +55,7 @@ export const ButtonHotkeyKeyInputComponent: React.FC<ButtonHotkeyKeyInputProps> 
 
     const dispatch = useDispatch();
 
-    const handleChange = useCallback((index: number, key: string, code: string) => {
+    const handleChange = useCallback((index: number, key: string | null, code: string | null) => {
         dispatch(setHotkeyKey(path, index, key, code));
     }, [path]);
 
@@ -63,13 +63,13 @@ export const ButtonHotkeyKeyInputComponent: React.FC<ButtonHotkeyKeyInputProps> 
         dispatch(setHotkeyOnRelease(path, index, isOnRelease));
     }, [path]);
 
-    const handleFocus = useCallback((e, index, value) => {
+    const handleFocus = useCallback((_e: React.FocusEvent | undefined, index: number, _value: string | null | undefined) => {
         dispatch(highlightHotkey(path, index));
 
         onFocus?.(value);
     }, [path, onFocus, value]);
 
-    const handleBlur = useCallback((e, index) => {
+    const handleBlur = useCallback((_e: React.FocusEvent | undefined, index: number) => {
 
         dispatch(highlightHotkey(null, null));
 

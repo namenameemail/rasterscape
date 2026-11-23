@@ -1,28 +1,23 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "./depthChangeFunction.scss";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
-import {CycledToggle} from "../../_shared/buttons/simple/CycledToggle";
-import {Button} from "../../_shared/buttons/simple/Button";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState, useDispatch} from "../../../store";
 import {addDepthCfPattern, changeCFParams, removeDepthCfPattern} from "../../../store/changeFunctions/actions";
 import {PatternsSelect} from "../../PatternsSelect";
-import {HelpTooltip} from "../../tutorial/HelpTooltip";
-import {ChannelImageData} from "../../_shared/canvases/WebWorkerCanvas";
 import {CycledToggleHK} from "../../_shared/buttons/hotkeyed/CycledToggleHK";
+import {CycledToggleEventData} from "../../_shared/buttons/simple/CycledToggle";
 import {withTranslation, WithTranslation} from "react-i18next";
-import {ChangeFunctionState} from "../../../store/changeFunctions/types";
+import {ChangeFunctionState, ECFType} from "../../../store/changeFunctions/types";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
-import {ParamConfig} from "../../_shared/Params.types";
-import {bindChannelPreview, bindPreview, unbindPreview} from "../../../store/patterns/pattern/actions";
+import {bindChannelPreview, unbindPreview} from "../../../store/patterns/pattern/actions";
 import {useEffect} from "react";
-import {CfDepthParams} from "../../../store/changeFunctions/functions/depth";
-import {coordHelper5} from "../../Area/canvasPosition.servise";
+import {CfDepthParams, depthInitialParams, isDepthParams} from "../../../store/changeFunctions/functions/depth";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 
 export interface DepthCFStateProps {
     tutorial: boolean
-    params: any
+    params: CfDepthParams
     functionParams: ChangeFunctionState
     // patternsImageData: {
     //     [patternId: string]: ImageData
@@ -31,10 +26,10 @@ export interface DepthCFStateProps {
 }
 
 export interface DepthCFActionProps {
-    changeCFParams(name: string, params: any)
+    changeCFParams(name: string, params: CfDepthParams): void
 
-    addDepthCfPattern(name: string, patternId: string)
-    removeDepthCfPattern(name: string, index: number)
+    addDepthCfPattern(name: string, patternId: string): void
+    removeDepthCfPattern(name: string, index: number): void
 }
 
 export interface DepthCFOwnProps {
@@ -50,8 +45,7 @@ export interface DepthCFState {
 
 }
 
-const seRange = [0, 1] as [number, number];
-const seValueD = ValueD.VerticalLinear(100);
+const seRange: [number, number] = [0, 1];
 
 const componentsSelectItems = [
     {text: 'red', value: 0},
@@ -60,44 +54,35 @@ const componentsSelectItems = [
     {text: 'alpha', value: 3},
 ];
 
-const channelName = ['r', 'g', 'b', 'a'];
-
 export class DepthCFComponent extends React.PureComponent<DepthCFProps, DepthCFState> {
 
-    patternButtonRef;
+    patternButtonRef = React.createRef<HTMLButtonElement>();
 
-    constructor(props) {
-        super(props);
-        this.patternButtonRef = React.createRef();
-
-    }
-
-    handleParamChange = (index, name, value) => {
-        const items = this.props.params.items;
+    handleParamChange = (index: number, name: string, value: unknown) => {
+        const params = this.props.params
+        const current = params.items[index]
+        if (!current) return
+        if ((name !== 'zd' && name !== 'zed' && name !== 'component') || typeof value !== 'number') return
+        const items = params.items.slice()
         items[index] = {
-            ...items[index],
+            ...current,
             [name]: value
         };
-        this.props.changeCFParams(this.props.name, {...this.props.params, items})
+        this.props.changeCFParams(this.props.name, {...params, items})
     };
 
-    handleDeleteItem = (index) => {
+    handleDeleteItem = (index: number) => {
         this.props.removeDepthCfPattern(this.props.name, index);
     };
 
-    handleSelectPattern = (value, added, removed) => {
-        if (added || removed) {
-            this.props.addDepthCfPattern(this.props.name, added || removed)
-        }
-    };
-
-    channelsGetText = (item) => {
-        const {t} = this.props;
-        return t('cf.types.rgba.channel.' + item.text);
+    handleSelectPattern = (_value: string | string[] | null, added: string | null, removed: string | null) => {
+        const patternId = added || removed
+        if (!patternId) return
+        this.props.addDepthCfPattern(this.props.name, patternId)
     };
 
     render() {
-        const {params, name, t, functionParams} = this.props;
+        const {params, t, functionParams} = this.props;
 
         const {items} = params;
 
@@ -118,7 +103,7 @@ export class DepthCFComponent extends React.PureComponent<DepthCFProps, DepthCFS
                     />
                 </div>
 
-                {params.items.map((item, index) => (
+                {params.items.map((_item, index) => (
                     <DepthCFPatternItem
                         key={index}
                         index={index}
@@ -135,15 +120,16 @@ export class DepthCFComponent extends React.PureComponent<DepthCFProps, DepthCFS
 export interface DepthCFPatternItemProps extends WithTranslation {
     index: number
     onDelete: (index: number) => void
-    onParamChange: (index: number, name: string, value: any) => void
+    onParamChange: (index: number, name: string, value: unknown) => void
     functionParams: ChangeFunctionState
 }
 
 export const DepthCFPatternItem = withTranslation("common")((props: DepthCFPatternItemProps) => {
     const {t, onDelete, index, onParamChange, functionParams} = props;
-    const item = (functionParams.params as CfDepthParams).items[index];
+    if (!isDepthParams(functionParams.params)) return null
+    const item = functionParams.params.items[index];
+    if (!item) return null
     const name = functionParams.id;
-    const itemId = item.id;
 
     const previewId = name + '-' + item.patternId + '-' + item.id;
 
@@ -155,12 +141,13 @@ export const DepthCFPatternItem = withTranslation("common")((props: DepthCFPatte
         onDelete(index);
     }, [index, onDelete, previewId, item.patternId]);
 
-    const handleParamChange = React.useCallback((data) => {
-        const {value, name} = data;
-        onParamChange(index, name, value);
+    const handleParamChange = React.useCallback((data?: ButtonNumberEventData | CycledToggleEventData) => {
+        if (!data?.name) return
+        onParamChange(index, data.name, data.value);
     }, [index, onParamChange]);
 
-    const channelsGetText = React.useCallback((item) => {
+    const channelsGetText = React.useCallback((item?: {text?: unknown}) => {
+        if (typeof item?.text !== 'string') return ''
         return t('cf.types.rgba.channel.' + item.text);
     }, [t]);
 
@@ -225,16 +212,26 @@ export const DepthCFPatternItem = withTranslation("common")((props: DepthCFPatte
     );
 });
 
-const mapStateToProps: MapStateToProps<DepthCFStateProps, DepthCFOwnProps, AppState> = (state, {name}) => ({
+const emptyDepth = (name: string): ChangeFunctionState => ({
+    id: name,
+    number: 0,
+    type: ECFType.DEPTH,
+    params: depthInitialParams,
+})
+
+const mapStateToProps: MapStateToProps<DepthCFStateProps, DepthCFOwnProps, AppState> = (state, {name}) => {
+    const cf = state.changeFunctions.functions[name]
+    return {
     tutorial: state.tutorial.on,
-    functionParams: state.changeFunctions.functions[name],
-    params: state.changeFunctions.functions[name].params,
+    functionParams: cf ?? emptyDepth(name),
+    params: cf && isDepthParams(cf.params) ? cf.params : depthInitialParams,
     // patternsImageData: state.changeFunctions.functions[name].params.items.reduce((res, {patternId}) => {
     //     res[patternId] = state.patterns[patternId]?.current.imageData;
     //     return res;
     // }, {}),
     patternsCount: Object.keys(state.patterns).length,
-});
+    }
+};
 
 const mapDispatchToProps: MapDispatchToProps<DepthCFActionProps, DepthCFOwnProps> = {
     changeCFParams,

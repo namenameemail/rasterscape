@@ -95,14 +95,15 @@ export class LineSolid implements ToolService {
         const state = this.patternService.storeService.getState();
         const pattern = state.patterns[this.patternService.patternId];
         const {width, height} = pattern;
-        const {size, opacity, compositeOperation, cap, join, random} = state.line.params;
+        const {size, opacity, compositeOperation, cap, join, random, stamp} = state.line.params;
         const points = state.position.coordinates[0] ?? [];
         if (!points.length) return;
 
         const clipMask = this.patternService.selectionService.maskCanvas;
         const dest = bufferForDrawCanvas(this.patternService, brushEvent.canvas);
         const useGpu = !!dest;
-        const flatNow = !!pattern.config.repeating && pattern.repeating.params.type === ERepeatsType.FlatGrid;
+        const repeating = pattern.repeating
+        const flatNow = !!pattern.config.repeating && repeating?.params.type === ERepeatsType.FlatGrid;
 
         if (!this.draw) {
             this.draw = true;
@@ -124,18 +125,20 @@ export class LineSolid implements ToolService {
         }
 
         points.forEach(({x, y, id}) => {
-            if (!this.trails[id]) this.trails[id] = [];
-            this.trails[id].push({x, y});
-            if (!this.colors[id]) this.colors[id] = getRandomColor();
+            const pointId = id ?? 'undefined'
+            if (!this.trails[pointId]) this.trails[pointId] = [];
+            this.trails[pointId].push({x, y});
+            if (!this.colors[pointId]) this.colors[pointId] = getRandomColor();
         });
 
         const ref = points.find(({id}) => id === this.refId) ?? points[0];
-        this.refId = ref.id;
-        const ready = points.some(({id}) => this.trails[id].length >= 2);
+        const refId = ref.id ?? 'undefined'
+        this.refId = refId;
+        const ready = points.some(({id}) => this.trails[id ?? 'undefined'].length >= 2);
         if (!ready) return;
 
         if (size <= 0) {
-            if (useGpu && dest) {
+            if (useGpu && dest && !stamp) {
                 this.repeatDest = dest;
                 dest.beginRepeat();
                 dest.compositeStrokesGpu([], opacity, clipMask, compositeOperation);
@@ -149,18 +152,20 @@ export class LineSolid implements ToolService {
             this.painted = {};
         }
 
-        const lineCap = cap as CanvasLineCap;
-        const lineJoin = join as CanvasLineJoin;
         if (useGpu && dest) {
             const flatMesh = this.flat
-                ? buildStroke(this.trails[ref.id] ?? [], size, lineCap, lineJoin)
+                ? buildStroke(this.trails[refId] ?? [], size, cap, join)
                 : null;
-            const strokes: StrokeDraw[] = points.map(({x, y, id}) => ({
-                mesh: flatMesh ?? buildStroke(this.trails[id] ?? [], size, lineCap, lineJoin),
-                dx: this.flat ? x - ref.x : 0,
-                dy: this.flat ? y - ref.y : 0,
-                color: hexRgb(random === ELineRandomType.OnFrame ? getRandomColor() : this.colors[id]),
-            }));
+            const strokes: StrokeDraw[] = points.map(({x, y, id}) => {
+                const pointId = id ?? 'undefined'
+                const color = this.colors[pointId] ?? getRandomColor()
+                return {
+                    mesh: flatMesh ?? buildStroke(this.trails[pointId] ?? [], size, cap, join),
+                    dx: this.flat ? x - ref.x : 0,
+                    dy: this.flat ? y - ref.y : 0,
+                    color: hexRgb(random === ELineRandomType.OnFrame ? getRandomColor() : color),
+                }
+            });
             const mesh = strokes[0]?.mesh;
             profileDebug('draw', 'solidRepeats', {
                 flat: this.flat,
@@ -175,6 +180,10 @@ export class LineSolid implements ToolService {
                 target: dest === this.patternService.maskService.buffer ? 'mask' : 'canvas',
                 serial: dest.contentSerial,
             });
+            if (stamp) {
+                dest.compositeStrokesGpu(strokes, opacity, clipMask, compositeOperation, false);
+                return;
+            }
             this.repeatDest = dest;
             dest.beginRepeat();
             dest.compositeStrokesGpu(strokes, opacity, clipMask, compositeOperation);
@@ -183,44 +192,53 @@ export class LineSolid implements ToolService {
 
         if (this.flat) {
             this.ensureFlat(width, height, size);
-            const trail = this.trails[ref.id] ?? [];
-            this.painted[ref.id] = paintCoverage(
-                this.flatShape as HelperCanvas,
+            const shape = this.flatShape
+            if (!shape) return
+            const trail = this.trails[refId] ?? [];
+            this.painted[refId] = paintCoverage(
+                shape,
                 trail,
-                this.painted[ref.id] ?? 0,
+                this.painted[refId] ?? 0,
                 this.originX,
                 this.originY,
                 size,
-                lineCap,
-                lineJoin,
+                cap,
+                join,
             );
         } else {
             points.forEach(({id}) => {
-                if (!this.shapes[id]) this.shapes[id] = createCanvas(width, height);
-                this.painted[id] = paintCoverage(
-                    this.shapes[id],
-                    this.trails[id],
-                    this.painted[id] ?? 0,
+                const pointId = id ?? 'undefined'
+                if (!this.shapes[pointId]) this.shapes[pointId] = createCanvas(width, height);
+                this.painted[pointId] = paintCoverage(
+                    this.shapes[pointId],
+                    this.trails[pointId],
+                    this.painted[pointId] ?? 0,
                     0,
                     0,
                     size,
-                    lineCap,
-                    lineJoin,
+                    cap,
+                    join,
                 );
             });
         }
 
-        const copies: RepeatCopy[] = points.map(({x, y, id}) => ({
-            canvas: (this.flat ? this.flatShape : this.shapes[id])?.canvas as HTMLCanvasElement,
-            dx: this.flat ? x - ref.x : 0,
-            dy: this.flat ? y - ref.y : 0,
-            color: hexRgb(random === ELineRandomType.OnFrame ? getRandomColor() : this.colors[id]),
-            originX: this.flat ? this.originX : 0,
-            originY: this.flat ? this.originY : 0,
-        }));
+        const copies: RepeatCopy[] = [];
+        points.forEach(({x, y, id}) => {
+            const pointId = id ?? 'undefined'
+            const shape = this.flat ? this.flatShape : this.shapes[pointId]
+            if (!shape) return
+            const color = this.colors[pointId] ?? getRandomColor()
+            copies.push({
+                canvas: shape.canvas,
+                dx: this.flat ? x - ref.x : 0,
+                dy: this.flat ? y - ref.y : 0,
+                color: hexRgb(random === ELineRandomType.OnFrame ? getRandomColor() : color),
+                originX: this.flat ? this.originX : 0,
+                originY: this.flat ? this.originY : 0,
+            })
+        });
 
         if (!this.cpuBase) {
-            dest?.ensureCpu();
             this.cpuBase = createCanvas(width, height);
             this.cpuBase.context.drawImage(context.canvas, 0, 0);
         }
@@ -254,8 +272,10 @@ export class LineSolid implements ToolService {
 
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.globalAlpha = 1;
-        context.globalCompositeOperation = 'copy';
-        context.drawImage(this.cpuBase.canvas, 0, 0);
+        if (!stamp) {
+            context.globalCompositeOperation = 'copy';
+            context.drawImage(this.cpuBase.canvas, 0, 0);
+        }
         context.globalCompositeOperation = compositeOperation;
         context.globalAlpha = opacity;
         context.drawImage(masked.canvas, 0, 0);
@@ -264,7 +284,9 @@ export class LineSolid implements ToolService {
 
     private ensureFlat = (width: number, height: number, size: number) => {
         const pattern = this.patternService.storeService.getState().patterns[this.patternService.patternId];
-        const grid = pattern.repeating.params.typeParams[ERepeatsType.FlatGrid];
+        const repeating = pattern.repeating
+        if (!repeating) return
+        const grid = repeating.params.typeParams[ERepeatsType.FlatGrid];
         const pad = Math.ceil(Math.max(size, 1) * 16 + 8);
         const originX = -grid.xOut * (width / grid.xd) - pad;
         const originY = -grid.yOut * (height / grid.yd) - pad;

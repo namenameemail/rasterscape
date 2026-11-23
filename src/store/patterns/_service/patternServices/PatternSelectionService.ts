@@ -30,7 +30,7 @@ export class PatternSelectionService {
             const {width, height} = canvas;
             this.maskBuffer = ensureCanvas(this.maskBuffer, width, height);
             this.maskBuffer.context.fillStyle = 'black';
-            this.maskBuffer.context.fill(new Path2D(pathDataToString(segments)));
+            this.maskBuffer.context.fill(new Path2D(pathDataToString(segments) ?? ""));
 
             this.maskCanvas = this.maskBuffer.canvas;
             this.bBox = bBox;

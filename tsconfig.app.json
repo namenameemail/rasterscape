@@ -23,5 +23,17 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/App.test.tsx",
+    "src/Day9",
+    "src/components/Area/Draw/tools/brushForm.tsx",
+    "src/components/Area/Draw/tools/brushPattern.tsx",
+    "src/components/Area/Draw/tools/brushSelect.tsx",
+    "src/components/Area/Draw/tools/cursors.tsx",
+    "src/components/Area/Draw/tools/lineSolid.tsx",
+    "src/components/Area/Draw/tools/lineSolidPattern.tsx",
+    "src/components/Area/Draw/tools/lineTrailingPattern.tsx",
+    "src/store/patterns/_service/patternServices/PatternVideoService/EmccVideoModule_deprecated"
+  ]
 }

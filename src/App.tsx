@@ -6,7 +6,6 @@ import { store } from "./store";
 import { DebugOverlay } from "./components/Area/DebugOverlay";
 
 import "./store/language/translations";
-import { Day9 } from "./Day9/Day9";
 import "bbuutoonnss/dist/bbuutoonnss.css";
 
 const App: React.FC = () => (

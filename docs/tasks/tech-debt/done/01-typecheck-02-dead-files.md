@@ -1,0 +1,45 @@
+# 02. Мёртвые файлы убрать из проверки
+
+**Статус: закрыт** (2026-11-20).
+
+Группа из [оглавления typecheck](../01-typecheck/README.md). Цифры на 20 ноября 2026, команда `tsc -p tsconfig.app.json --noEmit`.
+
+## Сейчас
+
+224 ошибок в 13 файлах. Чаще всего: имени нет в области видимости (41), неиспользуемый импорт или переменная (39), параметр без типа (33), этим значением нельзя индексировать объект (26).
+
+Эти файлы шумят в typecheck, но чинить их по ошибке значит типизировать то, что уже решено убрать или починить в другом пункте.
+
+- `App.test.tsx` забирает [пункт 2](../01-findings.md#2-тест-пути-не-запускается).
+- `src/components/Area/Draw` забирает [пункт 5](../01-findings.md#5-вторая-система-рисования): живое рисование идёт через `PatternToolService`.
+- `src/Day9` и `EmccVideoModule_deprecated` забирает [пункт 8](../01-findings.md#8-мёртвые-зависимости-и-папки).
+
+| Ошибок | Файл |
+|-------:|------|
+| 41 | `src/App.test.tsx` |
+| 35 | `src/Day9/as/index.as.ts` |
+| 27 | `src/store/patterns/_service/patternServices/PatternVideoService/EmccVideoModule_deprecated/EmccVideoModule.ts` |
+| 25 | `src/components/Area/Draw/tools/lineTrailingPattern.tsx` |
+| 24 | `src/components/Area/Draw/tools/lineSolidPattern.tsx` |
+| 21 | `src/components/Area/Draw/tools/lineSolid.tsx` |
+| 14 | `src/components/Area/Draw/tools/cursors.tsx` |
+| 13 | `src/components/Area/Draw/tools/brushPattern.tsx` |
+| 12 | `src/components/Area/Draw/tools/brushSelect.tsx` |
+| 4 | `src/components/Area/Draw/tools/brushForm.tsx` |
+| 3 | `src/Day9/Day9.tsx` |
+| 3 | `src/components/Area/Draw/index.tsx` |
+| 2 | `src/components/Area/Draw/tools/types.ts` |
+
+## Сделать
+
+1. Типы в этих файлах не ставить.
+2. Пока пункты 2, 5 и 8 не удалили файлы, прописать пути в `exclude` у `tsconfig.app.json`.
+3. Когда файлы исчезнут из `src`, строки `exclude` убрать.
+
+`exclude` уже стоит на `App.test.tsx`, `src/Day9`, семь `Area/Draw/tools/*.tsx` и `EmccVideoModule_deprecated`. Из `App.tsx` убран импорт `Day9`: на экран он не попадал, без этого `exclude` папку не отпускает.
+
+`Area/index.tsx` рисует `Draw`. `Draw/index.tsx` импортирует `tools/types.ts`. Эти два файла проверка тянет вместе с областью, в них остаётся 5 ошибок (3 и 2). Их не исключать и типы сюда не ставить: оболочку убирает пункт 5.
+
+## Готово когда
+
+`tsc -p tsconfig.app.json --noEmit` не пишет `App.test.tsx`, `Day9`, отключённые `tools/*.tsx` и `EmccVideoModule_deprecated`. Кисть и линия на мониторе идут через `CanvasEventsService`. Оболочка `Draw` вокруг холста на месте, пока её не снимет пункт 5.

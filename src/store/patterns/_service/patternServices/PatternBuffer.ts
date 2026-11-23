@@ -279,6 +279,35 @@ export class PatternBuffer {
         this.afterGpuDraw();
     };
 
+    stampPolygonsGpu = (
+        stamps: StampDrawParams[],
+        sides: number,
+        kink: number,
+        radius: number,
+        opacity: number,
+        clipMask?: HTMLCanvasElement | null,
+        compositeOperation: ECompositeOperation = ECompositeOperation.SourceOver,
+    ): void => {
+        if (!stamps.length) return;
+        const dest = this.ensureGpu();
+        profileLogger.time('canvas.stampPolygonsGpu', () => {
+            getGlContext().stampPolygons(
+                dest,
+                this.canvas.width,
+                this.canvas.height,
+                false,
+                stamps,
+                sides,
+                kink,
+                radius,
+                opacity,
+                clipMask,
+                compositeOperation,
+            );
+        });
+        this.afterGpuDraw();
+    };
+
     compositeLayerGpu = (
         layer: HTMLCanvasElement,
         opacity = 1,
@@ -307,6 +336,7 @@ export class PatternBuffer {
         opacity = 1,
         clipMask?: HTMLCanvasElement | null,
         compositeOperation: ECompositeOperation = ECompositeOperation.SourceOver,
+        fromBase = true,
     ): void => {
         if (!strokes.length) {
             return;
@@ -315,7 +345,7 @@ export class PatternBuffer {
         const {width, height} = this.canvas;
         const glc = getGlContext();
         profileLogger.time('canvas.compositePatternStroke', () => {
-            if (this.repeatReady && this.repeatBase) {
+            if (fromBase && this.repeatReady && this.repeatBase) {
                 copyTexture2D(glc, this.repeatBase, dest, width, height);
             }
             glc.compositePatternStrokes(
@@ -376,13 +406,14 @@ export class PatternBuffer {
         opacity = 1,
         clipMask?: HTMLCanvasElement | null,
         compositeOperation: ECompositeOperation = ECompositeOperation.SourceOver,
+        fromBase = true,
     ): void => {
-        if (!this.repeatReady || !this.repeatBase) return;
+        if (fromBase && (!this.repeatReady || !this.repeatBase)) return;
         const dest = this.ensureGpu();
         const {width, height} = this.canvas;
         const glc = getGlContext();
         profileLogger.time('canvas.compositeStrokesGpu', () => {
-            copyTexture2D(glc, this.repeatBase as WebGLTexture, dest, width, height);
+            if (fromBase) copyTexture2D(glc, this.repeatBase as WebGLTexture, dest, width, height);
             const layer = glc.ensureLayer(width, height);
             drawStrokeLayer(glc, layer, width, height, strokes, opacity, clipMask);
             blendTextureOver(glc, dest, layer, width, height, false, false, compositeOperation, 1, true);

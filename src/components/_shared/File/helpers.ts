@@ -1,4 +1,4 @@
-export const readImageFile = (file) => {
+export const readImageFile = (file): Promise<HTMLImageElement> => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => {

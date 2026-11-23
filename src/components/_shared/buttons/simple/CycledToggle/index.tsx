@@ -2,8 +2,8 @@ import * as React from "react";
 import {Button, ButtonEventData, ButtonProps} from '../Button';
 import classNames from "classnames";
 
-export const defaultGetValue = ({value}) => value;
-export const defaultGetText = ({text}) => text;
+export const defaultGetValue = (item: any) => item?.value;
+export const defaultGetText = (item: any) => item?.text;
 
 export interface CycledToggleEventData extends ButtonEventData {
 
@@ -26,15 +26,15 @@ export interface CycledToggleProps extends ButtonProps {
     br?: number
     width?: number
 
-    onChange(data?: CycledToggleEventData)
+    onChange(data?: CycledToggleEventData): void
 
-    getValue?(item: any)
+    getValue?(item: any): any
 
-    getText?(item: any)
+    getText?(item: any): any
 }
 
 export interface CycledToggleImperativeHandlers {
-    click(e: any)
+    click(e?: any): void
 }
 
 export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, CycledToggleProps>((props, ref) => {
@@ -50,7 +50,7 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
         autoblur,
     } = props;
 
-    const [valueMap, setValueMap] = React.useState({});
+    const [valueMap, setValueMap] = React.useState<Record<string, any>>({});
 
     React.useImperativeHandle(ref, () => ({
         click: (e) => {
@@ -62,7 +62,7 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
     React.useEffect(() => {
         const {name, items, onChange, getValue = defaultGetValue, nullAble} = props;
 
-        setValueMap(items.reduce((res, item) => {
+        setValueMap(items.reduce((res: Record<string, any>, item) => {
             res[getValue(item)] = item;
             return res;
         }, {}));
@@ -77,13 +77,13 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
     }, []);
 
     React.useEffect(() => {
-        setValueMap(items.reduce((res, item) => {
+        setValueMap(items.reduce((res: Record<string, any>, item) => {
             res[getValue(item)] = item;
             return res;
         }, {}))
     }, [items, getValue]);
 
-    const handleClick = React.useCallback(({value, e}) => {
+    const handleClick = React.useCallback(({value, e}: {value?: any, e?: any}) => {
         const {name, items, onChange, getValue = defaultGetValue, nullAble} = props;
 
         const nextIndex = items.findIndex(item => getValue(item) === value) + 1;

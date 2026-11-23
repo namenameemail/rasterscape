@@ -26,9 +26,9 @@ export enum MessageType {
 }
 
 export type Scores = {
-    score
-    sign
-    rank
+    score: string | number
+    sign: string | number
+    rank: string | number
 }[];
 
 export interface UserChannelData {
@@ -102,4 +102,4 @@ export interface RoomValue {
     persistentMessagePart?: string
 }
 
-export type RoomState = FunctionState<RoomValue, RoomParams>;
+export type RoomState = FunctionState<RoomValue | null, RoomParams>;

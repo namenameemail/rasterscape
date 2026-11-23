@@ -2,12 +2,6 @@ import * as React from "react";
 import {AmplitudeComponentProps} from "./types";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {Translations} from "../../../../../store/language/helpers";
-import {
-    DrawCenterParams,
-    DrawParams,
-    DrawStretchParams,
-    DrawType
-} from "../../../../../store/changeFunctions/functions/wave";
 import {FxyArrayCoordinateParams, FxyArrayType} from "../../../../../store/changeFunctions/functions/fxy";
 
 export interface FxyArrayAmplitudeProps extends AmplitudeComponentProps, WithTranslation {
@@ -15,7 +9,7 @@ export interface FxyArrayAmplitudeProps extends AmplitudeComponentProps, WithTra
 }
 
 
-const getWidthAndLengthByType = {
+const getWidthAndLengthByType: Record<FxyArrayType, (params: FxyArrayCoordinateParams, changingStartValue?: number, range?: [number, number]) => {width: number, left: number}> = {
     [FxyArrayType.X]: (params: FxyArrayCoordinateParams) => {
 
         return {
@@ -38,11 +32,10 @@ export const FxyArrayAmplitudeComponent: React.FC<FxyArrayAmplitudeProps> = (pro
         params: arrayParams,
         changingStartValue,
         changeFunction,
-        changing,
-        buttonWidth
     } = props;
 
-    const {width, left} = getWidthAndLengthByType[arrayParams.type]?.(
+    const kind = arrayParams.type as FxyArrayType;
+    const {width, left} = getWidthAndLengthByType[kind]?.(
         arrayParams.typeParams[arrayParams.type],
         changingStartValue,
         range
@@ -55,7 +48,7 @@ export const FxyArrayAmplitudeComponent: React.FC<FxyArrayAmplitudeProps> = (pro
                 width: `${Math.max(width, 0) * 100}%`,
                 left: `${Math.max(left, 0) * 100}%`
             }}>
-            <span>{Translations.cf(t)(changeFunction)}</span>
+            <span>{Translations.cf(t)(changeFunction!)}</span>
         </div>
     );
 };

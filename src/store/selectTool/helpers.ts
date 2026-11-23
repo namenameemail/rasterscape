@@ -4,6 +4,7 @@ import {
 } from "../../components/Area/Selection";
 import {
     CurveValueName,
+    ECurveType,
     ESelectionMode, SelectToolParams
 } from "./types";
 import {EParamType, ParamConfig} from "../../components/_shared/Params.types";
@@ -26,9 +27,14 @@ export const getSelectToolParamsConfig = (params?: SelectToolParams) => {
             }
         });
 
-        if (Object.keys(CurveValueName).indexOf(params.curveType) !== -1) {
+        const curveType = params.curveType
+        if (
+            curveType === ECurveType.CurveBundle
+            || curveType === ECurveType.CurveCardinal
+            || curveType === ECurveType.CurveCatmullRom
+        ) {
             config = [...config, {
-                name: CurveValueName[params.curveType],
+                name: CurveValueName[curveType],
                 type: EParamType.Number,
                 props: {
                     range: [0, 1],

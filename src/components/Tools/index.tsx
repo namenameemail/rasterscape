@@ -11,6 +11,8 @@ import {reverseFullScreen} from "../../store/fullscreen";
 import classNames from "classnames";
 import "../../styles/tools.scss";
 import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
+import {ButtonEventData} from "../_shared/buttons/simple/Button";
+import {isEnum} from "./isEnum";
 
 export const ToolsParams = {
     [EToolType.Brush]: {component: Brush, type: EToolType.Brush},
@@ -23,9 +25,9 @@ export interface ToolsStateProps {
 }
 
 export interface ToolsActionProps {
-    setCurrentTool(tool: EToolType)
+    setCurrentTool(tool: EToolType): void
 
-    reverseFullScreen()
+    reverseFullScreen(): void
 }
 
 export interface ToolsOwnProps {
@@ -37,11 +39,12 @@ export interface ToolsProps extends ToolsStateProps, ToolsActionProps, ToolsOwnP
 }
 
 const ToolsComponent: React.FC<ToolsProps> = (props) => {
-    const {t, i18n, currentTool, setCurrentTool, reverseFullScreen, className} = props;
+    const {t, i18n: _i18n, currentTool, setCurrentTool, reverseFullScreen: _reverseFullScreen, className} = props;
 
     const ToolControls = ToolsParams[currentTool].component;
 
-    const handleToolClick = React.useCallback((data) => {
+    const handleToolClick = React.useCallback((data?: ButtonEventData) => {
+        if (!data || !isEnum(data.value, EToolType)) return
         setCurrentTool(ToolsParams[data.value].type)
     }, [setCurrentTool]);
 

@@ -1,8 +1,6 @@
 // VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO VIDEO
 
 import { FunctionState } from "../../../utils/patterns/function";
-import { ECFType } from "../../changeFunctions/types";
-import { ECompositeOperation } from "../../compositeOperations";
 import {
     EdgeMode,
     MirrorMode,
@@ -28,14 +26,16 @@ export interface VideoParams {
     cameraOn: boolean
     receivingOn: boolean
     updatingOn: boolean
-    changeFunctionId: string
+    changeFunctionId: string | null
     stackSize: number
     offset: VideoOffset
     cameraAxis: CameraAxis
     edgeMode: EdgeMode
     stackType: StackType
     mirrorMode: MirrorMode
-    device: MediaDeviceInfo
+    device: MediaDeviceInfo | null
+    depth?: number
+    cutOffset?: number
     sourceType: VideoSourceType
     sourcePatternId: string | null
     sourceFileName: string | null

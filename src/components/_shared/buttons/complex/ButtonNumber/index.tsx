@@ -1,6 +1,6 @@
 import * as React from "react";
 import classNames from "classnames";
-import {ButtonSelect, ButtonSelectProps, ButtonSelectEventData} from "../../simple/ButtonSelect";
+import {ButtonSelect, ButtonSelectImperativeHandlers, ButtonSelectProps, ButtonSelectEventData} from "../../simple/ButtonSelect";
 import {ChangeFunctionState, ECFType} from "../../../../../store/changeFunctions/types";
 import {LoopAmplitude} from "./LoopAmplitude";
 import {ParaboloidAmplitude, Sis2Amplitude} from "./ParaboloidAmplitude";
@@ -14,17 +14,24 @@ import {FxyArrayAmplitude} from "./FxyArrayAmplitude";
 
 const DEFAULT_WIDTH = 70;
 
-const dd = (x, y) => (-x + y) / Math.sqrt(2);
+type DragPoint = {
+    clientX: number
+    clientY: number
+    pageX: number
+    pageY: number
+    movementX: number
+    movementY: number
+    persist?: () => void
+}
+
+const dd = (x: number, y: number) => (-x + y) / Math.sqrt(2);
 export const ValueD = {
     VerticalLinear: (() => {
-        let prevD = 0;
         return (oneInPixels: number) => {
             return (oldValue: any, dx: number, dy: number) => {
                 const d = dd(dx, dy);
 
                 const k = Math.pow(Math.E, .005 * Math.abs(d));
-
-                prevD = d;
 
                 return oldValue - d / oneInPixels * k
             }
@@ -66,17 +73,17 @@ export interface ButtonNumberProps extends ButtonSelectProps {
 
     valueD?: ((oldValue: any, dx: number, dy: number) => any) | number
 
-    onChange?(data?: ButtonNumberEventData)
+    onChange?(data?: ButtonNumberEventData): void
 
-    onMouseDown?(data?: ButtonNumberEventData)
+    onMouseDown?(data?: ButtonNumberEventData): void
 
-    onMouseUp?(data?: ButtonNumberEventData)
+    onMouseUp?(data?: ButtonNumberEventData): void
 
-    onClick?(data?: ButtonNumberEventData)
+    onClick?(data?: ButtonNumberEventData): void
 
-    onPress?(data?: ButtonNumberEventData)
+    onPress?(data?: ButtonNumberEventData): void
 
-    onRelease?(data?: ButtonNumberEventData)
+    onRelease?(data?: ButtonNumberEventData): void
 
 
     changeFunction?: ChangeFunctionState
@@ -91,7 +98,7 @@ export interface ButtonNumberProps extends ButtonSelectProps {
 export interface ButtonNumberState {
     value?: any
     range: [number, number]
-    startPoint: [number, number]
+    startPoint: [number, number] | null
     startValue?: any
     pressed: boolean
     clicked: boolean
@@ -99,12 +106,12 @@ export interface ButtonNumberState {
 
 export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumberState> {
 
-    buttonRef;
-    canvasRef;
-    e;
-    pre;
+    buttonRef = React.createRef<ButtonSelectImperativeHandlers>();
+    canvasRef = React.createRef<HTMLCanvasElement>();
+    e: DragPoint | null = null;
+    pre: DragPoint | null = null;
 
-    constructor(props) {
+    constructor(props: ButtonNumberProps) {
         super(props);
 
         const {range, from, to} = props;
@@ -116,15 +123,12 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
             startValue: null,
             pressed: false,
             clicked: false,
-            range: range || [from, to],
+            range: range || [from, to] as [number, number],
         };
-
-        this.buttonRef = React.createRef();
-        this.canvasRef = React.createRef();
 
     }
 
-    shouldComponentUpdate(nextProps: ButtonNumberProps, nextState) {
+    shouldComponentUpdate(nextProps: ButtonNumberProps, nextState: ButtonNumberState) {
         return nextState.value !== this.state.value
             || !!nextState.startPoint || !!this.state.startPoint
             || nextProps.changingStartValue !== this.props.changingStartValue
@@ -137,25 +141,26 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
             || nextProps.getText !== this.props.getText;
     }
 
-    static getDerivedStateFromProps(nextProps: ButtonNumberProps, prevState) {
+    static getDerivedStateFromProps(nextProps: ButtonNumberProps, prevState: ButtonNumberState) {
         const {range, from, to} = nextProps;
+        const prev = prevState as ButtonNumberState & {from?: number, to?: number};
         return {
-            ...(!prevState.startPoint && nextProps.value !== prevState.value ? {
+            ...(!prev.startPoint && nextProps.value !== prev.value ? {
                 value: nextProps.value,
             } : {}),
-            ...((prevState.range !== range
-                || prevState.from !== from
-                || prevState.to !== to
+            ...((prev.range !== range
+                || prev.from !== from
+                || prev.to !== to
             ) ? {
-                range: range || [from, to],
+                range: range || [from, to] as [number, number],
             } : {}),
         };
     }
 
-    handleDown = data => {
+    handleDown = (data: ButtonSelectEventData) => {
         // coordHelper2.writeln('DOWN');
         if (!this.props.disablePointerLock) {
-            this.canvasRef.current.requestPointerLock();
+            this.canvasRef.current?.requestPointerLock();
         }
 
         if (this.state.startValue) {
@@ -187,13 +192,14 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         // coordHelper2.writeln('start', e.clientX, e.clientY);
     };
 
-    handleMove = e => {
+    handleMove = (e: MouseEvent) => {
 
-        this.pre = this.e;
+        const prev = this.e;
+        this.pre = prev;
         this.e = !this.props.disablePointerLock ? {
             ...e,
-            pageX: this.pre.pageX + e.movementX,
-            pageY: this.pre.pageY + e.movementY,
+            pageX: (prev as DragPoint).pageX + e.movementX,
+            pageY: (prev as DragPoint).pageY + e.movementY,
         } : e;
 
 
@@ -205,12 +211,12 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         this.setState({value});
     };
 
-    calculateOneStep = (value?) => {
+    calculateOneStep = (_value?: number) => {
         const {pres = 0} = this.props;
         return Math.pow(10, -pres);
     };
 
-    handleUp = (e?) => {
+    handleUp = (e?: DragPoint | null) => {
 
         e = e || this.pre;
         this.pre = null;
@@ -226,19 +232,11 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
 
 
         const {
-            changingStartValue,
-            onClick,
             onMouseUp,
-            onChange,
             name,
             selected,
-            width = DEFAULT_WIDTH,
-            precisionGain = 2,
-            range,
-            from,
-            to
         } = this.props;
-        const value = this.calcValue(e, true);
+        const value = this.calcValue(e as DragPoint, true);
 
 
         // const one = this.calculateOneStep(value);
@@ -277,7 +275,7 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
 
     };
 
-    handleLeave = e => {
+    handleLeave = (_e?: React.MouseEvent) => {
     };
 
     /**
@@ -285,7 +283,7 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
      BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY BY KEY
      * */
 
-    handlePress = (e: undefined | number, priority) => {
+    handlePress = (e?: any, priority?: boolean) => {
 
         if (this.props.hotkeyDisabled && !priority) {
             return;
@@ -309,7 +307,7 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         document.addEventListener("mousemove", this.handlePressed);
     };
 
-    handlePressed = e => {
+    handlePressed = (e: MouseEvent) => {
         if (!this.state.startPoint) {
             // redPoint1.set(e.clientX, e.clientY);
             this.setState({
@@ -325,7 +323,7 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         }
     };
 
-    handleRelease = (e?) => {
+    handleRelease = (e?: any) => {
         // coordHelper2.writeln('RELEASE');
 
         // redPoint1.hide();
@@ -350,24 +348,32 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
      CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC CALC
      */
 
-    calcValue = (e, locked?) => {
-        // console.log(this.state.startValue);
+    calcValue = (e: DragPoint, locked?: boolean) => {
         const {range, from, to, integer, pres} = this.props;
+        const startPoint = this.state.startPoint;
+        if (!startPoint) return this.state.value;
         let valueD = this.props.valueD;
+        let step: (oldValue: any, dx: number, dy: number) => any;
 
         if (!valueD) {
-            valueD = ValueD.VerticalLinear(Math.pow(10, pres))
+            step = ValueD.VerticalLinear(Math.pow(10, pres ?? 0))
         } else if (typeof valueD === 'number') {
-            valueD = ValueD.VerticalLinear(valueD);
+            step = ValueD.VerticalLinear(valueD);
+        } else {
+            step = valueD;
         }
         // valueD = ValueD.VerticalLinear(Math.pow(10, pres))
 
 
         // let nextValue = valueD(this.state.startValue, e.clientX - this.state.redPoint1[0], e.clientY - this.state.redPoint1[1]);
+        const low = (range ? range[0] : from) as number;
+        const high = (range ? range[1] : to) as number;
+        const preX = this.pre ? this.pre.pageX : undefined;
+        const preY = this.pre ? this.pre.pageY : undefined;
         let nextValue = !locked
-            ? valueD(this.state.startValue, e.clientX - this.state.startPoint[0], e.clientY - this.state.startPoint[1])
-            : valueD(this.state.startValue, e.movementX + this.pre?.pageX - this.state.startPoint[0], e.movementY + this.pre?.pageY - this.state.startPoint[1]);
-        nextValue = Math.min(Math.max(nextValue, range ? range?.[0] : from),  range ? range?.[1] : to);
+            ? step(this.state.startValue, e.clientX - startPoint[0], e.clientY - startPoint[1])
+            : step(this.state.startValue, e.movementX + (preX as number) - startPoint[0], e.movementY + (preY as number) - startPoint[1]);
+        nextValue = Math.min(Math.max(nextValue, low), high);
 
         if (integer) {
             nextValue = Math.round(nextValue);
@@ -389,17 +395,17 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         }
     }
 
-    getText = (value) => {
+    getText = (value: number) => {
         const {getText, pres} = this.props;
-        return (getText || (value => value.toFixed(pres)))(value);
+        return (getText || ((n: number) => n.toFixed(pres)))(value);
     };
 
     focus = () => {
-        this.buttonRef.current.focus();
+        this.buttonRef.current?.focus();
     };
 
-    controlKey = null;
-    handleKeyDown = (e) => {
+    controlKey: number | null = null;
+    handleKeyDown = (e: React.KeyboardEvent) => {
 
         // control
         if (e.keyCode === 32) {
@@ -434,7 +440,7 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         onChange?.({e, value, name, selected});
     };
     // constrol buttons up
-    handleKeyUp = (e) => {
+    handleKeyUp = (e: React.KeyboardEvent | KeyboardEvent) => {
         if (e.keyCode === this.controlKey) {
             e.preventDefault();
 
@@ -458,16 +464,16 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
             width = DEFAULT_WIDTH,
             className,
             text,
-            valueD,
-            setValueInChangingList,
-            deactivateValueChanging,
-            activateValueChanging,
-            toStartValue,
-            setStartValue,
-            onPress,
-            onRelease,
-            addHotkey,
-            precisionGain,
+            valueD: _valueD,
+            setValueInChangingList: _setValueInChangingList,
+            deactivateValueChanging: _deactivateValueChanging,
+            activateValueChanging: _activateValueChanging,
+            toStartValue: _toStartValue,
+            setStartValue: _setStartValue,
+            onPress: _onPress,
+            onRelease: _onRelease,
+            addHotkey: _addHotkey,
+            precisionGain: _precisionGain,
             getText,
             hotkeyDisabled,
             integer,
@@ -480,7 +486,8 @@ export class ButtonNumber extends React.Component<ButtonNumberProps, ButtonNumbe
         } = this.props;
         const {value = 0, startValue, startPoint, range} = this.state;
 
-        const Amplitude = amplitudeComponent[changeFunctionParams?.type || changeFunctionType];
+        const amplitudeKey = (changeFunctionParams?.type || changeFunctionType) as keyof typeof amplitudeComponent;
+        const Amplitude = amplitudeKey && amplitudeComponent[amplitudeKey];
 
         const amplitudeParams = changeFunctionParams?.type
             ? changeFunctionParams.typeParams[changeFunctionParams.type]

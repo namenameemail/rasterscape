@@ -1,43 +1,31 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../styles/sis2ChangeFunction.scss";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
-import {HelpTooltip} from "../../tutorial/HelpTooltip";
 import {FxyType, Sis2Params} from "../../../store/changeFunctions/functions/fxy";
 import {Sis2} from "../../_shared/canvases/WebWorkerCanvas";
 import {xySis2} from "../../../store/changeFunctions/functions/_helpers";
-import {SinHelp} from "../../tutorial/tooltips/SinHelp";
-import {ChangeFunctionState} from "../../../store/changeFunctions/types";
-import {FxyArrayTypeComponentPropsWithTranslation} from "./Array/types/types";
-import {FxyTypeComponentProps, FxyTypeComponentPropsWithTranslation} from "./types";
-
-export interface Sis2CFProps {
-    params: any
-
-    name: string
-    functionParams: ChangeFunctionState
-
-    onChange(value?: any, name?: string)
-
-}
+import {FxyTypeComponentProps} from "./types";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 
 export interface Sis2CFState {
 
 }
 
-const range = {
-    end: [0, 1] as [number, number],
-    XA: [-10, 10] as [number, number],
-    h: [-600, 600] as [number, number],
-    cosA: [0, 200] as [number, number],
-    xN: [0, 600] as [number, number],
-    xD: [1, 600] as [number, number],
-    yN: [0, 600] as [number, number],
-    yD: [1, 600] as [number, number],
-    xdd: [-600, 600] as [number, number],
-    ydd: [-600, 600] as [number, number],
+type Sis2Key = 'end' | 'XA' | 'h' | 'cosA' | 'xN' | 'xD' | 'yN' | 'yD' | 'xdd' | 'ydd'
+
+const range: Record<Sis2Key, [number, number]> = {
+    end: [0, 1],
+    XA: [-10, 10],
+    h: [-600, 600],
+    cosA: [0, 200],
+    xN: [0, 600],
+    xD: [1, 600],
+    yN: [0, 600],
+    yD: [1, 600],
+    xdd: [-600, 600],
+    ydd: [-600, 600],
 };
-const pres = {
+const pres: Record<Sis2Key, number> = {
     end: 2,
     XA: 2,
     h: 0,
@@ -49,30 +37,24 @@ const pres = {
     xdd: 0,
     ydd: 0,
 };
-const valueD = {
-    end: 50,
-    XA: 20,
-    h: 0.5,
-    cosA: 0.5,
-    xN: 0.5,
-    xD: 0.5,
-    yN: 0.5,
-    yD: 0.5,
-    xdd: 0.5,
-    ydd: 0.5,
-};
+const isSis2Key = (key: string): key is Sis2Key =>
+    key === 'end' || key === 'XA' || key === 'h' || key === 'cosA'
+    || key === 'xN' || key === 'xD' || key === 'yN' || key === 'yD'
+    || key === 'xdd' || key === 'ydd'
 
 export class Sis2CF extends React.PureComponent<FxyTypeComponentProps<Sis2Params>, Sis2CFState> {
 
-    handleParamChange = ({value, name}) => {
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (!isSis2Key(key)) return
 
-        const params = {
+        const params: Sis2Params = {
             ...this.props.params,
-            [name.split('.').reverse()[0]]: value,
+            [key]: data.value,
         };
 
-        // это чо за мап?
-        let map = [];
+        const map: number[][] = [];
         const f = xySis2(params);
         for (let y = 0; y < 300; y++) {
             map[y] = [];
@@ -80,14 +62,13 @@ export class Sis2CF extends React.PureComponent<FxyTypeComponentProps<Sis2Params
                 map[y][x] = f(x, y) / 300;
             }
         }
-        (params as any).map = map;
-        // это чо за мап?
+        params.map = map;
 
         this.props.onChange(params, this.props.name)
     };
 
-    leftCol = ['XA', 'h', 'cosA'];
-    rightCol = ['xN', 'yN', 'xD', 'yD', 'xdd', 'ydd'];
+    leftCol: Sis2Key[] = ['XA', 'h', 'cosA'];
+    rightCol: Sis2Key[] = ['xN', 'yN', 'xD', 'yD', 'xdd', 'ydd'];
 
     render() {
         const {params, name, functionParams} = this.props;

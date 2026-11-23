@@ -8,15 +8,33 @@ import {rotate} from "../../../utils/draw";
 import {RotationValue} from "../../../store/patterns/rotating/types";
 import {DemonstrationSubApp} from "./Demonstration";
 import _throttle from 'lodash/throttle';
-import {coordHelper, coordHelper3, coordHelper4, coordHelper5} from "../../Area/canvasPosition.servise";
+import {coordHelper} from "../../Area/canvasPosition.servise";
+
+export interface CanvasPoint {
+    offsetX: number
+    offsetY: number
+    pageX: number
+    pageY: number
+    movementX?: number
+    movementY?: number
+}
 
 export interface CanvasEvent {
-    e: MouseEvent
-    pre?: MouseEvent
+    e: CanvasPoint
+    pre?: CanvasPoint
     ctx: CanvasRenderingContext2D
     canvas: HTMLCanvasElement
     drawing?: boolean
     rotation?: RotationValue
+}
+
+const canvasStream = (canvas: HTMLCanvasElement): MediaStream | undefined => {
+    if (!('captureStream' in canvas)) return
+    const capture = canvas.captureStream
+    if (typeof capture !== 'function') return
+    const stream = capture.call(canvas, 25)
+    if (!(stream instanceof MediaStream)) return
+    return stream
 }
 
 export interface CanvasProps {
@@ -26,7 +44,7 @@ export interface CanvasProps {
     width?: number
     height?: number
     className?: string
-    style?: any
+    style?: React.CSSProperties
 
     children?: React.ReactNode
 
@@ -38,57 +56,57 @@ export interface CanvasProps {
 
     throttle?: boolean
 
-    onDown?(e: CanvasEvent)
+    onDown?(e: CanvasEvent): void
 
-    onUp?(e: CanvasEvent)
+    onUp?(e: CanvasEvent): void
 
-    onDraw?(e: CanvasEvent)
+    onDraw?(e: CanvasEvent): void
 
-    onClick?(e: CanvasEvent)
+    onClick?(e: CanvasEvent): void
 
-    onMove?(e: CanvasEvent)
+    onMove?(e: CanvasEvent): void
 
-    downProcess?(e: CanvasEvent)
+    downProcess?(e: CanvasEvent): void
 
-    releaseProcess?(e: CanvasEvent)
+    releaseProcess?(e: CanvasEvent): void
 
-    onChange?(imageData?: ImageData)
+    onChange?(imageData?: ImageData): void
 
-    onLeave?(e?)
-    onEnter?(e?)
+    onLeave?(e?: MouseEvent): void
+    onEnter?(e?: MouseEvent): void
 
-    onEnterDraw?(e?)
+    onEnterDraw?(e?: React.MouseEvent): void
 
-    onLeaveDraw?(e?)
+    onLeaveDraw?(e?: MouseEvent | React.MouseEvent): void
 
     demonstration?: boolean
 
-    onDemonstrationUnload?()
+    onDemonstrationUnload?(): void
 }
 
 export interface CanvasState {
     drawing: boolean
-    startEvent: any
+    startEvent: MouseEvent | null
     modalWindowOpen: boolean
     mouseInsideCanvas: boolean
 }
 
 export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
 
-    canvasRef;
-    videoRef;
-    ctx;
+    canvasRef = React.createRef<HTMLCanvasElement>();
+    videoRef = React.createRef<HTMLVideoElement>();
+    ctx: CanvasRenderingContext2D | null = null;
 
-    e;
-    pre;
-    canvasE;
-    canvasPrE;
+    e: CanvasPoint | null = null;
+    pre: CanvasPoint | null = null;
+    canvasE: CanvasPoint | null = null;
+    canvasPrE: CanvasPoint | null = null;
 
-    requestID;
+    requestID: number | null = null;
 
-    modalWindow;
+    modalWindow: Window | null = null;
 
-    constructor(props) {
+    constructor(props: CanvasProps) {
         super(props);
 
         this.state = {
@@ -97,26 +115,23 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
             modalWindowOpen: false,
             mouseInsideCanvas: false,
         };
-
-        this.canvasRef = React.createRef();
-        this.videoRef = React.createRef();
-        this.ctx = null;
-        this.pre = null;
-        this.canvasPrE = null;
     }
 
     openModal = () => {
         const {width, height, name, onDemonstrationUnload} = this.props;
 
-        this.modalWindow = window.open(``, name, `width=${width},height=${height}`);
-        this.modalWindow.onbeforeunload = onDemonstrationUnload;
+        const modal = window.open(``, name ?? '', `width=${width},height=${height}`);
+        const canvas = this.canvasRef.current
+        if (!modal || !canvas) return
+        const stream = canvasStream(canvas)
+        if (!stream || !name) return
+        this.modalWindow = modal
+        modal.onbeforeunload = onDemonstrationUnload ?? null;
 
-        this.modalWindow.document.body.style = 'margin: 0';
+        modal.document.body.style.margin = '0';
 
-        const div = this.modalWindow.document.createElement('div');
-        this.modalWindow.document.body.appendChild(div);
-
-        const stream = this.canvasRef.current.captureStream(25);
+        const div = modal.document.createElement('div');
+        modal.document.body.appendChild(div);
 
         ReactDOM.render(<DemonstrationSubApp name={name} stream={stream}/>, div);
 
@@ -135,14 +150,19 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
 
     receiveImageData = () => {
         if (this.props.value instanceof ImageData) {
-            this.ctx = this.canvasRef.current.getContext("2d");
+            const canvas = this.canvasRef.current
+            if (!canvas) return
+            this.ctx = canvas.getContext("2d");
+            if (!this.ctx) return
 
-            const imgD = this.props.value.width !== this.props.width || this.props.value.height !== this.props.height
-                ? resizeImageData(this.props.value, this.props.width, this.props.height)
+            const width = this.props.width
+            const height = this.props.height
+            const imgD = typeof width === 'number' && typeof height === 'number'
+                && (this.props.value.width !== width || this.props.value.height !== height)
+                ? resizeImageData(this.props.value, width, height)
                 : this.props.value;
 
             this.ctx.putImageData(imgD, 0, 0);
-            this.modalWindow?.canvas?.getContext("2d").putImageData(imgD, 0, 0);
         }
     };
 
@@ -159,27 +179,31 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
     };
 
     componentDidMount() {
-        this.ctx = this.canvasRef.current.getContext("2d");
+        const canvas = this.canvasRef.current
+        if (!canvas) return
+        this.ctx = canvas.getContext("2d");
 
-        this.canvasRef.current.addEventListener("mousedown", this.mouseDownHandler);
-        this.canvasRef.current.addEventListener("mousemove", this.mouseMoveHandler);
-        this.canvasRef.current.addEventListener("mouseenter", this.mouseEnterHandler);
-        this.canvasRef.current.addEventListener("mouseleave", this.mouseLeaveHandler);
+        canvas.addEventListener("mousedown", this.mouseDownHandler);
+        canvas.addEventListener("mousemove", this.mouseMoveHandler);
+        canvas.addEventListener("mouseenter", this.mouseEnterHandler);
+        canvas.addEventListener("mouseleave", this.mouseLeaveHandler);
 
-        this.canvasRef.current.addEventListener("touchstart", this.mouseDownHandler);
-        this.canvasRef.current.addEventListener("touchmove", this.mouseMoveHandler);
+        canvas.addEventListener("touchstart", this.mouseDownHandler);
+        canvas.addEventListener("touchmove", this.mouseMoveHandler);
 
         this.receiveImageData();
     }
 
     componentWillUnmount() {
-        this.canvasRef.current.removeEventListener("mousedown", this.mouseDownHandler);
-        this.canvasRef.current.removeEventListener("mousemove", this.mouseMoveHandler);
-        this.canvasRef.current.removeEventListener("mouseenter", this.mouseEnterHandler);
-        this.canvasRef.current.removeEventListener("mouseleave", this.mouseLeaveHandler);
+        const canvas = this.canvasRef.current
+        if (!canvas) return
+        canvas.removeEventListener("mousedown", this.mouseDownHandler);
+        canvas.removeEventListener("mousemove", this.mouseMoveHandler);
+        canvas.removeEventListener("mouseenter", this.mouseEnterHandler);
+        canvas.removeEventListener("mouseleave", this.mouseLeaveHandler);
 
-        this.canvasRef.current.removeEventListener("touchstart", this.mouseDownHandler);
-        this.canvasRef.current.removeEventListener("touchmove", this.mouseMoveHandler);
+        canvas.removeEventListener("touchstart", this.mouseDownHandler);
+        canvas.removeEventListener("touchmove", this.mouseMoveHandler);
 
         this.modalWindow?.close();
     }
@@ -214,11 +238,16 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
      DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
      * */
 
-    private mouseDownHandler = e => {
+    private mouseDownHandler = (e: MouseEvent | TouchEvent) => {
         e.preventDefault(); // начал делать хендлеры тач ивентов
 
+        if (!(e instanceof MouseEvent)) return
+        const canvas = this.canvasRef.current
+        const ctx = this.ctx
+        if (!canvas || !ctx) return
+
         if (this.props.pointerLock) {
-            this.canvasRef.current.requestPointerLock();
+            canvas.requestPointerLock();
         }
 
         // coordHelper2.setText('');
@@ -239,8 +268,8 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
 
         const event: CanvasEvent = {
             e,
-            ctx: this.ctx,
-            canvas: this.canvasRef.current,
+            ctx,
+            canvas,
             drawing: true,
             rotation: this.props.rotation
         };
@@ -269,46 +298,48 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
      CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE
      * */
 
+    pointEvent = (e: CanvasPoint, pre: CanvasPoint | null, drawing?: boolean): CanvasEvent | undefined => {
+        const canvas = this.canvasRef.current
+        if (!this.ctx || !canvas) return
+        return {
+            e,
+            pre: pre ?? undefined,
+            ctx: this.ctx,
+            canvas,
+            drawing,
+            rotation: this.props.rotation,
+        }
+    };
+
     draw = () => {
         const e = this.canvasE;
-        const pre = this.canvasPrE;
-        // coordHelper2.writeln('draw', e?.offsetX, e?.offsetY);
-
-        const {onDraw} = this.props;
-        onDraw && onDraw({
-            e,
-            pre,
-            ctx: this.ctx,
-            canvas: this.canvasRef.current,
-            drawing: true,
-            rotation: this.props.rotation
-        });
+        if (!e) return
+        const event = this.pointEvent(e, this.canvasPrE, true)
+        if (!event) return
+        this.props.onDraw?.(event);
     };
 
     move = (canvas?: boolean) => {
-        // для draw и move
         const e = canvas ? this.canvasE : this.e;
+        if (!e) return
         const pre = canvas ? this.canvasPrE : this.pre;
-
-        const {onMove} = this.props;
-        onMove && onMove({
-            e,
-            pre,
-            ctx: this.ctx,
-            canvas: this.canvasRef.current,
-            drawing: this.state.drawing,
-        });
+        const event = this.pointEvent(e, pre, this.state.drawing)
+        if (!event) return
+        this.props.onMove?.(event);
     };
 
-    equalEvents = (e1, e2) => {
+    equalEvents = (e1?: CanvasPoint | null, e2?: CanvasPoint | null) => {
         return e1?.offsetY === e2?.offsetY && e1?.offsetX === e2?.offsetX
     };
 
     onFrame = () => {
         // coordHelper2.writeln('frame');
 
+        if (!this.e) return
         const canvasPrE = this.canvasPrE;
-        const canvasE = this.canvasE = this.getCanvasRelatedEvent(this.e);
+        const canvasE = this.getCanvasRelatedEvent(this.e);
+        if (!canvasE) return
+        this.canvasE = canvasE;
 
         // this.state.drawing && - не нужно но по сути так
         this.move(true);
@@ -324,10 +355,12 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
 
     };
 
-    getCanvasRelatedEvent = (e) => {
-        const offset = getOffset(this.canvasRef.current);
-
-        if (!offset) return;
+    getCanvasRelatedEvent = (e: CanvasPoint): CanvasPoint | undefined => {
+        const canvas = this.canvasRef.current
+        const width = this.props.width
+        const height = this.props.height
+        if (!canvas || typeof width !== 'number' || typeof height !== 'number') return
+        const offset = getOffset(canvas);
 
         const {top, left, box} = offset;
         const canvasCenter = {
@@ -344,8 +377,8 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
 
         return {
             ...e,
-            offsetX: rotatedE.x - canvasCenter.x + this.props.width / 2,
-            offsetY: rotatedE.y - canvasCenter.y + this.props.height / 2,
+            offsetX: rotatedE.x - canvasCenter.x + width / 2,
+            offsetY: rotatedE.y - canvasCenter.y + height / 2,
         };
     };
 
@@ -355,7 +388,7 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
         if (this.requestID) return;
 
         let prevT = 0;
-        const changing = (time) => {
+        const changing = (time: number) => {
 
             // DRAW SPEED
             coordHelper.setText(time - prevT);
@@ -381,7 +414,8 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
      * */
 
 
-    private mouseMoveHandler = e => {
+    private mouseMoveHandler = (e: MouseEvent | TouchEvent) => {
+        if (!(e instanceof MouseEvent)) return
 
         if (!this.state.drawing) {
 
@@ -394,15 +428,22 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
         }
     };
 
-    mouseDragHandler = (e) => {
+    mouseDragHandler = (e: MouseEvent | TouchEvent) => {
+        if (!(e instanceof MouseEvent)) return
 
         if (this.state.drawing) {
-            this.pre = this.e;
-            this.e = this.props.pointerLock ? {
-                ...e,
-                pageX: this.pre.pageX + e.movementX,
-                pageY: this.pre.pageY + e.movementY,
-            } : e;
+            const pre = this.e;
+            this.pre = pre;
+            if (this.props.pointerLock) {
+                if (!pre) return
+                this.e = {
+                    ...e,
+                    pageX: pre.pageX + e.movementX,
+                    pageY: pre.pageY + e.movementY,
+                }
+            } else {
+                this.e = e
+            }
 
             // если водим при нажатии
             // в этом случае onMove срабатывает в анимации
@@ -421,7 +462,8 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
      * */
 
 
-    private mouseUpHandler = e => {
+    private mouseUpHandler = (e: MouseEvent | TouchEvent) => {
+        if (!(e instanceof MouseEvent)) return
 
         document.removeEventListener("mouseup", this.mouseUpHandler);
         document.removeEventListener("mousemove", this.mouseDragHandler);
@@ -432,14 +474,9 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
         if (this.props.pointerLock) {
             document.exitPointerLock();
 
-            const {onMove} = this.props;
-            onMove?.({
-                e: this.state.startEvent,
-                pre: e,
-                ctx: this.ctx,
-                canvas: this.canvasRef.current,
-                drawing: this.state.drawing,
-            });
+            const startEvent = this.state.startEvent
+            const event = startEvent && this.pointEvent(startEvent, e, this.state.drawing)
+            event && this.props.onMove?.(event);
         }
 
         this.stop();
@@ -450,28 +487,15 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
             // this.canvasE = null;
             this.pre = null;
             this.e = null;
-            const {onChange} = this.props;
+            const canvas = this.canvasRef.current
+            if (canvas) {
+                this.props.onChange?.(canvasToImageData(canvas) ?? undefined);
+            }
 
-            const imageData = canvasToImageData(this.canvasRef.current);
+            const event = this.pointEvent(e, null, false)
 
-            const res = imageData;
-
-            onChange && onChange(res);
-
-            const event = {
-                e,
-                ctx: this.ctx,
-                canvas: this.canvasRef.current,
-                drawing: false
-            };
-
-            const {onUp} = this.props;
-
-            onUp && onUp(event);
-
-            const {releaseProcess} = this.props;
-
-            releaseProcess && releaseProcess(event);
+            event && this.props.onUp?.(event);
+            event && this.props.releaseProcess?.(event);
 
 
             if (!this.state.mouseInsideCanvas) {
@@ -487,21 +511,21 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
      LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER
      * */
 
-    mouseEnterHandler = (e) => {
+    mouseEnterHandler = (e: MouseEvent) => {
 
         const {onEnter} = this.props;
 
         onEnter?.(e);
     };
 
-    mouseLeaveHandler = (e) => {
+    mouseLeaveHandler = (e: MouseEvent) => {
 
         const {onLeave} = this.props;
 
         onLeave?.(e);
     };
 
-    wrapperEnterHandler = (e) => {
+    wrapperEnterHandler = (e: React.MouseEvent) => {
         console.log('enter');
 
         this.setState({mouseInsideCanvas: true});
@@ -514,7 +538,7 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
         }
     };
 
-    wrapperLeaveHandler = (e) => {
+    wrapperLeaveHandler = (e: React.MouseEvent) => {
         this.setState({mouseInsideCanvas: false});
 
         if (!this.state.drawing) {
@@ -524,12 +548,15 @@ export class Canvas extends React.PureComponent<CanvasProps, CanvasState> {
         }
     };
 
-    getImageData = (): ImageData => {
-        return this.ctx.getImageData(0, 0, this.props.width, this.props.height);
+    getImageData = (): ImageData | undefined => {
+        const width = this.props.width
+        const height = this.props.height
+        if (!this.ctx || typeof width !== 'number' || typeof height !== 'number') return
+        return this.ctx.getImageData(0, 0, width, height);
     };
 
     setImageData = (value: ImageData) => {
-        return this.ctx.putImageData(value, 0, 0);
+        this.ctx?.putImageData(value, 0, 0);
     };
 
 

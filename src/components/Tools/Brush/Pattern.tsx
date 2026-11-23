@@ -3,19 +3,22 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import {setPatternBrushParams} from "../../../store/brush/actions";
 import {BrushPatternParams, EBrushType} from "../../../store/brush/types";
+import {ECompositeOperation} from "../../../store/compositeOperations";
+import {isEnum} from "../isEnum";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {SelectDrop} from "../../_shared/buttons/complex/SelectDrop";
 import {compositeOperationSelectItems} from "../../../store/compositeOperations";
 import {PatternsSelect} from "../../PatternsSelect";
 import {WithTranslation, withTranslation} from "react-i18next";
-import {ValueD} from "../../_shared/buttons/complex/ButtonNumber";
+import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
+import {SelectButtonsEventData} from "../../_shared/buttons/complex/SelectButtons";
 
 export interface PatternBrushStateProps {
     params: BrushPatternParams
 }
 
 export interface PatternBrushActionProps {
-    setPatternBrushParams: typeof setPatternBrushParams
+    setPatternBrushParams(params: Partial<BrushPatternParams>): void
 }
 
 export interface PatternBrushOwnProps {
@@ -26,51 +29,46 @@ export interface PatternBrushProps extends PatternBrushStateProps, PatternBrushA
 
 }
 
-const sizeRange = [0, 200] as [number, number];
-const sizeValueD = ValueD.VerticalLinear(0.5);
+const patternSizeRange: [number, number] = [0, 5];
 
-const patternSizeRange = [0, 5] as [number, number];
-const patternSizeValueD = ValueD.VerticalLinear(125);
+const opacityRange: [number, number] = [0, 1];
 
-const opacityRange = [0, 1] as [number, number];
-const opacityValueD = ValueD.VerticalLinear(100);
-
-const opacityValueText = value => value.toFixed(2);
-const patternSizeValueText = value => (value * 100).toFixed(0) + '%';
+const opacityValueText = (value: any) => value.toFixed(2);
+const patternSizeValueText = (value: any) => (value * 100).toFixed(0) + '%';
 
 const PatternBrushComponent: React.FC<PatternBrushProps> = (props) => {
 
     const {params, t, setPatternBrushParams} = props;
 
-    const handleSizeChange = React.useCallback(({value}) => {
-        setPatternBrushParams({
-            size: value
-        })
-    }, [setPatternBrushParams]);
-
-    const handlePatternChange = React.useCallback((patternId) => {
+    const handlePatternChange = React.useCallback((pattern: string | string[], added?: string) => {
+        const patternId = typeof pattern === 'string' ? pattern : added
+        if (typeof patternId !== 'string') return
         setPatternBrushParams({patternId});
     }, [setPatternBrushParams]);
 
-    const handleCompositeChange = React.useCallback(({value}) => {
+    const handleCompositeChange = React.useCallback((data?: SelectButtonsEventData) => {
+        if (!data || !isEnum(data.value, ECompositeOperation)) return
         setPatternBrushParams({
-            compositeOperation: value
+            compositeOperation: data.value
         })
     }, [setPatternBrushParams]);
 
-    const handleOpacityChange = React.useCallback(({value}) => {
+    const handleOpacityChange = React.useCallback((data?: ButtonNumberEventData) => {
+        if (!data || typeof data.value !== 'number') return
         setPatternBrushParams({
-            opacity: value
+            opacity: data.value
         })
     }, [setPatternBrushParams]);
 
-    const handleParamChange = React.useCallback(({value, name}) => {
-        setPatternBrushParams({
-            [name]: value
-        })
+    const handleParamChange = React.useCallback((data?: ButtonNumberEventData) => {
+        if (!data || data.name !== 'size' || typeof data.value !== 'number') return
+        setPatternBrushParams({size: data.value})
     }, [setPatternBrushParams]);
 
-    const compositeOperationText = React.useMemo(() => ({value}) => t('brush.compositeOperations.' + value), [t])
+    const compositeOperationText = React.useMemo(() => (item: any) => {
+        const {value} = item;
+        return t('brush.compositeOperations.' + value)
+    }, [t])
 
     return (
         <>

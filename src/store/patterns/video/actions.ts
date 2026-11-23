@@ -1,10 +1,11 @@
 import { PatternAction } from "../pattern/types";
 import { VideoParams, VideoSourceType, VolumeBackground } from "./types";
-import { getVideoState } from "./helpers";
+import { getVideoState, isVideoOffsetKey } from "./helpers";
 import { AppState, patternsService } from "../../index";
 import 'p5/lib/addons/p5.dom';
 import { updateImage } from "../pattern/actions";
-import { ThunkAction } from "redux-thunk";
+import { Action } from "redux";
+import { ThunkDispatch } from "redux-thunk";
 import { EVideoAction } from "./consts";
 import { addCfToPatternDependency, removeCfToPatternDependency } from "../../dependencies";
 import {
@@ -22,8 +23,10 @@ export interface SetVideoParamsAction extends PatternAction {
 
 export interface SetVideoParamAction extends PatternAction {
     paramName: string
-    value: any
+    value: unknown
 }
+
+type AppDispatch = ThunkDispatch<AppState, undefined, Action>
 
 export type SetDeviceAction = PatternAction & { device: MediaDeviceInfo };
 export type SetEdgeModeAction = PatternAction & { value: EdgeMode };
@@ -43,7 +46,7 @@ export type SetVideoVolumeViewAction = PatternAction & { value: boolean };
 export type SetVideoVolumeGhostAction = PatternAction & { value: number };
 export type SetVideoVolumeBackgroundAction = PatternAction & { value: VolumeBackground };
 
-export const setDevice = (id: string, device: MediaDeviceInfo) => (dispatch, getState: () => AppState) => {
+export const setDevice = (id: string, device: MediaDeviceInfo) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_DEVICE,
         id,
@@ -52,11 +55,12 @@ export const setDevice = (id: string, device: MediaDeviceInfo) => (dispatch, get
     patternsService.pattern[id].videoService.setDevice(device);
 };
 
-export const startCamera = (id: string) => (dispatch, getState: () => AppState) => {
+export const startCamera = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
 
     dispatch({ type: EVideoAction.START_CAMERA, id });
 
     const pattern = getState().patterns[id];
+    if (!pattern?.video) return
 
     patternsService.pattern[id].videoService
         .initCamera({
@@ -67,7 +71,7 @@ export const startCamera = (id: string) => (dispatch, getState: () => AppState) 
         .startCamera();
 };
 
-export const stopCamera = (id: string) => (dispatch, getState: () => AppState) => {
+export const stopCamera = (id: string) => (dispatch: AppDispatch, _getState: () => AppState) => {
 
     dispatch({ type: EVideoAction.STOP_CAMERA, id });
     patternsService.pattern[id].videoService.stopCamera();
@@ -85,8 +89,10 @@ const syncVideoCook = (state: AppState, id: string) => {
     )
 }
 
-const ensureVideoReady = async (dispatch, getState: () => AppState, patternId: string) => {
+const ensureVideoReady = async (dispatch: AppDispatch, getState: () => AppState, patternId: string) => {
     const pattern = getState().patterns[patternId]
+    const params = pattern?.video?.params
+    if (!pattern || !params) return
     const patternService = patternsService.pattern[patternId]
     const {
         edgeMode,
@@ -100,7 +106,7 @@ const ensureVideoReady = async (dispatch, getState: () => AppState, patternId: s
         filePlaying,
         sourceFileName,
         changeFunctionId,
-    } = pattern?.video?.params || {}
+    } = params
 
     profileDebug('video', 'file.action.ensure', {
         patternId,
@@ -130,9 +136,9 @@ const ensureVideoReady = async (dispatch, getState: () => AppState, patternId: s
             mirrorMode,
             offset,
         }))
-        .setSourceType(sourceType ?? getVideoState().params.sourceType)
-        .setSourcePatternId(sourcePatternId ?? getVideoState().params.sourcePatternId)
-        .setChangeFunction(changeFunctionId ?? null)
+        .setSourceType(sourceType)
+        .setSourcePatternId(sourcePatternId)
+        .setChangeFunction(changeFunctionId)
 
     if (changeFunctionId) {
         dispatch(addCfToPatternDependency(changeFunctionId, patternId))
@@ -153,7 +159,7 @@ const ensureVideoReady = async (dispatch, getState: () => AppState, patternId: s
     }
 }
 
-const teardownVideo = (dispatch, getState: () => AppState, id: string) => {
+const teardownVideo = (dispatch: AppDispatch, getState: () => AppState, id: string) => {
     const pattern = getState().patterns[id]
     profileDebug('video', 'file.action.teardown', {
         id,
@@ -173,7 +179,7 @@ const teardownVideo = (dispatch, getState: () => AppState, id: string) => {
     syncVideoCook(getState(), id)
 }
 
-export const start = (patternId: string) => async (dispatch, getState: () => AppState) => {
+export const start = (patternId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[patternId]
     const patternService = patternsService.pattern[patternId]
 
@@ -188,7 +194,7 @@ export const start = (patternId: string) => async (dispatch, getState: () => App
     syncVideoCook(getState(), patternId)
 }
 
-export const stop = (id: string) => (dispatch, getState: () => AppState) => {
+export const stop = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     dispatch({ type: EVideoAction.STOP_UPDATING, id })
     if (getState().patterns[id]?.video?.params?.receivingOn) {
         syncVideoCook(getState(), id)
@@ -197,7 +203,7 @@ export const stop = (id: string) => (dispatch, getState: () => AppState) => {
     teardownVideo(dispatch, getState, id)
 }
 
-export const startReceiving = (patternId: string) => async (dispatch, getState: () => AppState) => {
+export const startReceiving = (patternId: string) => async (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[patternId]
     const patternService = patternsService.pattern[patternId]
 
@@ -212,7 +218,7 @@ export const startReceiving = (patternId: string) => async (dispatch, getState: 
     syncVideoCook(getState(), patternId)
 }
 
-export const stopReceiving = (id: string) => (dispatch, getState: () => AppState) => {
+export const stopReceiving = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     dispatch({ type: EVideoAction.STOP_RECEIVING, id })
     if (getState().patterns[id]?.video?.params?.updatingOn) {
         syncVideoCook(getState(), id)
@@ -221,7 +227,7 @@ export const stopReceiving = (id: string) => (dispatch, getState: () => AppState
     teardownVideo(dispatch, getState, id)
 }
 
-export const setEdgeMode = (id: string, value: EdgeMode) => (dispatch, getState: () => AppState) => {
+export const setEdgeMode = (id: string, value: EdgeMode) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_EDGE_MODE,
         id,
@@ -231,7 +237,7 @@ export const setEdgeMode = (id: string, value: EdgeMode) => (dispatch, getState:
     patternsService.pattern[id].videoService.setEdgeMode(value);
 };
 
-export const setMirrorMode = (id: string, value: MirrorMode) => (dispatch, getState: () => AppState) => {
+export const setMirrorMode = (id: string, value: MirrorMode) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_MIRROR_MODE,
         id,
@@ -241,7 +247,7 @@ export const setMirrorMode = (id: string, value: MirrorMode) => (dispatch, getSt
     patternsService.pattern[id].videoService.setMirrorMode(value);
 };
 
-export const setCameraAxis = (id: string, value: CameraAxis) => (dispatch, getState: () => AppState) => {
+export const setCameraAxis = (id: string, value: CameraAxis) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_CAMERA_AXIS,
         id,
@@ -250,7 +256,7 @@ export const setCameraAxis = (id: string, value: CameraAxis) => (dispatch, getSt
 
     patternsService.pattern[id].videoService.setCameraAxis(value);
 };
-export const setStackType = (id: string, value: StackType) => (dispatch, getState: () => AppState) => {
+export const setStackType = (id: string, value: StackType) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_STACK_TYPE,
         id,
@@ -260,7 +266,7 @@ export const setStackType = (id: string, value: StackType) => (dispatch, getStat
     patternsService.pattern[id].videoService.setStackType(value);
 };
 
-export const setChangeFunction = (id: string, changeFunctionId: string) => (dispatch, getState: () => AppState) => {
+export const setChangeFunction = (id: string, changeFunctionId: string) => (dispatch: AppDispatch, getState: () => AppState) => {
     const prevCfId = patternsService.pattern[id].videoService.changeFunctionId;
     const prevDepthIds = depthPatternIdsForCf(getState(), prevCfId);
 
@@ -270,7 +276,7 @@ export const setChangeFunction = (id: string, changeFunctionId: string) => (disp
         value: changeFunctionId
     });
 
-    dispatch(removeCfToPatternDependency(prevCfId, id));
+    if (prevCfId) dispatch(removeCfToPatternDependency(prevCfId, id));
 
     patternsService.pattern[id].videoService.setChangeFunction(changeFunctionId);
 
@@ -279,7 +285,7 @@ export const setChangeFunction = (id: string, changeFunctionId: string) => (disp
     syncPatternsCook(id, ...prevDepthIds, ...depthPatternIdsForCf(getState(), changeFunctionId));
 };
 
-export const setStackSize = (id: string, value: number): ThunkAction<any, any, any, SetStackSizeAction> => (dispatch, getState: () => AppState) => {
+export const setStackSize = (id: string, value: number) => (dispatch: AppDispatch, _getState: () => AppState) => {
     dispatch({
         type: EVideoAction.SET_STACK_SIZE,
         id,
@@ -289,19 +295,17 @@ export const setStackSize = (id: string, value: number): ThunkAction<any, any, a
     patternsService.pattern[id].videoService.setStackSize(value);
 };
 
-export const setSize = (id: string, width?: number, height?: number): ThunkAction<any, any, any, any> => dispatch => {
-    // Captures.captures[id]?.setSize(width, height);
+export const setSize = (_id: string, _width?: number, _height?: number) => (_dispatch: AppDispatch) => {
 };
 
-export const setVideoWidth = (id: string, width?: number): ThunkAction<any, any, any, any> => dispatch => {
-    // Captures.captures[id]?.setWidth(width);
+export const setVideoWidth = (_id: string, _width?: number) => (_dispatch: AppDispatch) => {
 };
 
-export const setVideoHeight = (id: string, height?: number): ThunkAction<any, any, any, any> => dispatch => {
-    // Captures.captures[id]?.setHeight(height);
+export const setVideoHeight = (_id: string, _height?: number) => (_dispatch: AppDispatch) => {
 };
 
-export const setVideoOffset = (id: string, paramName: string, value: any): ThunkAction<any, any, any, any> => dispatch => {
+export const setVideoOffset = (id: string, paramName: string, value: number) => (dispatch: AppDispatch) => {
+    if (!isVideoOffsetKey(paramName)) return
     dispatch({
         type: EVideoAction.SET_VIDEO_OFFSET,
         id,
@@ -312,7 +316,7 @@ export const setVideoOffset = (id: string, paramName: string, value: any): Thunk
     patternsService.pattern[id].videoService.setOffset(paramName, value);
 };
 
-export const setVideoSourceType = (id: string, value: VideoSourceType) => (dispatch, getState: () => AppState) => {
+export const setVideoSourceType = (id: string, value: VideoSourceType) => (dispatch: AppDispatch, getState: () => AppState) => {
     const pattern = getState().patterns[id];
     const videoParams = pattern?.video?.params ?? getVideoState().params;
     const prevSource = videoParams.sourcePatternId;
@@ -340,7 +344,7 @@ export const setVideoSourceType = (id: string, value: VideoSourceType) => (dispa
     syncPatternsCook(id, prevSource, nextPatternId);
 };
 
-export const setVideoSourcePattern = (id: string, sourcePatternId: string | null) => (dispatch, getState: () => AppState) => {
+export const setVideoSourcePattern = (id: string, sourcePatternId: string | null) => (dispatch: AppDispatch, getState: () => AppState) => {
     const prevSource = getState().patterns[id]?.video?.params?.sourcePatternId;
 
     dispatch({
@@ -354,7 +358,7 @@ export const setVideoSourcePattern = (id: string, sourcePatternId: string | null
     syncPatternsCook(id, prevSource, sourcePatternId);
 };
 
-export const setVideoSourceFile = (id: string, file: File | null) => async (dispatch) => {
+export const setVideoSourceFile = (id: string, file: File | null) => async (dispatch: AppDispatch) => {
     const videoService = patternsService.pattern[id].videoService;
     profileDebug('video', 'file.action.setFile', {
         id,
@@ -385,7 +389,7 @@ export const setVideoSourceFile = (id: string, file: File | null) => async (disp
     });
 };
 
-export const startFilePlaying = (id: string) => async (dispatch) => {
+export const startFilePlaying = (id: string) => async (dispatch: AppDispatch) => {
     const videoService = patternsService.pattern[id]?.videoService;
     profileDebug('video', 'file.action.play', {
         id,
@@ -413,13 +417,13 @@ export const startFilePlaying = (id: string) => async (dispatch) => {
     profileDebug('video', 'file.action.play.dispatched', { id });
 };
 
-export const stopFilePlaying = (id: string) => (dispatch) => {
+export const stopFilePlaying = (id: string) => (dispatch: AppDispatch) => {
     profileDebug('video', 'file.action.pause', { id });
     dispatch({ type: EVideoAction.STOP_FILE_PLAYING, id });
     patternsService.pattern[id]?.videoService.pauseSourceFile();
 };
 
-export const setVideoFileLoopRange = (id: string, loopIn: number, loopOut: number) => (dispatch) => {
+export const setVideoFileLoopRange = (id: string, loopIn: number, loopOut: number) => (dispatch: AppDispatch) => {
     dispatch({
         type: EVideoAction.SET_FILE_LOOP_RANGE,
         id,
@@ -429,7 +433,7 @@ export const setVideoFileLoopRange = (id: string, loopIn: number, loopOut: numbe
     patternsService.pattern[id]?.videoService.setSourceFileLoopRange(loopIn, loopOut);
 };
 
-export const setVideoAlwaysCook = (id: string, value: boolean) => (dispatch) => {
+export const setVideoAlwaysCook = (id: string, value: boolean) => (dispatch: AppDispatch) => {
     dispatch({
         type: EVideoAction.SET_ALWAYS_COOK,
         id,
@@ -438,7 +442,7 @@ export const setVideoAlwaysCook = (id: string, value: boolean) => (dispatch) => 
     syncPatternCook(id);
 };
 
-export const setVideoVolumeView = (id: string, value: boolean) => (dispatch) => {
+export const setVideoVolumeView = (id: string, value: boolean) => (dispatch: AppDispatch) => {
     dispatch({
         type: EVideoAction.SET_VOLUME_VIEW,
         id,
@@ -446,7 +450,7 @@ export const setVideoVolumeView = (id: string, value: boolean) => (dispatch) => 
     });
 };
 
-export const setVideoVolumeGhost = (id: string, value: number) => (dispatch) => {
+export const setVideoVolumeGhost = (id: string, value: number) => (dispatch: AppDispatch) => {
     dispatch({
         type: EVideoAction.SET_VOLUME_GHOST,
         id,
@@ -454,7 +458,7 @@ export const setVideoVolumeGhost = (id: string, value: number) => (dispatch) => 
     });
 };
 
-export const setVideoVolumeBackground = (id: string, value: VolumeBackground) => (dispatch) => {
+export const setVideoVolumeBackground = (id: string, value: VolumeBackground) => (dispatch: AppDispatch) => {
     dispatch({
         type: EVideoAction.SET_VOLUME_BACKGROUND,
         id,

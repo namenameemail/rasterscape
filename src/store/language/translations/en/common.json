@@ -30,6 +30,10 @@
       "Circle": "brush | circle",
       "Pattern": "brush | pattern"
     },
+    "shapeType": {
+      "Circle": "circle",
+      "Polygon": "polygon"
+    },
     "compositeOperations": {
       "source-over": "normal",
       "destination-out": "erase",
@@ -57,6 +61,9 @@
       "size": "brush | size",
       "patternSize": "brush | pattern size",
       "opacity": "brush | opacity",
+      "shapeType": "brush | shape",
+      "sides": "brush | corners",
+      "kink": "brush | kink",
       "compositeOperations": {
         "source-over": "brush | blend mode | normal",
         "destination-out": "brush | blend mode | erase",
@@ -112,6 +119,10 @@
       "online": "online",
       "onframe": "onframe"
     },
+    "stamp": {
+      "preview": "preview",
+      "stamp": "stamp"
+    },
     "compositeOperations": {
       "source-over": "normal",
       "destination-out": "erase",
@@ -140,6 +151,7 @@
       "patternSize": "line | pattern size",
       "opacity": "line | opacity",
       "randomType": "line | color randomizer mode",
+      "stamp": "line | stamp every frame",
       "cap": {
         "butt": "line | cap | butt",
         "round": "line | cap | round",

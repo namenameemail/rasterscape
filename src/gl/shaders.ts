@@ -294,6 +294,46 @@ void main() {
     o = vec4(u_color * a, a);
 }`
 
+export const POLYGON_FS = `#version 300 es
+precision highp float;
+uniform sampler2D u_mask;
+uniform vec3 u_color;
+uniform float u_useMask;
+uniform float u_maskFlipY;
+uniform vec2 u_stampSize;
+uniform vec2 u_verts[33];
+uniform int u_count;
+in vec2 v_uv;
+in vec2 v_destUv;
+out vec4 o;
+void main() {
+    vec2 p = (v_uv - 0.5) * u_stampSize;
+    float dist = 1e9;
+    int crossings = 0;
+    for (int i = 0; i < 32; i++) {
+        if (i >= u_count) break;
+        vec2 a = u_verts[i];
+        vec2 b = u_verts[i + 1];
+        vec2 e = b - a;
+        vec2 pa = p - a;
+        float h = clamp(dot(pa, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+        dist = min(dist, length(pa - e * h));
+        if ((a.y > p.y) != (b.y > p.y)) {
+            float x = a.x + e.x * (p.y - a.y) / e.y;
+            if (p.x < x) crossings++;
+        }
+    }
+    float sd = (crossings - crossings / 2 * 2) == 1 ? dist : -dist;
+    float cov = clamp(sd + 0.5, 0.0, 1.0);
+    float ma = 1.0;
+    if (u_useMask > 0.5) {
+        vec2 muv = vec2(v_destUv.x, u_maskFlipY > 0.5 ? 1.0 - v_destUv.y : v_destUv.y);
+        ma = texture(u_mask, muv).a;
+    }
+    float a = cov * ma;
+    o = vec4(u_color * a, a);
+}`
+
 export const STROKE_VS = `#version 300 es
 in vec2 a_pos;
 uniform vec2 u_destSize;

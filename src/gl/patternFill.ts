@@ -53,6 +53,7 @@ const drawPatternStroke = (
     gl.uniform1i(gl.getUniformLocation(program, 'u_stroke'), 0)
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, pattern)
+    gl.bindSampler(1, ctx.repeatNearestSampler)
     gl.uniform1i(gl.getUniformLocation(program, 'u_pattern'), 1)
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, backdrop)
@@ -65,6 +66,7 @@ const drawPatternStroke = (
     gl.uniform1f(gl.getUniformLocation(program, 'u_patternPremul'), premul ? 1 : 0)
     bindQuad(ctx, program)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    gl.bindSampler(1, null)
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, null)
     gl.activeTexture(gl.TEXTURE1)
@@ -90,54 +92,34 @@ export const compositePatternStrokes = (
         return
     }
 
-    const {gl} = ctx
-    gl.bindTexture(gl.TEXTURE_2D, source.texture)
-    const wrapS = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S)
-    const wrapT = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T)
-    const mag = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER)
-    const min = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-
     const layer = ctx.ensureLayer(width, height)
     clearTexture(ctx, layer, width, height)
 
-    try {
-        for (const stroke of strokes) {
-            const strokeTex = ctx.ensureStroke(width, height)
-            if (stroke.mesh && stroke.mesh.length >= 6) {
-                drawStrokeMask(ctx, strokeTex, width, height, stroke.mesh, stroke.dx ?? 0, stroke.dy ?? 0, true)
-            } else if (stroke.canvas) {
-                ctx.uploadCanvas(stroke.canvas, strokeTex)
-            } else {
-                continue
-            }
-            const backdrop = ctx.ensureScratch(width, height)
-            copyTexture2D(ctx, layer, backdrop, width, height)
-            drawPatternStroke(
-                ctx,
-                layer,
-                strokeTex,
-                backdrop,
-                source.texture,
-                width,
-                height,
-                source.width,
-                source.height,
-                stroke.inv,
-                source.flipY,
-                source.premul,
-            )
+    for (const stroke of strokes) {
+        const strokeTex = ctx.ensureStroke(width, height)
+        if (stroke.mesh && stroke.mesh.length >= 6) {
+            drawStrokeMask(ctx, strokeTex, width, height, stroke.mesh, stroke.dx ?? 0, stroke.dy ?? 0, true)
+        } else if (stroke.canvas) {
+            ctx.uploadCanvas(stroke.canvas, strokeTex)
+        } else {
+            continue
         }
-    } finally {
-        gl.bindTexture(gl.TEXTURE_2D, source.texture)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapT)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min)
-        gl.bindTexture(gl.TEXTURE_2D, null)
+        const backdrop = ctx.ensureScratch(width, height)
+        copyTexture2D(ctx, layer, backdrop, width, height)
+        drawPatternStroke(
+            ctx,
+            layer,
+            strokeTex,
+            backdrop,
+            source.texture,
+            width,
+            height,
+            source.width,
+            source.height,
+            stroke.inv,
+            source.flipY,
+            source.premul,
+        )
     }
 
     if (clipMask) {

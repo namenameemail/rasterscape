@@ -29,9 +29,11 @@ import {
     STAMP_LAYER_FS,
     STAMP_VS,
     CIRCLE_FS,
+    POLYGON_FS,
 } from './shaders'
 import {stampTextures as stampTexturesImpl} from './stamp'
 import {stampCircles as stampCirclesImpl} from './circleStamp'
+import {stampPolygons as stampPolygonsImpl} from './polygonStamp'
 import {drawPreviewToCanvas as drawPreviewToCanvasImpl} from './preview'
 import type {StampDrawParams} from './stampMat'
 
@@ -45,6 +47,7 @@ export class GlContext {
     stampProgram: WebGLProgram
     stampLayerProgram: WebGLProgram
     circleProgram: WebGLProgram
+    polygonProgram: WebGLProgram
     repeatProgram: WebGLProgram
     strokeProgram: WebGLProgram
     strokeTintProgram: WebGLProgram
@@ -54,6 +57,8 @@ export class GlContext {
     stampBuffer: WebGLBuffer
     strokeBuffer: WebGLBuffer
     copyFbo: WebGLFramebuffer
+    nearestSampler: WebGLSampler
+    repeatNearestSampler: WebGLSampler
 
     private scratch: WebGLTexture | null = null
     private scratchW = 0
@@ -103,6 +108,7 @@ export class GlContext {
         this.stampProgram = linkProgram(gl, STAMP_VS, STAMP_FS)
         this.stampLayerProgram = linkProgram(gl, STAMP_VS, STAMP_LAYER_FS)
         this.circleProgram = linkProgram(gl, STAMP_VS, CIRCLE_FS)
+        this.polygonProgram = linkProgram(gl, STAMP_VS, POLYGON_FS)
         this.repeatProgram = linkProgram(gl, STAMP_VS, REPEAT_FS)
         this.strokeProgram = linkProgram(gl, STROKE_VS, STROKE_FS)
         this.strokeTintProgram = linkProgram(gl, BLIT_VS, STROKE_TINT_FS)
@@ -125,6 +131,21 @@ export class GlContext {
         gl.bufferData(gl.ARRAY_BUFFER, QUAD, gl.STATIC_DRAW)
         gl.bindBuffer(gl.ARRAY_BUFFER, stampBuffer)
         gl.bufferData(gl.ARRAY_BUFFER, STAMP_CORNERS, gl.STATIC_DRAW)
+        this.nearestSampler = this.createSampler(gl.CLAMP_TO_EDGE)
+        this.repeatNearestSampler = this.createSampler(gl.REPEAT)
+    }
+
+    private createSampler = (wrap: number): WebGLSampler => {
+        const {gl} = this
+        const sampler = gl.createSampler()
+        if (!sampler) {
+            throw new Error('sampler')
+        }
+        gl.samplerParameteri(sampler, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+        gl.samplerParameteri(sampler, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+        gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_S, wrap)
+        gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_T, wrap)
+        return sampler
     }
 
     setSize = (width: number, height: number): void => {
@@ -301,6 +322,22 @@ export class GlContext {
         mode: ECompositeOperation = ECompositeOperation.SourceOver,
     ): void => {
         stampCirclesImpl(this, dest, destW, destH, destFlipY, stamps, opacity, clipMask, mode)
+    }
+
+    stampPolygons = (
+        dest: WebGLTexture,
+        destW: number,
+        destH: number,
+        destFlipY: boolean,
+        stamps: StampDrawParams[],
+        sides: number,
+        kink: number,
+        radius: number,
+        opacity: number,
+        clipMask?: HTMLCanvasElement | null,
+        mode: ECompositeOperation = ECompositeOperation.SourceOver,
+    ): void => {
+        stampPolygonsImpl(this, dest, destW, destH, destFlipY, stamps, sides, kink, radius, opacity, clipMask, mode)
     }
 
     drawPreviewToCanvas = (

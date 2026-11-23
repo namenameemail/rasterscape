@@ -1,9 +1,6 @@
 import * as React from "react";
-import {createCanvas} from "../../../../../utils/canvas/helpers/base";
-import {Canvas} from "../../../Canvas/index";
 import {AmplitudeComponentProps} from "./types";
 import classNames from "classnames";
-import * as Color from "color";
 import xyamplitude from './xyamplitude.png';
 import {WithTranslation, withTranslation} from "react-i18next";
 import {Translations} from "../../../../../store/language/helpers";
@@ -12,8 +9,8 @@ export interface ParaboloidAmplitudeProps extends AmplitudeComponentProps, WithT
 
 }
 
-export const xyAmplitude = (type): React.FC<ParaboloidAmplitudeProps> => (props) => {
-    const {range, params, changingStartValue, changeFunction, changing, buttonWidth, t} = props;
+export const xyAmplitude = (_type: string): React.FC<ParaboloidAmplitudeProps> => (props) => {
+    const {range, params, changingStartValue = 0, changeFunction, changing, t} = props;
 
 
     const ampWidth = params.end * (1 - (changingStartValue - range[0]) / (range[1] - range[0]));
@@ -30,7 +27,7 @@ export const xyAmplitude = (type): React.FC<ParaboloidAmplitudeProps> => (props)
             >
             <img src={xyamplitude} />
             <span>
-                {Translations.cf(t)(changeFunction)}
+                {Translations.cf(t)(changeFunction!)}
             </span>
         </div>
     );

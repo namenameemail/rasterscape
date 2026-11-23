@@ -1,4 +1,4 @@
-import { FxyArrayParams, FxyType, ParabParams, Sis2Params, AnyFxyParams } from '../../../../../changeFunctions/functions/fxy'
+import { FxyType, AnyFxyParams } from '../../../../../changeFunctions/functions/fxy'
 
 export enum EdgeMode {
     NO = 'no',
@@ -49,3 +49,6 @@ export interface VideoOffset {
     y1: number
     z1: number
 }
+
+export const isVideoOffsetKey = (key: string): key is keyof VideoOffset =>
+    key === 'x0' || key === 'y0' || key === 'z0' || key === 'x1' || key === 'y1' || key === 'z1'

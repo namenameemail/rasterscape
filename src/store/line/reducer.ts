@@ -52,6 +52,7 @@ export const lineReducer = handleActions<LineState>({
         random: ELineRandomType.OnLine,
         patternMouseCentered: false,
         patternDirection: false,
+        stamp: false,
         compositeOperation: ECompositeOperation.SourceOver
     },
     paramsConfig: getLineParamsConfig()

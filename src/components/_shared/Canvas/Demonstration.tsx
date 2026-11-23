@@ -14,20 +14,21 @@ export interface DemonstrationActionProps {
 }
 
 export interface DemonstrationOwnProps {
-    name
-    stream
-
+    name: string
+    stream: MediaStream
 }
 
 export interface DemonstrationProps extends DemonstrationStateProps, DemonstrationActionProps, DemonstrationOwnProps {
 
 }
 
-const styles = {
+type DemoStyle = React.CSSProperties & {'object-fit'?: string}
+
+const styles: {container: DemoStyle, video: DemoStyle} = {
     container: {
         width: '100%',
         height: '100%',
-        position: 'relative' as 'relative',
+        position: 'relative',
     },
     video: {
         'object-fit': 'fill',
@@ -46,7 +47,7 @@ const DemonstrationComponent: React.FC<DemonstrationProps> = (props) => {
 
     const {name, stream, demonstrationParams: params, setDemonstrationParams} = props;
 
-    const videoRef = React.useRef(null);
+    const videoRef = React.useRef<HTMLVideoElement>(null);
 
     const [played, setPlayed] = React.useState(false);
 
@@ -71,12 +72,16 @@ const DemonstrationComponent: React.FC<DemonstrationProps> = (props) => {
         }
     }, [videoRef, stream]);
 
-    const videoStyle = React.useMemo(() => {
+    const videoStyle = React.useMemo((): DemoStyle => {
+        const mode = params.mode
+        const fit = mode === DemonstrationMode.fill || mode === DemonstrationMode.contain || mode === DemonstrationMode.cover
+            ? ObjectFitByMode[mode]
+            : undefined
         return {
-            'object-fit': ObjectFitByMode[params.mode],
+            'object-fit': fit,
             width: '100%',
             height: '100%',
-            position: 'absolute' as 'absolute',
+            position: 'absolute',
             top: 0,
             left: 0,
         }

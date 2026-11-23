@@ -1,21 +1,21 @@
 import * as React from "react";
 import {createPortal} from "react-dom";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
-import {AppState} from "store";
+import {AppState} from "../../../../../store";
 import classNames from "classnames";
-import {ButtonNumber, ButtonNumberProps} from "../../complex/ButtonNumber";
+import {ButtonNumber, ButtonNumberEventData, ButtonNumberProps} from "../../complex/ButtonNumber";
 import {SelectDrop, SelectDropImperativeHandlers} from "../../complex/SelectDrop";
 import {
     activateValueChanging,
     deactivateValueChanging,
     setStartValue,
     setValueInChangingList
-} from "store/changingValues/actions";
-import {toStartValue} from "store/change/actions";
+} from "../../../../../store/changingValues/actions";
+import {toStartValue} from "../../../../../store/change/actions";
 import "./styles.scss";
 import {ButtonHotkeyInputs} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyInputs";
 import {getChangeFunctionsSelectItemsNumber} from "../../../../../store/changeFunctions/selectors";
-import {ChangeFunctionState, ECFType} from "../../../../../store/changeFunctions/types";
+import {ChangeFunctionConstants, ChangeFunctionState, ECFType} from "../../../../../store/changeFunctions/types";
 import {ChangingValue} from "../../../../../store/changingValues/types";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {SelectButtonsEventData} from "../../complex/SelectButtons";
@@ -28,12 +28,12 @@ import {HotkeyControlType} from "../../../../../store/hotkeys/types";
 import {useHoverHideableLock} from "../../../HoverHideable/HoverHideableLockContext";
 
 export interface ButtonNumberCFStateProps {
-    changeFunctionsSelectItems: ChangeFunctionState[]
+    changeFunctionsSelectItems: ChangeFunctionConstants[]
     changeFunction?: ChangeFunctionState
     changingValue: ChangingValue
     isHotkeyed: boolean
     settingMode: boolean
-    highlightedPath: string
+    highlightedPath: string | null
 }
 
 export interface ButtonNumberCFActionProps {
@@ -41,24 +41,24 @@ export interface ButtonNumberCFActionProps {
         path: string,
         changeFunctionId: string,
         range: [number, number],
-        startValue: number)
+        startValue: number): void
 
-    deactivateValueChanging(path: string)
+    deactivateValueChanging(path: string): void
 
-    activateValueChanging(path: string)
+    activateValueChanging(path: string): void
 
-    toStartValue(path: string)
+    toStartValue(path: string): void
 
-    setStartValue(path: string, startValue: number)
+    setStartValue(path: string, startValue: number): void
 
-    setCFHighlights(cfName?: string)
+    setCFHighlights(cfName?: string): void
 
-    setCFTypeHighlights(cfType?: ECFType[])
+    setCFTypeHighlights(cfType?: ECFType[]): void
 }
 
 export interface ButtonNumberCFOwnProps extends ButtonNumberProps, HKLabelProps {
     path: string
-    buttonWrapper?
+    buttonWrapper?: React.ComponentType<{button: React.ReactNode}>
     withoutCF?: boolean
     hkByValue?: boolean
 }
@@ -198,34 +198,37 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
 
     React.useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
 
-    const handleCFChange = React.useCallback(({value: changeFunctionId}) => {
-        setValueInChangingList(path, changeFunctionId, range || [from, to], value);
+    const handleCFChange = React.useCallback((data?: SelectButtonsEventData) => {
+        const changeFunctionId = data?.value;
+        const bounds = range ?? (from != null && to != null ? [from, to] as [number, number] : undefined);
+        if (typeof changeFunctionId !== 'string' || !bounds) return;
+        setValueInChangingList(path, changeFunctionId, bounds, value);
     }, [setValueInChangingList, path, range, from, to, value]);
 
-    const handleChange = React.useCallback((data) => {
-        onChange(data);
+    const handleChange = React.useCallback((data?: ButtonNumberEventData) => {
+        onChange?.(data);
         setStartValue(path, value);
     }, [onChange, setStartValue, path, value]);
 
-    const handleMouseDown = React.useCallback((e) => {
+    const handleMouseDown = React.useCallback((e?: ButtonNumberEventData) => {
         deactivateValueChanging(path);
         setActive(true);
         onMouseDown?.(e);
     }, [deactivateValueChanging, path, onMouseDown]);
 
-    const handleMouseUp = React.useCallback((e) => {
+    const handleMouseUp = React.useCallback((e?: ButtonNumberEventData) => {
         activateValueChanging(path);
         setActive(false);
         onMouseUp?.(e);
     }, [activateValueChanging, path, onMouseUp]);
 
-    const handlePress = React.useCallback((e) => {
+    const handlePress = React.useCallback((e?: ButtonNumberEventData) => {
         deactivateValueChanging(path);
         setActive(true);
         onPress?.(e);
     }, [deactivateValueChanging, path, onPress]);
 
-    const handleRelease = React.useCallback((e) => {
+    const handleRelease = React.useCallback((e?: ButtonNumberEventData) => {
         activateValueChanging(path);
         setActive(false);
         onRelease?.(e);
@@ -235,7 +238,7 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
         setCFHighlights(data?.value?.id);
     }, [setCFHighlights]);
     const handleCFMouseLeave = React.useCallback((_data: SelectButtonsEventData) => {
-        setCFHighlights(null);
+        setCFHighlights(undefined);
     }, [setCFHighlights]);
 
     const handleCFValueMouseEnter = React.useCallback(() => {
@@ -243,27 +246,27 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
             setCFTypeHighlights(availableCFTypes);
     }, [setCFTypeHighlights, changeFunctionsSelectItems]);
     const handleCFValueMouseLeave = React.useCallback(() => {
-        setCFTypeHighlights(null);
+        setCFTypeHighlights(undefined);
     }, [setCFTypeHighlights]);
 
     const changingValueData = changingValue;
     const changingStartValue = changingValueData && changingValueData.startValue;
     const changeFunctionId = changingValueData && changingValue.changeFunctionId;
-    const changingParams = changingValueData && changeFunction.params;
-    const changingType = changingValueData && changeFunction.type;
+    const changingParams = changingValueData && changeFunction ? changeFunction.params : undefined;
+    const changingType = changingValueData && changeFunction ? changeFunction.type : undefined;
 
     const buttonClassName = React.useMemo(() => classNames('button-number-cf-value', {
         ["button-number-cf-value-active"]: active
     }), [active]);
 
-    const buttonNumberRef = React.useRef(null);
+    const buttonNumberRef = React.useRef<ButtonNumber>(null);
 
-    const handlePressHotkey = React.useCallback((...args) => {
-        buttonNumberRef.current?.handlePress(...args);
+    const handlePressHotkey = React.useCallback((e?: any, priority?: any) => {
+        buttonNumberRef.current?.handlePress(e, priority);
     }, [buttonNumberRef]);
 
-    const handleReleaseHotkey = React.useCallback((...args) => {
-        buttonNumberRef.current?.handleRelease(...args);
+    const handleReleaseHotkey = React.useCallback((e?: any) => {
+        buttonNumberRef.current?.handleRelease(e);
     }, [buttonNumberRef]);
 
     const button = (
@@ -315,12 +318,12 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
         [ButtonWrapper, button]
     );
 
-    const handleKeyPress = React.useCallback((e) => {
+    const handleKeyPress = React.useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.stopPropagation();
             openCf();
             setMenuOpen(true);
-            setTimeout(selectDropRef.current?.focus, 0);
+            setTimeout(() => selectDropRef.current?.focus(), 0);
         }
     }, [openCf]);
 
@@ -334,11 +337,11 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
         buttonNumberRef.current?.focus();
     }, []);
 
-    const cfGetText = React.useMemo(() => (item: ChangeFunctionState) => {
+    const cfGetText = React.useMemo(() => (item: ChangeFunctionConstants) => {
         return Translations.cfName(t)(item);
     }, [t]);
 
-    const cfGetValue = React.useMemo(() => (item: ChangeFunctionState) => {
+    const cfGetValue = React.useMemo(() => (item: ChangeFunctionConstants) => {
         return item.id
     }, []);
 

@@ -1,12 +1,13 @@
 import {ChangeFunctions} from "./reducer";
-import {ECFType} from "./types";
+import {ChangeFunctionRun, ChangeFunctionState, ECFType} from "./types";
 import {
     depthInitialParams,
     depthNumberChangeFunction,
+    isDepthParams,
     // depthVideoChangeFunction
 } from "./functions/depth";
-import {waveChangeFunction, waveInitialParams, waveParamsConfig} from "./functions/wave";
-import {fxyChangeFunction, fxyInitialParams} from "./functions/fxy";
+import {isWaveParams, waveChangeFunction, waveInitialParams} from "./functions/wave";
+import {fxyChangeFunction, fxyInitialParams, isFxyParams} from "./functions/fxy";
 
 const getId = (key: string, type: ECFType) => +key.slice(type.toString().length);
 
@@ -31,7 +32,12 @@ const chInitialParams = {
     [ECFType.DEPTH]: depthInitialParams,
 };
 
-export const createCFInitialState = (id: string, type: ECFType, number: number) => {
+export const isChangeFunctionParams = (value: unknown): value is ChangeFunctionState['params'] => {
+    if (isFxyParams(value) || isWaveParams(value)) return true
+    return isDepthParams(value)
+}
+
+export const createCFInitialState = (id: string, type: ECFType, number: number): ChangeFunctionState => {
 
     return {
         id,
@@ -41,10 +47,10 @@ export const createCFInitialState = (id: string, type: ECFType, number: number) 
     }
 };
 
-export const changeFunctionByType = {
+export const changeFunctionByType: {[key in ECFType]: () => ChangeFunctionRun} = {
     [ECFType.WAVE]: waveChangeFunction,
     [ECFType.FXY]: fxyChangeFunction,
-    [ECFType.DEPTH]: depthNumberChangeFunction,
+    [ECFType.DEPTH]: () => depthNumberChangeFunction(),
 };
 
 // export const videoChangeFunctionByType = {

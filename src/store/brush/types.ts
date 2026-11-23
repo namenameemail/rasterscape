@@ -8,6 +8,7 @@ export enum EBrushType {
 export enum EBrushShapeType {
     Square = "Square",
     Circle = "Circle",
+    Polygon = "Polygon",
 }
 
 export interface BrushPatternParams {
@@ -23,6 +24,8 @@ export interface BrushShapeParams {
     size: number
     opacity: number
     shapeType: EBrushShapeType
+    sides: number
+    kink: number
 }
 
 export interface BrushSelectParams {

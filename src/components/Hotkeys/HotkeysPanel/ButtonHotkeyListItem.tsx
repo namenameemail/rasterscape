@@ -1,10 +1,6 @@
-import * as React from "react";
-import {HKLabelProps} from "../../_shared/buttons/hotkeyed/types";
 import {labelFormatters} from "../../../store/hotkeys/label-formatters";
 
 import {WithTranslation, withTranslation} from "react-i18next";
-import {useSelector} from "react-redux";
-import {getAutoFocusBlur} from "../../../store/hotkeys/selectors";
 import {ButtonHotkeyKeyForm} from "./ButtonHotkeyKeyForm";
 import {ButtonHotkeyValue} from "../../../store/hotkeys/types";
 import './ButtonHotkeyListItem.scss'
@@ -16,27 +12,14 @@ export const ButtonHotkeyListItem = withTranslation("common")((props: ButtonHotk
 
     const {value, t} = props;
 
-    const [autofocus, autoblur] = useSelector(getAutoFocusBlur);
-
     const {
         keys,
-        maxKeysCount,
         label,
         labelData,
         labelFormatter,
         path,
         controlType
     } = value;
-
-    const hkLabelProps: HKLabelProps = {
-        hkLabel: label,
-        hkLabelFormatter: labelFormatter,
-        hkData0: labelData[0],
-        hkData1: labelData[1],
-        hkData2: labelData[2],
-        hkData3: labelData[3],
-    };// as HKLabelProps;
-
 
     const data = {
         data0: labelData?.[0],

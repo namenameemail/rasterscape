@@ -9,22 +9,22 @@ import {HotkeyControlType} from "../../../store/hotkeys/types";
 export interface KeyInputProps {
     name: any
     highlighted?: boolean
-    value?: string
+    value?: string | null
     controlType: HotkeyControlType
-    onChange: (name: any, key: string, code: string) => void
+    onChange: (name: any, key: string | null, code: string | null) => void
 
     isOnRelease?: boolean
     onIsOnReleaseChange?: (name: any, isOnRelease: boolean) => void
 
-    onBlur?(e, name: any, value: string)
+    onBlur?(e: React.FocusEvent | undefined, name: any, value: string | null | undefined): void
 
-    onFocus?(e, name: any, value: string)
+    onFocus?(e: React.FocusEvent | undefined, name: any, value: string | null | undefined): void
 
-    onMouseEnter?(e)
+    onMouseEnter?(e: React.MouseEvent): void
 
-    onMouseMove?(e)
+    onMouseMove?(e: React.MouseEvent): void
 
-    onMouseLeave?(e)
+    onMouseLeave?(e: React.MouseEvent): void
 
     autofocus?: boolean
     autoblur?: boolean
@@ -49,25 +49,25 @@ const isValidNewKeyEvent = (e: KeyboardEvent) => {
     ].some((code) => e.code.indexOf(code) === 0);
 };
 
-const isDeleteKeyEvent = (e) => {
+const isDeleteKeyEvent = (e: keyboardjs.KeyEvent) => {
     return [
         'Backspace',
     ].some((code) => e.code.indexOf(code) === 0);
 };
-const isCancelKeyEvent = (e) => {
+const isCancelKeyEvent = (e: keyboardjs.KeyEvent) => {
 
     return [
         'Enter',
         'Esc',
     ].some((code) => e.code.indexOf(code) === 0);
 };
-const isOnReleasePropertyChangeEvent = (e) => {
+const isOnReleasePropertyChangeEvent = (e: keyboardjs.KeyEvent) => {
     return e.altKey && e.code === 'KeyI';
 };
 
 export const KeyInput: React.FC<KeyInputProps> = (props) => {
 
-    const inputRef = useRef<InputTextImperativeHandlers>();
+    const inputRef = useRef<InputTextImperativeHandlers>(null);
 
     const {
         name, value, highlighted,
@@ -82,7 +82,7 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
     const [inputValue, setInputValue] = useState(value);
     const [binded, setBinded] = useState<boolean>();
 
-    const dispatchChange = useCallback((newKey, newCode) => {
+    const dispatchChange = useCallback((newKey: string | null, newCode: string | null) => {
         onChange?.(name, newKey, newCode);
     }, [onChange, name]);
 
@@ -90,11 +90,12 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
         onIsOnReleaseChange?.(name, !isOnRelease);
     }, [onIsOnReleaseChange, isOnRelease, name]);
 
-    const handleChange = useCallback((e) => {
+    const handleChange = useCallback((e?: keyboardjs.KeyEvent) => {
+        if (!e) return
 
         if (isValidNewKeyEvent(e)) {
             const key = e.key;
-            const code = e.pressedKeys?.[e.pressedKeys.length - 1];
+            const code = e.pressedKeys[e.pressedKeys.length - 1] ?? null;
 
             setInputValue(key);
             dispatchChange(key, code);
@@ -116,13 +117,13 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
     }, [inputRef, dispatchChange, dispatchIsOnReleaseChange]);
 
 
-    const handleFocus = useCallback((e?) => {
+    const handleFocus = useCallback((e?: React.FocusEvent) => {
         onFocus?.(e, name, inputValue);
 
         setBinded(true);
     }, [name, onFocus, handleChange, inputValue]);
 
-    const handleBlur = useCallback((e?) => {
+    const handleBlur = useCallback((e?: React.FocusEvent) => {
         onBlur?.(e, name, inputValue);
 
         setBinded(false)
@@ -139,7 +140,7 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
         }
     }, [binded, handleChange]);
 
-    const handleMouseEnter = useCallback(e => {
+    const handleMouseEnter = useCallback((e: React.MouseEvent) => {
         if (autofocus)
             inputRef.current?.focus();
 
@@ -147,15 +148,16 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
 
     }, [onMouseEnter, autofocus, inputRef]);
 
-    const handleMove = useCallback(e => {
-        if (autofocus && document.activeElement !== inputRef.current.ref)
-            inputRef.current?.focus();
+    const handleMove = useCallback((e: React.MouseEvent) => {
+        const input = inputRef.current
+        if (autofocus && input && document.activeElement !== input.ref)
+            input.focus();
 
         onMouseMove?.(e);
 
     }, [onMouseMove, autofocus, inputRef]);
 
-    const handleMouseLeave = useCallback(e => {
+    const handleMouseLeave = useCallback((e: React.MouseEvent) => {
         if (autoblur)
             inputRef.current?.blur();
 
@@ -175,7 +177,7 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
                 ['highlighted']: highlighted,
                 ['isOnRelease']: isOnRelease,
             })}
-            value={value}
+            value={value ?? ''}
             data-hotkeys
             onBlur={handleBlur}
             onFocus={handleFocus}

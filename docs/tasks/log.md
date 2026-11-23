@@ -2,6 +2,22 @@
 
 Новые сверху.
 
+- 2026-11-23 00:44 — [16 комната](tech-debt/done/01-typecheck-16-room.md)
+- 2026-11-23 00:27 — [15 живые инструменты рисования](tech-debt/done/01-typecheck-15-draw-tools.md)
+- 2026-11-22 14:58 — [14 видео на шейдере](tech-debt/done/01-typecheck-14-video-shader.md)
+- 2026-11-22 14:42 — [13 видео в стейте](tech-debt/done/01-typecheck-13-video-state.md)
+- 2026-11-22 14:42 — [12 старый холст](tech-debt/done/01-typecheck-12-canvas.md)
+- 2026-11-22 01:29 — [11 экраны Fxy и Depth](tech-debt/done/01-typecheck-11-changef-fxy.md)
+- 2026-11-22 01:19 — [10 экран волны](tech-debt/done/01-typecheck-10-changef-wave.md)
+- 2026-11-21 18:50 — [09 функции изменения в сторе](tech-debt/done/01-typecheck-09-change-functions-store.md)
+- 2026-11-21 18:13 — [08 хоткеи](tech-debt/done/01-typecheck-08-hotkeys.md)
+- 2026-11-21 18:05 — [07 панель инструментов](tech-debt/done/01-typecheck-07-tools.md)
+- 2026-11-21 15:01 — [06 числовые кнопки и селекты](tech-debt/done/01-typecheck-06-buttons-number.md)
+- 2026-11-21 15:01 — [05 кнопки без числа](tech-debt/done/01-typecheck-05-buttons-base.md)
+- 2026-11-21 15:01 — [04 утилиты](tech-debt/done/01-typecheck-04-utils.md)
+- 2026-11-20 13:58 — [03 форма сдвига видео](tech-debt/done/01-typecheck-03-video-offset-form.md)
+- 2026-11-20 13:47 — [02 мёртвые файлы убрать из проверки](tech-debt/done/01-typecheck-02-dead-files.md)
+- 2026-11-20 13:39 — [01 типы чужих модулей](tech-debt/done/01-typecheck-01-module-types.md)
 - 2026-09-26 22:15 — [vfs.04 участок цикла](video-file-source/done/04-loop-range.md)
 - 2026-09-26 22:15 — [vfs.03 таймлайн](video-file-source/done/03-timeline-ui.md)
 - 2026-09-26 22:15 — [vfs.02 play vs update](video-file-source/done/02-play-vs-update.md)

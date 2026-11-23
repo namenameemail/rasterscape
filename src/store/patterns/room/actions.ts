@@ -2,7 +2,7 @@ import {PatternAction} from "../pattern/types";
 import {createRoomSocket, roomSockets} from "./service";
 import {base64ToImageData, imageDataToBase64} from "../../../utils/canvas/helpers/imageData";
 import {ThunkResult} from "../../../utils/actions/types";
-import {AppState, patternsService} from "../../index";
+import {AppDispatch, AppState, patternsService} from "../../index";
 import {updateImage} from "../pattern/actions";
 import {stop} from "../video/actions";
 import _throttle from 'lodash/throttle';
@@ -17,7 +17,7 @@ export interface CreateRoomAction extends PatternAction {
 }
 
 export interface SetDrawerAction extends PatternAction {
-    persist: boolean
+    persist?: boolean
 }
 
 export interface SendMessageAction extends PatternAction {
@@ -78,8 +78,8 @@ export const createRoom = (id: string, roomName: string): ThunkResult<CreateRoom
         return action;
     };
 
-export const leaveRoom = (id: string): ThunkResult<PatternAction, AppState> =>
-    (dispatch, getState) => {
+export const leaveRoom = (id: string): ThunkResult<PatternAction | undefined, AppState> =>
+    (dispatch, _getState) => {
 
         const roomSocket = roomSockets.get(id);
 
@@ -95,20 +95,17 @@ export const leaveRoom = (id: string): ThunkResult<PatternAction, AppState> =>
         return action;
     };
 
-const sendImageThrottled = _throttle((id, dispatch, getState) => {
-    const state = getState();
+const sendImageThrottled = _throttle((id: string, dispatch: AppDispatch, _getState: () => AppState) => {
+    const imageData = patternsService.pattern[id]?.canvasService.getImageData();
     const roomSocket = roomSockets.get(id);
-    const resultImageData = state.patterns[id]?.current?.imageData;
-    if (roomSocket) {
-        const imageBase64 = imageDataToBase64(resultImageData);
+    if (!roomSocket || !imageData) return;
 
-        roomSocket.image(imageBase64);
+    roomSocket.image(imageDataToBase64(imageData));
 
-        return dispatch({
-            type: ERoomAction.IMAGE_SENT,
-            id,
-        })
-    }
+    return dispatch({
+        type: ERoomAction.IMAGE_SENT,
+        id,
+    })
 }, 0);
 
 export const sendImage = (id: string): ThunkResult<void, AppState> =>
@@ -116,19 +113,19 @@ export const sendImage = (id: string): ThunkResult<void, AppState> =>
         sendImageThrottled(id, dispatch, getState);
     };
 
-export const sendMessage = (id: string, message: string): ThunkResult<SendMessageAction | ReceiveMessageAction, AppState> =>
-    (dispatch, getState) => {
+export const sendMessage = (id: string, message: string): ThunkResult<SendMessageAction | ReceiveMessageAction | undefined, AppState> =>
+    (dispatch, _getState) => {
 
-        const state = getState();
         const roomSocket = roomSockets.get(id);
-        // const resultImageData = state.patterns[id]?.current?.imageData;
         const resultImageData = patternsService.pattern[id].canvasService.getImageData();
 
         const {left, right, leftPersistent, leftParts} = parseMessage(message);
 
         if (roomSocket) {
 
-            const imageBase64 = leftParts[1] && imageDataToBase64(resultImageData);
+            const imageBase64 = leftParts[1] && resultImageData
+                ? imageDataToBase64(resultImageData)
+                : undefined;
 
             if (imageBase64 && base64Size(imageBase64) > 4 * 1024 * 1024) {
                 return dispatch(
@@ -146,7 +143,7 @@ export const sendMessage = (id: string, message: string): ThunkResult<SendMessag
             roomSocket.message(
                 right,
                 left,
-                leftParts[1] && imageDataToBase64(resultImageData)
+                imageBase64
             );
 
             return dispatch({
@@ -158,7 +155,7 @@ export const sendMessage = (id: string, message: string): ThunkResult<SendMessag
         }
     };
 
-export const setDrawer = (id: string, persist?: boolean): ThunkResult<SetDrawerAction, AppState> =>
+export const setDrawer = (id: string, persist?: boolean): ThunkResult<SetDrawerAction | undefined, AppState> =>
     (dispatch, getState) => {
         const roomValue = getState().patterns[id].room?.value;
 
@@ -195,7 +192,8 @@ export const setDrawer = (id: string, persist?: boolean): ThunkResult<SetDrawerA
 
         if (needToggle) {
 
-            roomSocket?.drawer(roomSocket.socket.id);
+            const socketId = roomSocket?.socket.id
+            if (socketId) roomSocket?.drawer(socketId);
 
             return dispatch({
                 type: ERoomAction.SET_DRAWER,
@@ -213,8 +211,8 @@ export const receiveMessage = (id: string, message: MessageData, isMine: boolean
 })
 export const resetUnreaded = (id: string): PatternAction => ({type: ERoomAction.RESET_UNREADED, id});
 
-export const receiveDrawer = (id: string, drawer: string) =>
-    (dispatch, getState) => {
+export const receiveDrawer = (id: string, drawer: string): ThunkResult<ReceiveDrawerAction, AppState> =>
+    (dispatch, _getState) => {
         const socketId = roomSockets.get(id)?.socket?.id;
         const meDrawer = socketId ? socketId === drawer : false;
 
@@ -237,7 +235,7 @@ export const receiveMembers = (id: string, members: string): ReceiveMembersActio
     id,
 });
 
-export const receiveToken = (id: string, token: string) => (dispatch, getState) => {
+export const receiveToken = (id: string, token: string): ThunkResult<void, AppState> => (_dispatch, _getState) => {
 
     roomSockets.get(id)?.setToken(token);
 

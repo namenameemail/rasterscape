@@ -12,13 +12,13 @@ export interface HotkeyKeyAction extends HotkeyPathAction {
 }
 
 export interface CreateHotkeyOptions {
-    key: string
-    code: string
+    key: string | null
+    code: string | null
     label: string
     labelFormatter?: LabelFormatter
     labelData?: any[]
     controlType?: HotkeyControlType
-    maxKeysCount: number
+    maxKeysCount?: number
     //onRelease?: boolean // можно как то сделать чтобы этот параметр создавался при созданиии
 }
 
@@ -27,8 +27,8 @@ export interface CreateHotkeyAction extends HotkeyPathAction {
 }
 
 export interface SetHotkeyKeyAction extends HotkeyKeyAction {
-    key: string
-    code: string
+    key: string | null
+    code: string | null
 }
 
 export interface SetHotkeyOnReleaseAction extends HotkeyKeyAction {
@@ -40,8 +40,8 @@ export interface SettingModeAction extends Action {
 }
 
 export interface HighlightHotkeyAction extends Action {
-    path: string
-    index: number
+    path: string | null
+    index: number | null
 }
 
 export interface AutofocusAction extends Action {
@@ -55,7 +55,7 @@ export const createHotkey = (path: string, options: CreateHotkeyOptions): Create
     options,
 });
 
-export const setHotkeyKey = (path: string, index: number, key: string, code: string): SetHotkeyKeyAction => ({
+export const setHotkeyKey = (path: string, index: number, key: string | null, code: string | null): SetHotkeyKeyAction => ({
     type: EHotkeysAction.SET_KEY,
     path, index, key, code
 });
@@ -87,7 +87,7 @@ export const clearHotkeys = (): Action => ({
     type: EHotkeysAction.CLEAR
 });
 
-export const highlightHotkey = (path: string, index: number): HighlightHotkeyAction => ({
+export const highlightHotkey = (path: string | null, index: number | null): HighlightHotkeyAction => ({
     type: EHotkeysAction.HIGHLIGHT,
     path, index
 });

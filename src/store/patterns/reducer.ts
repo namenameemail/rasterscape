@@ -16,7 +16,7 @@ import {blurReducers} from "./blur/reducers";
 import {demonstrationReducers} from "./demonstration/reducers";
 import {platformerReducers} from "./platformer/reducers";
 import {EPatternsAction} from "./consts";
-import {omit} from "lodash";
+import omit from "lodash/omit";
 
 export const patternsReducer = handleActions<PatternsState>({
     [EPatternsAction.ADD_PATTERN]: (state: PatternsState, action: AddPatternAction) => {

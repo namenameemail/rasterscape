@@ -1,8 +1,7 @@
 import * as React from 'react';
 import {MessageData, MessageType} from "../../../../store/patterns/room/types";
 import {BaseMessage} from "./BaseMessage";
-import cn from "classnames";
-import {MessageComponentType, translatedMessageWithClass, withT} from "./helpers";
+import {MessageComponentType, translatedMessageWithClass} from "./helpers";
 import {ChannelPublicData} from "./ChannelPublicData";
 import {ChannelData} from "./ChannelData";
 import {LinkMessage} from "./Link";
@@ -19,8 +18,9 @@ export const getMessageComponent = (data: MessageData): React.ComponentType<any>
 
     console.log(MessageComponentByType, data.type);
 
+    const type = data.type
     return (
-        MessageComponentByType[data.type] || MessageComponentByType[MessageType.UserMessage]
+        (type && MessageComponentByType[type]) || MessageComponentByType[MessageType.UserMessage]
     );
 };
 

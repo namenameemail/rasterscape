@@ -14,11 +14,13 @@ export interface MessageProps extends MessageOwnProps, WithTranslation {
 export type MessageComponentType = React.ComponentType<Omit<MessageProps, keyof WithTranslation> & WithTranslationProps>;
 
 
-export const withT = (component: React.ComponentType<MessageProps>): React.ComponentType<Omit<MessageProps, keyof WithTranslation> & WithTranslationProps> => withTranslation('chat')<MessageComponentType>(component);
+export const withT = (component: React.ComponentType<MessageProps>): MessageComponentType =>
+    withTranslation('chat')(component);
 
-export const translatedMessageWithClass = (className) => {
+export const translatedMessageWithClass = (className: string) => {
     return withT(({data, unreaded, t}) => {
         const {translate} = data;
+        if (!translate) return null
         return (
             <BaseMessage
                 className={className}

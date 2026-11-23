@@ -1,18 +1,18 @@
 import * as React from "react";
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import "../../../../styles/sinChangeFunction.scss";
-import {ValueD} from "../../../_shared/buttons/complex/ButtonNumber";
-import {WaveType} from "../../../../store/changeFunctions/functions/wave";
+import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
+import {SinParams, WaveType} from "../../../../store/changeFunctions/functions/wave";
 import {Sin} from "../../../_shared/canvases/WebWorkerCanvas";
 import {ChangeFunctionState} from "../../../../store/changeFunctions/types";
 
 export interface SinCFProps {
-    params: any
+    params: SinParams
     functionParams: ChangeFunctionState
 
     name: string
 
-    onChange(value?: any, name?: string)
+    onChange(value: SinParams, name: string): void
 
 }
 
@@ -20,20 +20,21 @@ export interface SinCFState {
 
 }
 
-const aRange = [0, 1] as [number, number];
-const aVD = ValueD.VerticalLinear(100);
+const aRange: [number, number] = [0, 1];
 
-const tRange = [0, 40000] as [number, number];
+const tRange: [number, number] = [0, 40000];
 
-const oRange = [0, 1] as [number, number];
-const oVD = ValueD.VerticalLinear(100);
+const oRange: [number, number] = [0, 1];
 
-const valueText2 = value => value.toFixed(2);
+const valueText2 = (value?: unknown) => typeof value === 'number' ? value.toFixed(2) : '';
 
 export class SinCF extends React.PureComponent<SinCFProps, SinCFState> {
 
-    handleParamChange = ({value, name}) => {
-        this.props.onChange({...this.props.params, [name.split('.').reverse()[0]]: value}, this.props.name)
+    handleParamChange = (data?: ButtonNumberEventData) => {
+        if (!data?.name || typeof data.value !== 'number') return
+        const key = data.name.split('.').reverse()[0]
+        if (key !== 'a' && key !== 't' && key !== 'o') return
+        this.props.onChange({...this.props.params, [key]: data.value}, this.props.name)
     };
 
     render() {

@@ -1,16 +1,16 @@
-import * as React from "react";
 import {MessageComponentType, withT} from "./helpers";
 import './help.scss';
 
 export const Help: MessageComponentType = withT((props) => {
     const {data, t} = props;
+    if (!data.helpData) return null
 
     return (
         <div
             className={'help'}
         >
             <div className={'help-table'}>
-                {data.helpData.map(({aliases, paramKeys, translationKey, slashParam, slashParams}, i) => {
+                {data.helpData.map(({aliases, paramKeys, translationKey, slashParam, slashParams}) => {
                     const [firstAlias, ...rest] = aliases;
 
                     return (

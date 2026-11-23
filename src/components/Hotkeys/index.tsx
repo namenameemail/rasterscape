@@ -16,7 +16,7 @@ export interface HotkeysStateProps {
 }
 
 export interface HotkeysActionProps {
-    settingMode(state: boolean)
+    settingMode(state: boolean): void
 }
 
 export interface HotkeysOwnProps {

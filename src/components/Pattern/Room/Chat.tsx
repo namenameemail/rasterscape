@@ -1,9 +1,11 @@
 import * as React from "react";
-import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
+import {connect, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
-import {InputText} from "../../_shared/inputs/InputText";
+import {ThunkDispatch} from "redux-thunk";
+import {Action} from "redux";
+import {InputText, InputTextImperativeHandlers} from "../../_shared/inputs/InputText";
 import {WithTranslation, withTranslation} from "react-i18next";
-import {resetUnreaded, sendMessage, SendMessageAction, setDrawer} from "../../../store/patterns/room/actions";
+import {ReceiveMessageAction, resetUnreaded, sendMessage, SendMessageAction, setDrawer} from "../../../store/patterns/room/actions";
 import classNames from "classnames";
 import {Resizable} from "../../_shared/Resizable";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
@@ -19,11 +21,11 @@ export interface ChatStateProps {
 }
 
 export interface ChatActionProps {
-    sendMessage(id: string, message: string)
+    sendMessage(id: string, message: string): SendMessageAction | ReceiveMessageAction | undefined
 
-    setDrawer(patternId: string, persist?: boolean)
+    setDrawer(patternId: string, persist?: boolean): void
 
-    resetUnreaded(patternId: string)
+    resetUnreaded(patternId: string): void
 }
 
 export interface ChatOwnProps {
@@ -49,20 +51,28 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
         persistentMessagePart
     } = props;
 
-    const inputRef = React.useRef<any>(null);
+    const inputRef = React.useRef<InputTextImperativeHandlers>(null);
 
-    const [leftHistory, setLeftHistory] = React.useState([]);
+    const [leftHistory, setLeftHistory] = React.useState<string[]>([]);
     const [historyN, setHistoryN] = React.useState(-1);
 
     React.useEffect(() => {
-        setTimeout(inputRef.current?.focus, 0);
+        const input = inputRef.current
+        if (input) setTimeout(input.focus, 0);
     }, [inputRef]);
 
     const [message, setMessage] = React.useState(persistentMessagePart);
 
     const handleSend = React.useCallback(() => {
 
-        const {leftPersistent, left}: SendMessageAction = sendMessage(patternId, message);
+        const sent = sendMessage(patternId, message);
+        if (!sent) return
+        if (!('left' in sent)) {
+            setHistoryN(-1);
+            setMessage('');
+            return
+        }
+        const {leftPersistent, left} = sent;
 
         if (left) {
             setLeftHistory([
@@ -77,13 +87,13 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
 
     }, [patternId, message, leftHistory]);
 
-    const handleKeyPress = React.useCallback((e) => {
+    const handleKeyPress = React.useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             handleSend();
         }
     }, [handleSend]);
 
-    const handleKeyDown = React.useCallback((e) => {
+    const handleKeyDown = React.useCallback((e: React.KeyboardEvent) => {
         if (e.keyCode === 38) {
             e.preventDefault();
 
@@ -167,7 +177,7 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
                                 <Message
                                     key={index}
                                     data={message.data}
-                                    unreaded={message.unreaded}
+                                    unreaded={!!message.unreaded}
                                     // t={t}
                                 />
                             );
@@ -183,19 +193,26 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
     );
 };
 
-const mapStateToProps: MapStateToProps<ChatStateProps, ChatOwnProps, AppState> = (state, {patternId}) => ({
-    messages: state.patterns[patternId].room.value?.messages || [],
-    meDrawer: state.patterns[patternId].room?.value?.meDrawer,
-    drawer: state.patterns[patternId].room?.value?.drawer,
-    unreaded: state.patterns[patternId].room?.value?.unreaded,
-    persistentMessagePart: state.patterns[patternId].room?.value?.persistentMessagePart,
-});
-
-const mapDispatchToProps: MapDispatchToProps<ChatActionProps, ChatOwnProps> = {
-    sendMessage,
-    setDrawer,
-    resetUnreaded
+const mapStateToProps: MapStateToProps<ChatStateProps, ChatOwnProps, AppState> = (state, {patternId}) => {
+    const room = state.patterns[patternId].room?.value
+    return {
+        messages: room?.messages || [],
+        meDrawer: room?.meDrawer ?? false,
+        drawer: room?.drawer ?? '',
+        unreaded: room?.unreaded ?? false,
+        persistentMessagePart: room?.persistentMessagePart ?? '',
+    }
 };
+
+const mapDispatchToProps = (dispatch: ThunkDispatch<AppState, undefined, Action>): ChatActionProps => ({
+    sendMessage: (id, message) => dispatch(sendMessage(id, message)),
+    setDrawer: (patternId, persist) => {
+        dispatch(setDrawer(patternId, persist))
+    },
+    resetUnreaded: (patternId) => {
+        dispatch(resetUnreaded(patternId))
+    },
+});
 
 export const Chat = connect<ChatStateProps, ChatActionProps, ChatOwnProps, AppState>(
     mapStateToProps,

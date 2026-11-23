@@ -43,3 +43,7 @@ export const getLineParamsConfig = (params?: LineParams) => {
 export const capsSelectItems = enumToSelectItems(ELineCapType);
 export const joinsSelectItems = enumToSelectItems(ELineJoinType);
 export const randomSelectItems = enumToSelectItems(ELineRandomType);
+export const stampSelectItems = [
+    {value: 'preview', text: 'preview'},
+    {value: 'stamp', text: 'stamp'},
+];

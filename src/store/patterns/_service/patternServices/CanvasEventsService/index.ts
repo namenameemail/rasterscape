@@ -82,8 +82,8 @@ export class CanvasEventsService {
         this.handlers.onWheel?.(e);
     };
 
-    pushFrameRelatedEvent = (e: MouseEvent) => {
-        this.handlers.onPushPosition?.(e);
+    pushFrameRelatedEvent = (e: MouseEvent | null) => {
+        if (e) this.handlers.onPushPosition?.(e);
 
         this.frameRelatedEvents.unshift(e);
         this.frameRelatedEvents.pop();
@@ -91,10 +91,13 @@ export class CanvasEventsService {
 
     pushDocumentDragEvent = (e: MouseEvent) => {
         if (this.pointerLock) {
+            const prev = this.documentDragEvents[1]
+            const prevX = prev ? prev.pageX : Number.NaN
+            const prevY = prev ? prev.pageY : Number.NaN
             this.documentDragEvents.unshift({
                 ...e,
-                pageX: this.documentDragEvents[1]?.pageX + e.movementX,
-                pageY: this.documentDragEvents[1]?.pageY + e.movementY,
+                pageX: prevX + e.movementX,
+                pageY: prevY + e.movementY,
             });
             this.documentDragEvents.pop();
         } else {
@@ -106,13 +109,16 @@ export class CanvasEventsService {
     mouseDownHandler = (e: MouseEvent) => {
         e.preventDefault(); // начал делать хендлеры тач ивентов
 
+        const monitor = this.monitor
+        if (!monitor) return
+
         if (this.pointerLock) {
-            this.monitor.requestPointerLock();
+            monitor.requestPointerLock();
         }
 
         document.addEventListener("mouseup", this.mouseUpHandler);
         document.addEventListener("mousemove", this.documentMouseDragHandler); // 2 по всему экрану
-        this.monitor.removeEventListener("mousemove", this.canvasMouseMoveHandler);
+        monitor.removeEventListener("mousemove", this.canvasMouseMoveHandler);
 
         // document.addEventListener("touchend", this.mouseUpHandler);
         // document.addEventListener("touchmove", this.mouseDragHandler);
@@ -196,7 +202,7 @@ export class CanvasEventsService {
         // });
     };
 
-    isEqualOffset = (e1, e2) => {
+    isEqualOffset = (e1: MouseEvent | null | undefined, e2: MouseEvent | null | undefined) => {
         return e1?.offsetY === e2?.offsetY && e1?.offsetX === e2?.offsetX
     };
 
@@ -216,7 +222,7 @@ export class CanvasEventsService {
         }
 
         profileLogger.time('draw.pushFrameRelatedEvent', () => {
-            this.pushFrameRelatedEvent(newFrameRelatedEvent);
+            this.pushFrameRelatedEvent(newFrameRelatedEvent ?? null);
         });
     };
 
@@ -240,7 +246,7 @@ export class CanvasEventsService {
         const rotatedE = rotate(
             canvasCenter.x, canvasCenter.y,
             e.pageX, e.pageY,
-            rotationView ? rotationAngle : 0
+            rotationView ? rotationAngle ?? 0 : 0
         );
 
         return {
@@ -277,7 +283,7 @@ export class CanvasEventsService {
         // хендлер движения мыши без нажатия
         // мьютится во время от нажатия до релиза
         // собиытия сразу относительные канваса так как канвас - таргет
-    canvasMouseMoveHandler = e => {
+    canvasMouseMoveHandler = (e: MouseEvent) => {
 
         this.pushFrameRelatedEvent(e);
 
@@ -289,7 +295,7 @@ export class CanvasEventsService {
     // хендлер для события движения мыши по документу
     // события пишутся в отдельный массив для последующего преобразования
     // в координаты относительные канваса
-    documentMouseDragHandler = (e) => {
+    documentMouseDragHandler = (e: MouseEvent) => {
 
         this.pushDocumentDragEvent(e);
 
@@ -301,7 +307,7 @@ export class CanvasEventsService {
     };
 
 
-    private mouseUpHandler = (e: MouseEvent) => {
+    private mouseUpHandler = (_e: MouseEvent) => {
 
         document.removeEventListener("mouseup", this.mouseUpHandler);
         document.removeEventListener("mousemove", this.documentMouseDragHandler);

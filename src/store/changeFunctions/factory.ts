@@ -1,15 +1,16 @@
 import {changeFunctionByType} from "./helpers";
+import {ChangeFunctionRun, ECFType} from "./types";
 
 export class ChangeFunctionFactory {
 
-    functions = {};
+    functions: {[id: string]: ChangeFunctionRun} = {};
 
-    getFunction = (id, type) => {
-        if (!this.functions[id]) {
-            this.functions[id] = changeFunctionByType[type]();
-        }
-
-        return this.functions[id];
+    getFunction = (id: string, type: ECFType) => {
+        const existing = this.functions[id]
+        if (existing) return existing
+        const created = changeFunctionByType[type]()
+        this.functions[id] = created
+        return created
     };
 
 }

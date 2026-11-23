@@ -17,7 +17,7 @@ export class BrushPattern implements ToolService {
 
     handlers: ToolHandlers = {};
 
-    constructor(patternService: PatternService, _width: number, _height: number) {
+    constructor(patternService: PatternService, _width?: number, _height?: number) {
         this.patternService = patternService;
 
         const width = _width || this.patternService.canvasService.canvas?.width || 50;
@@ -100,7 +100,6 @@ export class BrushPattern implements ToolService {
             return;
         }
 
-        dest?.ensureCpu();
         patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
 
         const brushPatternImage = patternsService.pattern[toolPatternId]?.valuesService.masked;
@@ -132,7 +131,7 @@ export class BrushPattern implements ToolService {
                 brushCenter.x, -brushCenter.y,
                 brushOffset.x, -brushOffset.y,
                 x, y,
-                ({context, canvas}) => {
+                ({context}) => {
                     context.drawImage(brushPatternImage, -width / 2, -height / 2, width, height);
                 }
             )(this.helperCanvas1);

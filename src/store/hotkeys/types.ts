@@ -7,14 +7,14 @@ export enum HotkeyControlType {
 }
 
 export interface HotkeyKeyValue {
-    key: string
-    code: string
+    key: string | null
+    code: string | null
     onRelease: boolean
 }
 
 export interface ButtonHotkeyValue {
     path: string
-    maxKeysCount: number
+    maxKeysCount?: number
 
     label: string
     labelFormatter?: LabelFormatter
@@ -32,8 +32,8 @@ export interface ButtonsHotkeys {
 export interface HotkeysState {
     buttons: ButtonsHotkeys,
     setting: boolean
-    highlightedPath: string
-    highlightedIndex: number
+    highlightedPath: string | null
+    highlightedIndex: number | null
     autofocus: boolean
     autoblur: boolean
 }

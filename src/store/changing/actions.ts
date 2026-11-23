@@ -2,6 +2,7 @@ import {allToStartValue, change} from "../change/actions";
 import {ChangingMode} from "./types";
 import {AppState} from "../index";
 import {frameScheduler, FramePriority} from "../../utils/FrameScheduler";
+import {profileLogger} from "../../utils/profiling/ProfileLogger";
 
 export enum EChangingAction {
     START = "changing/start",
@@ -21,7 +22,9 @@ export const startChanging = () => (dispatch, getState: () => AppState) => {
         unsubscribeChanging = frameScheduler.subscribe(
             'changing',
             (time) => {
-                dispatch(change(Math.abs(time - startTime), getState().position));
+                profileLogger.time('frame.changing', () => {
+                    dispatch(change(Math.abs(time - startTime), getState().position));
+                });
             },
             FramePriority.Changing,
         );

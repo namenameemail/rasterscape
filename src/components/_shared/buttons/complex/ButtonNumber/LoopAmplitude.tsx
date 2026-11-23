@@ -7,7 +7,7 @@ export interface LoopAmplitudeProps extends AmplitudeComponentProps, WithTransla
 
 }
 
-export const LoopAmplitudeComponent: React.FC<LoopAmplitudeProps> = ({t, params, changingStartValue, changeFunction, changing, buttonWidth}) => {
+export const LoopAmplitudeComponent: React.FC<LoopAmplitudeProps> = ({t, params, changeFunction}) => {
 
     return (
         <div
@@ -16,7 +16,7 @@ export const LoopAmplitudeComponent: React.FC<LoopAmplitudeProps> = ({t, params,
                 width: Math.abs(params.end - params.start) * 100 + "%",
                 left: `${Math.min(params.start, params.end) * 100}%`
             }}>
-                <span>{Translations.cf(t)(changeFunction)}</span>
+                <span>{Translations.cf(t)(changeFunction!)}</span>
         </div>
     );
 };

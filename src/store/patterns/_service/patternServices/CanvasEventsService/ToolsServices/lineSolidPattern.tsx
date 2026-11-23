@@ -3,7 +3,6 @@ import {bufferForDrawCanvas} from "../drawTarget";
 import {drawMasked} from "../../../../../../utils/canvas/helpers/draw";
 import {PatternState} from "../../../../../../store/patterns/pattern/types";
 import {CanvasServiceEvent, ToolHandlers, ToolService} from "../types";
-import {LineParams} from "../../../../../../store/line/types";
 import {PatternService} from "../../../PatternService";
 import {patternsService} from "../../../../../index";
 import {linePatternInverse, linePatternMatrix, LinePatternPlacement, PatternInverse} from "../../../../../../gl/linePattern";
@@ -36,8 +35,17 @@ const placementOf = (
     };
 };
 
-const getPatternStrokeStyle = (ctx, x, y, patternSize, linePattern: PatternState, linePatternImage, patternMouseCentered: boolean) => {
+const getPatternStrokeStyle = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    patternSize: number,
+    linePattern: PatternState,
+    linePatternImage: HTMLCanvasElement,
+    patternMouseCentered: boolean,
+): CanvasPattern | string => {
     const patternStrokeStyle = ctx.createPattern(linePatternImage, "repeat");
+    if (!patternStrokeStyle) return '#000'
     patternStrokeStyle.setTransform(linePatternMatrix(placementOf(x, y, patternSize, linePattern, patternMouseCentered)));
     return patternStrokeStyle;
 };
@@ -99,7 +107,7 @@ export class LineSolidPattern implements ToolService {
 
         const state = this.patternService.storeService.getState();
         const pattern = state.patterns[this.patternService.patternId];
-        const {size, opacity, compositeOperation, cap, join, patternMouseCentered, patternId, patternSize} = state.line.params as LineParams;
+        const {size, opacity, compositeOperation, cap, join, patternMouseCentered, patternId, patternSize, stamp} = state.line.params;
         const points = state.position.coordinates[0] ?? [];
         if (!points.length) return;
 
@@ -107,7 +115,8 @@ export class LineSolidPattern implements ToolService {
         const clipMask = this.patternService.selectionService.maskCanvas;
         const dest = bufferForDrawCanvas(this.patternService, brushEvent.canvas);
         const useGpu = !!dest;
-        const flatNow = !!pattern.config.repeating && pattern.repeating.params.type === ERepeatsType.FlatGrid;
+        const repeating = pattern.repeating
+        const flatNow = !!pattern.config.repeating && repeating?.params.type === ERepeatsType.FlatGrid;
 
         if (!toolPattern) return;
 
@@ -126,7 +135,7 @@ export class LineSolidPattern implements ToolService {
             this.refId = points[0].id;
             this.flat = flatNow;
             points.forEach(({x, y, id}) => {
-                this.trails[id] = [{x, y}];
+                this.trails[id ?? 'undefined'] = [{x, y}];
             });
             return;
         }
@@ -136,17 +145,16 @@ export class LineSolidPattern implements ToolService {
         }
 
         points.forEach(({x, y, id}) => {
-            if (!this.trails[id]) this.trails[id] = [];
-            this.trails[id].push({x, y});
+            const pointId = id ?? 'undefined'
+            if (!this.trails[pointId]) this.trails[pointId] = [];
+            this.trails[pointId].push({x, y});
         });
 
         const ref = points.find(({id}) => id === this.refId) ?? points[0];
-        this.refId = ref.id;
-        const ready = points.some(({id}) => (this.trails[id]?.length ?? 0) >= 2);
+        const refId = ref.id ?? 'undefined'
+        this.refId = refId;
+        const ready = points.some(({id}) => (this.trails[id ?? 'undefined']?.length ?? 0) >= 2);
         if (!ready || size <= 0) return;
-
-        const lineCap = cap as CanvasLineCap;
-        const lineJoin = join as CanvasLineJoin;
 
         const invByPointer: Record<string, PatternInverse> = {};
         if (patternGpu) {
@@ -157,7 +165,7 @@ export class LineSolidPattern implements ToolService {
                     invertible = false;
                     break;
                 }
-                invByPointer[point.id] = inv;
+                invByPointer[point.id ?? 'undefined'] = inv;
             }
             if (!invertible) {
                 patternGpu = null;
@@ -167,13 +175,14 @@ export class LineSolidPattern implements ToolService {
 
         if (patternGpu && dest) {
             const flatMesh = this.flat
-                ? buildStroke(this.trails[ref.id] ?? [], size, lineCap, lineJoin)
+                ? buildStroke(this.trails[refId] ?? [], size, cap, join)
                 : null;
             const strokes: PatternStroke[] = [];
             for (const {x, y, id} of points) {
-                const inv = invByPointer[id];
+                const pointId = id ?? 'undefined'
+                const inv = invByPointer[pointId];
                 if (!inv) continue;
-                const mesh = flatMesh ?? buildStroke(this.trails[id] ?? [], size, lineCap, lineJoin);
+                const mesh = flatMesh ?? buildStroke(this.trails[pointId] ?? [], size, cap, join);
                 if (mesh.length < 6) continue;
                 strokes.push({
                     mesh,
@@ -183,8 +192,10 @@ export class LineSolidPattern implements ToolService {
                 });
             }
             if (strokes.length) {
-                this.repeatDest = dest;
-                dest.beginRepeat();
+                if (!stamp) {
+                    this.repeatDest = dest;
+                    dest.beginRepeat();
+                }
                 dest.compositePatternStrokesGpu(
                     strokes,
                     {
@@ -197,6 +208,7 @@ export class LineSolidPattern implements ToolService {
                     opacity,
                     clipMask,
                     compositeOperation,
+                    !stamp,
                 );
             }
             return;
@@ -207,7 +219,7 @@ export class LineSolidPattern implements ToolService {
 
         this.helperCanvas1.clear();
         points.forEach(({x, y, id}) => {
-            const trail = this.trails[id] ?? [];
+            const trail = this.trails[id ?? 'undefined'] ?? [];
             if (trail.length < 2) return;
             const strokeCtx = this.helperCanvas1.context;
             strokeCtx.imageSmoothingEnabled = false;
@@ -228,8 +240,6 @@ export class LineSolidPattern implements ToolService {
             this.helperCanvas1.clear();
             return;
         }
-
-        dest?.ensureCpu();
 
         const resultCanvas: HelperCanvas = clipMask
             ? drawMasked(

@@ -1,11 +1,11 @@
-import * as React from "react";
 import {MessageComponentType, withT} from "./helpers";
 
 export const ChannelData: MessageComponentType = withT((props) => {
-    const {unreaded, data, t} = props;
+    const {data, t} = props;
+    const channel = data.channelData
+    if (!channel) return null
     const {
         chatId,
-        owner,
         caption,
         anon,
         channelSign,
@@ -16,7 +16,7 @@ export const ChannelData: MessageComponentType = withT((props) => {
         score,
         rank,
         description
-    } = data.channelData;
+    } = channel;
     return (
         <div
             className={'channelData-container'}

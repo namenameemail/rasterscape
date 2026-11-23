@@ -8,117 +8,81 @@ import {
 } from "./actions";
 import {PatternAction, PatternState} from "../pattern/types";
 import {reducePattern} from "../pattern/helpers";
-import {MessageType} from "./types";
+import {RoomValue} from "./types";
 import {messageFilterByType} from "./helpers";
 import {ERoomAction} from "./consts";
 
+const writeRoom = (pattern: PatternState, value: RoomValue | null): PatternState => {
+    if (!pattern.room) return pattern
+    return {
+        ...pattern,
+        room: {
+            ...pattern.room,
+            value,
+        },
+    }
+}
+
+const currentRoom = (pattern: PatternState): RoomValue => pattern.room?.value ?? {}
+
 export const roomReducers = {
     [ERoomAction.CREATE_ROOM]: reducePattern<CreateRoomAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: {
-                    connected: action.roomName,
-                    // socket: action.socket,
-                    persistentMessagePart: '>',
-                }
-            }
+        (pattern, action) => writeRoom(pattern, {
+            connected: action.roomName,
+            persistentMessagePart: '>',
         })),
     [ERoomAction.SET_DRAWER]: reducePattern<SetDrawerAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: {
-                    ...pattern.room.value,
-                    persistMeDrawer: action.persist,
-                }
-            }
+        (pattern, action) => writeRoom(pattern, {
+            ...currentRoom(pattern),
+            persistMeDrawer: action.persist,
         })),
     [ERoomAction.MESSAGE_SENT]: reducePattern<SendMessageAction>(
-        (pattern: PatternState, action) => {
-            return {
-                ...pattern,
-                room: {
-                    ...pattern.room,
-                    value: {
-                        ...pattern.room.value,
-                        persistentMessagePart: action.leftPersistent,
-                    }
-                }
-            }
-        }
-    ),
-    [ERoomAction.LEAVE_ROOM]: reducePattern<PatternAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: null
-            }
+        (pattern, action) => writeRoom(pattern, {
+            ...currentRoom(pattern),
+            persistentMessagePart: action.leftPersistent,
         })),
+    [ERoomAction.LEAVE_ROOM]: reducePattern<PatternAction>(
+        (pattern, _action) => writeRoom(pattern, null)),
     [ERoomAction.RECEIVE_MESSAGE]: reducePattern<ReceiveMessageAction>(
-        (pattern: PatternState, action) => {
-            const newMessage = {
-                data: action.message,
-                unreaded: !action.isMine,
-            };
-
-            const singletonTypes = Object.keys(messageFilterByType);
-
-            const oldMessages = singletonTypes.includes(action.message.type) ? (pattern.room?.value?.messages || []).filter((message) => {
-                return !messageFilterByType[action.message.type]?.(action.message, message.data);
-            }) : (pattern.room?.value?.messages || []);
-
-            return {
-                ...pattern,
-                room: {
-                    ...pattern.room,
-                    value: {
-                        ...pattern.room.value,
-                        messages: [...oldMessages, newMessage].slice(-44),
-                        unreaded: true,
-                    },
-                }
-            }
+        (pattern, action) => {
+            if (!pattern.room) return pattern
+            const type = action.message.type
+            const filter = type ? messageFilterByType[type] : undefined
+            const current = pattern.room.value?.messages ?? []
+            const oldMessages = filter
+                ? current.filter((message) => !filter(action.message, message.data))
+                : current
+            return writeRoom(pattern, {
+                ...currentRoom(pattern),
+                messages: [...oldMessages, {
+                    data: action.message,
+                    unreaded: !action.isMine,
+                }].slice(-44),
+                unreaded: true,
+            })
         }),
     [ERoomAction.RESET_UNREADED]: reducePattern<PatternAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: {
-                    ...pattern.room.value,
-                    messages: pattern.room?.value?.messages.map(message => ({
-                        ...message,
-                        unreaded: false
-                    })),
+        (pattern, _action) => {
+            const messages = pattern.room?.value?.messages
+            if (!messages) return pattern
+            return writeRoom(pattern, {
+                ...currentRoom(pattern),
+                messages: messages.map(message => ({
+                    ...message,
                     unreaded: false,
-                },
-            }
-        })),
+                })),
+                unreaded: false,
+            })
+        }),
     [ERoomAction.RECEIVE_DRAWER]: reducePattern<ReceiveDrawerAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: {
-                    ...pattern.room.value,
-                    drawer: action.drawer,
-                    meDrawer: action.meDrawer,
-                },
-            }
+        (pattern, action) => writeRoom(pattern, {
+            ...currentRoom(pattern),
+            drawer: action.drawer,
+            meDrawer: action.meDrawer,
         })),
     [ERoomAction.RECEIVE_MEMBERS]: reducePattern<ReceiveMembersAction>(
-        (pattern: PatternState, action) => ({
-            ...pattern,
-            room: {
-                ...pattern.room,
-                value: {
-                    ...pattern.room.value,
-                    members: action.members,
-                },
-            }
+        (pattern, action) => writeRoom(pattern, {
+            ...currentRoom(pattern),
+            members: action.members,
         }))
 };

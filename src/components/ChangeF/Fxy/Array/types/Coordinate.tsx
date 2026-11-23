@@ -2,24 +2,20 @@ import * as React from "react";
 import {CutShape} from "../../../../_shared/CutShape/CutShape";
 import './Coordinate.scss';
 import {ButtonNumberCF} from "../../../../_shared/buttons/hotkeyed/ButtonNumberCF";
-import {DrawCenterParams, DrawType, WaveType} from "../../../../../store/changeFunctions/functions/wave";
 import {withTranslation} from "react-i18next";
 import {useCallback} from "react";
-import {coordHelper5} from "../../../../Area/canvasPosition.servise";
 import {
     FxyArrayTypeComponentPropsWithTranslation, FxyArrayTypeComponentType
 } from "./types";
 import {SVG} from "../../../../_shared/SVG";
-import {createVector} from "../../../../../utils/vector";
-import {lineSVG} from "../../../../_shared/SVG/_utils";
-import {ButtonHK} from "../../../../_shared/buttons/hotkeyed/ButtonHK";
 import {FxyArrayCoordinateParams, FxyArrayType, FxyType} from "../../../../../store/changeFunctions/functions/fxy";
+import {ButtonNumberEventData} from "../../../../_shared/buttons/complex/ButtonNumber";
 
 const width = 208;
 const height = 138;
 
 
-export const svgCoordinateAxis = (width, height, coordinate) => {
+export const svgCoordinateAxis = (width: number, height: number, coordinate: string) => {
     let step = 0.25;
 
     const res = [];
@@ -65,7 +61,7 @@ export const svgCoordinateAxis = (width, height, coordinate) => {
 };
 
 
-export const svgAmplitudeAxis = (width, height, from, to, t) => {
+export const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: unknown) => {
     const marks = [];
     marks.push(
         <text
@@ -106,12 +102,15 @@ export const FxyArrayCoordinates = (coordinate: 'x' | 'y'): FxyArrayTypeComponen
             onChange,
         } = props;
 
-        const handleChangeCutShape = useCallback((_, value: Int32Array) => {
+        const handleChangeCutShape = useCallback((_name: string, value: Int32Array) => {
             onChange({...params, valuesArray: value}, functionParams)
         }, [params, functionParams]);
 
-        const handleParamChange = useCallback(({value, name}) => {
-            onChange({...params, [name.split('.').reverse()[0]]: value}, functionParams)
+        const handleParamChange = useCallback((data?: ButtonNumberEventData) => {
+            if (!data?.name || typeof data.value !== 'number') return
+            const key = data.name.split('.').reverse()[0]
+            if (key !== 'drawWidth' && key !== 'drawHeight' && key !== 'from' && key !== 'to') return
+            onChange({...params, [key]: data.value}, functionParams)
         }, [onChange, params, functionParams]);
 
 

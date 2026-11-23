@@ -8,26 +8,26 @@ import {
 } from "../SelectButtons";
 import classNames from "classnames";
 import "./styles.scss";
-import {Button, ButtonImperativeHandlers} from "components/_shared/buttons/simple/Button";
+import {Button, ButtonImperativeHandlers} from "../../simple/Button";
 
 export interface SelectDropProps extends SelectButtonsProps {
     open?: boolean
 
-    onValueMouseEnter?()
+    onValueMouseEnter?(): void
 
-    onValueMouseLeave?()
+    onValueMouseLeave?(): void
 
     nullText?: string;
 
-    onValueBlur?()
+    onValueBlur?(): void
 
-    onSelectBlur?()
+    onSelectBlur?(): void
 }
 
 export interface SelectDropImperativeHandlers {
-    open()
+    open(): void
 
-    focus()
+    focus(): void
 }
 
 
@@ -43,7 +43,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
 
     const selectButtonsRef = React.useRef<SelectButtonsImperativeHandlers>(null);
     const valueButtonRef = React.useRef<ButtonImperativeHandlers>(null);
-    const containerRef = React.useRef(null);
+    const containerRef = React.useRef<HTMLDivElement>(null);
     const [_open, setOpen] = React.useState(false);
 
     React.useImperativeHandle(ref, () => ({
@@ -51,17 +51,17 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
             handleOpen();
         },
         focus: () => {
-            valueButtonRef.current.focus();
+            valueButtonRef.current?.focus();
         },
     }))
 
-    const handleOpen = React.useCallback((e?) => {
+    const handleOpen = React.useCallback((_e?: React.MouseEvent) => {
         setOpen(true);
         setTimeout(() => {
-            const resp = selectButtonsRef.current.focus();
+            const resp = selectButtonsRef.current?.focus();
             if (!resp) {
                 setOpen(false);
-                setTimeout(valueButtonRef.current?.focus, 0);
+                setTimeout(() => valueButtonRef.current?.focus(), 0);
             }
         }, 0);
     }, [setOpen, valueButtonRef]);
@@ -74,7 +74,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
 
         if (_open && !(data.isNextValue || data.isPrevValue)) {
             setOpen(false);
-            setTimeout(valueButtonRef.current?.focus, 0);
+            setTimeout(() => valueButtonRef.current?.focus(), 0);
         }
 
         setNeedFocusValue(true);
@@ -83,10 +83,10 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
 
     // FOCUS
 
-    const timer = React.useRef(null);
+    const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
 
-    const handleKeyPress = React.useCallback((e) => {
+    const handleKeyPress = React.useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.stopPropagation();
             handleOpen();
@@ -110,7 +110,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
 
         const isActiveInside = containerRef.current?.contains(document.activeElement);
 
-        const isValueButtonActive = document.activeElement === valueButtonRef.current.getElement()
+        const isValueButtonActive = document.activeElement === valueButtonRef.current?.getElement()
 
         // console.log(isActiveInside, isValueButtonActive, document.activeElement);
         if (!isActiveInside || isValueButtonActive) {
@@ -133,7 +133,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
     }, [setOpen]);
 
 
-    const handleKeyDown = React.useCallback((e) => {
+    const handleKeyDown = React.useCallback((e: React.KeyboardEvent) => {
         let i = 0;
         if (e.keyCode === 38 || e.keyCode === 37) {
             i = 1;
@@ -144,9 +144,9 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
         if (!i) return;
 
         if (i < 0)
-            !_open && !open && selectButtonsRef.current.nextValue()
+            !_open && !open && selectButtonsRef.current?.nextValue()
         else
-            !_open && !open && selectButtonsRef.current.prevValue()
+            !_open && !open && selectButtonsRef.current?.prevValue()
     }, [selectButtonsRef, _open, open]);
 
     const {
@@ -163,7 +163,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
     const handleMouseLeave = React.useCallback(() => {
         if (needFocusValueButton) {
             setNeedFocusValue(false);
-            setTimeout(valueButtonRef.current?.focus, 0);
+            setTimeout(() => valueButtonRef.current?.focus(), 0);
 
         }
     }, [valueButtonRef, needFocusValueButton]);

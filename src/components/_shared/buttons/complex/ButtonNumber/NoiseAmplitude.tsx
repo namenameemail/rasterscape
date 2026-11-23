@@ -9,7 +9,7 @@ export interface NoiseAmplitudeProps extends AmplitudeComponentProps, WithTransl
 
 export const NoiseAmplitudeComponent: React.FC<NoiseAmplitudeProps> = (props) => {
 
-    const {range, params, changingStartValue, changeFunction, changing, buttonWidth, t} = props;
+    const {range, params, changingStartValue = 0, changeFunction, t} = props;
 
     const startVPerc = ((changingStartValue - range[0]) / (range[1] - range[0]));
 
@@ -23,7 +23,7 @@ export const NoiseAmplitudeComponent: React.FC<NoiseAmplitudeProps> = (props) =>
                 left: `calc(${(Math.max(startVPerc - params.start, 0)) * 100}%)`
             }}>
                     <span>
-                    {Translations.cf(t)(changeFunction)}
+                    {Translations.cf(t)(changeFunction!)}
                     </span>
         </div>
     );
