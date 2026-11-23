@@ -11,6 +11,7 @@ import {PlatformerRenderer} from './PlatformerRenderer'
 import {platformerProfiler} from './PlatformerProfiler'
 import {blurCanvasInPlace} from '../../../../../utils/canvas/helpers/blur'
 import {profileLogger} from '../../../../../utils/profiling/ProfileLogger'
+import {neighborCanvas} from '../../neighborPattern'
 
 const LEFT_KEYS = new Set(['KeyA', 'ArrowLeft'])
 const RIGHT_KEYS = new Set(['KeyD', 'ArrowRight'])
@@ -23,6 +24,9 @@ export class PatternPlatformerService {
     private height = 0
     private playing = false
     private unsubscribeFrame: (() => void) | null = null
+
+    private backgroundPatternId: string | null = null
+    private playerPatternId: string | null = null
 
     private world = new WorldBuffer(1, 1)
     private input = new PlatformerInput()
@@ -94,8 +98,8 @@ export class PatternPlatformerService {
         })
         this.engine.setWorldSize(params.width, params.height)
 
-        this.renderer.setBackgroundPatternId(params.backgroundPatternId)
-        this.renderer.setPlayerPatternId(params.playerPatternId)
+        this.backgroundPatternId = params.backgroundPatternId
+        this.playerPatternId = params.playerPatternId
         this.renderer.setBackgroundFit(params.backgroundFit)
         this.renderer.setPlayerSize(params.playerWidth, params.playerHeight)
 
@@ -208,6 +212,8 @@ export class PatternPlatformerService {
             this.height,
             this.world,
             this.engine.player,
+            neighborCanvas(this.backgroundPatternId),
+            neighborCanvas(this.playerPatternId),
         )
         this.patternService.canvasService.presentFromCpu()
     }
@@ -285,12 +291,12 @@ export class PatternPlatformerService {
     }
 
     setPlayerPatternId = (id: string | null): PatternPlatformerService => {
-        this.renderer.setPlayerPatternId(id)
+        this.playerPatternId = id
         return this
     }
 
     setBackgroundPatternId = (id: string | null): PatternPlatformerService => {
-        this.renderer.setBackgroundPatternId(id)
+        this.backgroundPatternId = id
         return this
     }
 
