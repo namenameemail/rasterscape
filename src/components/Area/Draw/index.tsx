@@ -1,18 +1,13 @@
 import * as React from "react";
-import { CanvasEvent, CanvasProps} from "../../_shared/Canvas";
+import {CanvasProps} from "../../_shared/Canvas";
 import {AppState} from "../../../store";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
-import { EToolType} from "../../../store/tool/types";
-import { EBrushType} from "../../../store/brush/types";
-import {ELineType} from "../../../store/line/types";
 import {startDrawChanging, stopDrawChanging} from "../../../store/changing/actions";
 import classNames from "classnames";
 import './draw.scss';
 import {PatternState} from "../../../store/patterns/pattern/types";
-import {DrawToolProps} from "./tools/types";
 import {setPosition} from "../../../store/position";
 import {CanvasLight} from "../../_shared/Canvas/CanvasLight";
-import { RepeatingCoordinatesItem } from "../../../store/patterns/repeating/helpers";
 
 export interface CanvasDrawStateProps {
 
@@ -40,29 +35,6 @@ export interface CanvasDrawOwnProps extends CanvasProps {
 
 export interface CanvasDrawProps extends CanvasDrawStateProps, CanvasDrawActionProps, CanvasDrawOwnProps {
 }
-
-export type ToolHandlers = (drawToolProps: DrawToolProps) => {
-    draw: (e: CanvasEvent) => void,
-    down?: (e: CanvasEvent) => void,
-    click?: (e: CanvasEvent) => void,
-    release?: (e?: CanvasEvent) => void,
-    cursors: (
-      {x, y, outer}: RepeatingCoordinatesItem, 
-      index: number) => void
-};
-
-export type ToolsDrawHandlers = {
-    [EToolType.Brush]: {
-        [EBrushType.Shape]: ToolHandlers
-        [EBrushType.Select]: ToolHandlers
-        [EBrushType.Pattern]: ToolHandlers
-    }
-    [EToolType.Line]: {
-        [ELineType.Solid]: ToolHandlers
-        [ELineType.SolidPattern]: ToolHandlers
-        [ELineType.TrailingPattern]: ToolHandlers
-    },
-};
 
 const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
 
@@ -110,17 +82,6 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
         onChange?.();
     }, [stopChanging, onChange]);
 
-    // const handlers = React.useMemo(() => {
-    //
-    //     return toolsDrawHandlers[tool]?.[toolType]({
-    //         targetPattern: pattern,
-    //         toolPattern,
-    //         toolParams,
-    //         // coordinates: coordinates || [],
-    //     });
-    //
-    // }, [tool, toolType, pattern, toolParams, toolPattern]);
-
     const {
         children,
         className,
@@ -143,11 +104,6 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
                 'disabled': disabled
             }, className)}
             onDown={downHandler}
-            // releaseProcess={handlers && handlers.release}
-            // downProcess={handlers && handlers.down}
-            // onClick={handlers && handlers.click}
-            // onMove={moveHandler}
-            // onDraw={handlers && handlers.draw}
             onEnter={enterHandler}
             onLeave={leaveHandler}
             onUp={upHandler}
@@ -156,16 +112,6 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
             // onChange={handleChange}
             onCanvasRef={onCanvasRef}
         >
-            {/*{(tool === EToolType.Brush && brushType === EBrushType.Select) ? 1 : 2}*/}
-            {/*{!_changing && _moving && handlers && handlers.cursors && (*/}
-            {/*    <SVG*/}
-            {/*        className={"draw-cursors"}*/}
-            {/*        width={width}*/}
-            {/*        height={height}*/}
-            {/*    >*/}
-            {/*        /!*{coordinates?.map(handlers.cursors)}*!/*/}
-            {/*    </SVG>*/}
-            {/*)}*/}
             {children}
         </CanvasLight>
     );
