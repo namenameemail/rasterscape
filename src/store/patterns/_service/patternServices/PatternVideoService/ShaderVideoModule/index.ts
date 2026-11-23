@@ -21,8 +21,10 @@ import {
 import {VideoServiceInitParams} from '../index'
 import {ECFType} from '../../../../../changeFunctions/types'
 import {CfDepthParams, isDepthParams} from '../../../../../changeFunctions/functions/depth'
-import {AppState, patternsService} from '../../../../../index'
+import {AppState} from '../../../../../index'
 import {profileLogger} from '../../../../../../utils/profiling/ProfileLogger'
+
+type DepthTexture = { ensureGpu: () => WebGLTexture }
 import {toInt32Array} from '../../../../../../utils/int32ArrayJson'
 
 export class ShaderVideoModule {
@@ -512,9 +514,9 @@ export class ShaderVideoModule {
                     ? params.items.slice(0, 4)
                     : params.items
             ).forEach((item, index) => {
-                const {component, patternId, id: _id, zed, zd} = item
+                const {component, id: _id, zed, zd} = item
 
-                const buffer = patternsService.pattern[patternId]?.canvasService.buffer
+                const buffer = this.depthBuffers[index]
 
                 if (!buffer) {
                     return;
@@ -543,9 +545,17 @@ export class ShaderVideoModule {
         },
     }
 
-    updateFuncParams(type: FxyType | ECFType.DEPTH, cutFuncParams: AnyFxyParams | CfDepthParams, state: AppState): ShaderVideoModule {
+    private depthBuffers: (DepthTexture | undefined)[] = []
+
+    updateFuncParams(
+        type: FxyType | ECFType.DEPTH,
+        cutFuncParams: AnyFxyParams | CfDepthParams,
+        state: AppState,
+        depthBuffers?: (DepthTexture | undefined)[],
+    ): ShaderVideoModule {
 
         this.cutFuncParams = cutFuncParams
+        this.depthBuffers = depthBuffers ?? []
         if (this.cutFunctionType !== type) {
             this.updateCutFunctionType(type)
         }

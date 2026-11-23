@@ -8,7 +8,7 @@ import { isVideoOffsetKey, VideoOffset } from './ShaderVideoModule/types'
 import { ECFType } from '../../../../changeFunctions/types'
 import { CfDepthParams } from '../../../../changeFunctions/functions/depth'
 import { VideoSourceType, VolumeBackground } from '../../../video/types'
-import { patternsService } from '../../../../index'
+import { neighborBuffer, neighborMaskedGpu } from '../../neighborPattern'
 import { profileLogger } from '../../../../../utils/profiling/ProfileLogger'
 import { frameScheduler, FramePriority } from '../../../../../utils/FrameScheduler'
 import { getGlContext } from '../../../../../gl/GlContext'
@@ -189,7 +189,12 @@ export class PatternVideoService {
         this.onFrame()
     }
 
-    private pushSourceFrame = (): void => {
+    private depthBuffers = (params: CfDepthParams) => {
+        const items = params.items.length > 4 ? params.items.slice(0, 4) : params.items
+        return items.map(item => neighborBuffer(item.patternId))
+    }
+
+    private pushSourceFrame = (patternMasked: ReturnType<typeof neighborMaskedGpu>): void => {
         if (this.sourceType === VideoSourceType.Camera) {
             const source = this.cameraService.receiveImage()
             if (source) {
@@ -231,7 +236,7 @@ export class PatternVideoService {
             return
         }
 
-        const masked = patternsService.pattern[this.sourcePatternId]?.valuesService.ensureMaskedGpu()
+        const masked = patternMasked
 
         if (!masked) {
             return
@@ -251,7 +256,10 @@ export class PatternVideoService {
         }
 
         if (videoParams.receivingOn) {
-            this.pushSourceFrame()
+            const patternMasked = this.sourceType === VideoSourceType.Pattern
+                ? neighborMaskedGpu(this.sourcePatternId)
+                : null
+            this.pushSourceFrame(patternMasked)
         }
         if (!videoParams.updatingOn) {
             return
@@ -282,7 +290,8 @@ export class PatternVideoService {
                     const changeFunctionTypeParams = changeFunctionParams.typeParams[changeFunctionParams.type]
                     this.volumeView.setFxyCut(changeFunctionParams.type, changeFunctionTypeParams)
                 } else if (changeFunctionState.type === ECFType.DEPTH) {
-                    this.volumeView.setDepthCut(changeFunctionState.params as CfDepthParams)
+                    const depthParams = changeFunctionState.params as CfDepthParams
+                    this.volumeView.setDepthCut(depthParams, this.depthBuffers(depthParams))
                 } else {
                     this.volumeView.clearCut()
                 }
@@ -298,7 +307,12 @@ export class PatternVideoService {
             if (changeFunctionState.type === ECFType.DEPTH) {
                 const changeFunctionParams = changeFunctionState.params as CfDepthParams
 
-                this.shaderVideoModule.updateFuncParams(changeFunctionState.type, changeFunctionParams, state)
+                this.shaderVideoModule.updateFuncParams(
+                    changeFunctionState.type,
+                    changeFunctionParams,
+                    state,
+                    this.depthBuffers(changeFunctionParams),
+                )
             }
         })
 

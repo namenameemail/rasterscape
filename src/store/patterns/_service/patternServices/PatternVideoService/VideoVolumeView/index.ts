@@ -13,7 +13,6 @@ import {
 } from '../../../../../changeFunctions/functions/fxy'
 import {CfDepthParams} from '../../../../../changeFunctions/functions/depth'
 import {ECFType} from '../../../../../changeFunctions/types'
-import {patternsService} from '../../../../../index'
 import {CameraAxis, VideoOffset} from '../ShaderVideoModule/types'
 import {
     CameraAxisToNumber,
@@ -22,6 +21,8 @@ import {
 } from '../ShaderVideoModule/utils'
 import {toInt32Array} from '../../../../../../utils/int32ArrayJson'
 import {profileLogger} from '../../../../../../utils/profiling/ProfileLogger'
+
+type DepthTexture = { ensureGpu: () => WebGLTexture }
 import {profileDebug} from '../../../../../../utils/profileDebug'
 
 type UvMode = 'face' | 'wallX' | 'wallY'
@@ -402,9 +403,12 @@ export class VideoVolumeView {
         this.cutParams = params
     }
 
-    setDepthCut = (params: CfDepthParams): void => {
+    private depthBuffers: (DepthTexture | undefined)[] = []
+
+    setDepthCut = (params: CfDepthParams, buffers: (DepthTexture | undefined)[]): void => {
         this.cutFuncType = XYCutFunctionTypeToNumber[ECFType.DEPTH]
         this.cutParams = params
+        this.depthBuffers = buffers
     }
 
     private bindDepthSamplerSlots = (gl: WebGL2RenderingContext, program: WebGLProgram): void => {
@@ -424,7 +428,7 @@ export class VideoVolumeView {
         gl.uniform1i(gl.getUniformLocation(program, 'u_CFParamI5'), items.length)
 
         items.forEach((item, index) => {
-            const buffer = patternsService.pattern[item.patternId]?.canvasService.buffer
+            const buffer = this.depthBuffers[index]
             if (!buffer) {
                 return
             }
