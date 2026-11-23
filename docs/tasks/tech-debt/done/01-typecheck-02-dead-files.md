@@ -36,7 +36,7 @@
 2. Пока пункты 2, 5 и 8 не удалили файлы, прописать пути в `exclude` у `tsconfig.app.json`.
 3. Когда файлы исчезнут из `src`, строки `exclude` убрать.
 
-`exclude` уже стоит на `App.test.tsx`, `src/Day9`, семь `Area/Draw/tools/*.tsx` и `EmccVideoModule_deprecated`. Из `App.tsx` убран импорт `Day9`: на экран он не попадал, без этого `exclude` папку не отпускает.
+`exclude` стоит на `src/Day9`, семи `Area/Draw/tools/*.tsx` и `EmccVideoModule_deprecated`. `App.test.tsx` из проверки убран 23 ноября 2026: тесты переехали в `src/utils/path.test.ts`. Из `App.tsx` убран импорт `Day9`: на экран он не попадал, без этого `exclude` папку не отпускает.
 
 `Area/index.tsx` рисует `Draw`. `Draw/index.tsx` импортирует `tools/types.ts`. Эти два файла проверка тянет вместе с областью. 23 ноября 2026 в них убраны пять неиспользуемых имён, прогон на них молчит. `exclude` на них не ставился. Оболочку по-прежнему снимает пункт 5.
 

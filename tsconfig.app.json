@@ -25,7 +25,6 @@
   },
   "include": ["src"],
   "exclude": [
-    "src/App.test.tsx",
     "src/Day9",
     "src/components/Area/Draw/tools/brushForm.tsx",
     "src/components/Area/Draw/tools/brushPattern.tsx",

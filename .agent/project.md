@@ -56,4 +56,4 @@ public/
 
 ## Tests
 
-- `src/App.test.tsx` exists but Jest types are not configured; `npm run build` runs `tsc -b` and may fail on pre-existing TS strict errors unrelated to feature work.
+- Path geometry tests live in `src/utils/path.test.ts` and run with vitest. `npm run build` runs `tsc -b` before `vite build`.

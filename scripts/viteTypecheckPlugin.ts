@@ -9,6 +9,7 @@ export function typecheckWatchPlugin(): Plugin {
         name: 'typecheck-watch',
         apply: 'serve',
         configureServer(server) {
+            if (process.env.VITEST) return
             const tsc = require.resolve('typescript/lib/tsc.js')
             const child: ChildProcess = spawn(process.execPath, [
                 tsc,

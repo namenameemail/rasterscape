@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 20:05 — [2 тест пути](tech-debt/01-findings.md#2-тест-пути-не-запускается)
 - 2026-11-23 19:56 — [1 typecheck в сборке и на дев-сервере](tech-debt/01-findings.md#1-typecheck-не-проходит)
 - 2026-11-23 19:51 — [24 три копии SVG повторов](tech-debt/done/01-typecheck-24-repeat-svg-copies.md)
 - 2026-11-23 19:41 — [23 повтор по плоской сетке](tech-debt/done/01-typecheck-23-repeat-flat.md)

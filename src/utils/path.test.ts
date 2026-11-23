@@ -1,5 +1,12 @@
-import {EPathModeType, ESegType, findSliceBounds, getLastSlice, getNearestSegment, Path} from "./utils/path";
-import {pointsDistance} from "./utils/geometry";
+import {describe, expect, it} from 'vitest'
+import {EPathModeType, ESegType, findSliceBounds, getLastSlice, getNearestSegment, Path, Segment} from "./path";
+import {pointsDistance} from "./geometry";
+
+const segmentPoint = (segment: Segment): [number, number] => {
+    const [x, y] = segment.values ?? []
+    if (x == null || y == null) throw new Error('segment has no point')
+    return [x, y]
+}
 
 describe('path module', () => {
 
@@ -123,7 +130,7 @@ describe('path module', () => {
 
     describe('rect', () => {
         it("push in empty", () => {
-            const path = [];
+            const path: Segment[] = [];
             expect(Path[EPathModeType.Rect](path, [10, 10, 100, 100])).toEqual([
                 {type: ESegType.M, values: [10, 10]},
                 {type: ESegType.L, values: [100, 10]},
@@ -252,7 +259,7 @@ describe('path module', () => {
                 startInSlice: 0,
                 index: 0,
                 segment: path[0],
-                distance: pointsDistance(1, 1, path[0].values[0], path[0].values[1])
+                distance: pointsDistance(1, 1, ...segmentPoint(path[0]))
             });
         });
 
@@ -285,7 +292,7 @@ describe('path module', () => {
                 startInSlice: 1,
                 index: 6,
                 segment: path[6],
-                distance: pointsDistance(21, 201, path[6].values[0], path[6].values[1])
+                distance: pointsDistance(21, 201, ...segmentPoint(path[6]))
             });
         });
 
@@ -324,7 +331,7 @@ describe('path module', () => {
                 startInSlice: 3,
                 index: 8,
                 segment: path[8],
-                distance: pointsDistance(200, 20, path[8].values[0], path[8].values[1])
+                distance: pointsDistance(200, 20, ...segmentPoint(path[8]))
             });
         });
     });
