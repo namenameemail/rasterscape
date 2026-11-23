@@ -23,8 +23,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
-  "exclude": [
-    "src/store/patterns/_service/patternServices/PatternVideoService/EmccVideoModule_deprecated"
-  ]
+  "include": ["src"]
 }
