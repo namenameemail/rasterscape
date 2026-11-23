@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import path from 'path';
 import rawPlugin from 'vite-raw-plugin'
 import { profilingSavePlugin } from './scripts/viteProfilingPlugin'
+import { typecheckWatchPlugin } from './scripts/viteTypecheckPlugin'
 
 const bbuutoonnssPath = path.resolve(__dirname, '../bbuutoonnss')
 
@@ -16,6 +17,7 @@ export default defineConfig({
       fileRegex: /\.glsl$/
     }),
     profilingSavePlugin(),
+    typecheckWatchPlugin(),
   ],
   resolve: {
     preserveSymlinks: true,

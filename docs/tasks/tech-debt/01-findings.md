@@ -6,9 +6,13 @@
 
 ## 1. Typecheck не проходит
 
+**Статус: закрыт** (2026-11-23).
+
 ### Сейчас
 
-В `tsconfig.app.json` включены `strict`, `noUnusedLocals`, `noUnusedParameters`. Снимок 20 ноября 2026: 2861 ошибка. Прогон 23 ноября 2026 молчит: группы 01–24 закрыты, пять неиспользуемых имён в оболочке `Draw` убраны. Сборка на Pages typecheck по-прежнему пропускает (`npm run deploy` → `vite build`), поэтому пункт не закрыт.
+В `tsconfig.app.json` включены `strict`, `noUnusedLocals`, `noUnusedParameters`. Снимок 20 ноября 2026: 2861 ошибка. Прогон 23 ноября 2026 молчит: группы 01–24 закрыты, пять неиспользуемых имён в оболочке `Draw` убраны.
+
+`npm run build` и `npm run deploy` гоняют `tsc -b` перед `vite build`. `npm run dev` и `npm start` держат `tsc -b --watch` рядом с сервером. `npm run build:static` остаётся сборкой без проверки.
 
 Где ошибки:
 
@@ -25,7 +29,7 @@
 
 ### Сделать
 
-Файлы разложены по заходам: [01-typecheck](01-typecheck/README.md). Брать группу целиком, с 01 по 24.
+Группы закрыты: [01-typecheck](01-typecheck/README.md). Проверка стоит на сборке, на выкладке и на дев-сервере.
 
 ### Готово когда
 

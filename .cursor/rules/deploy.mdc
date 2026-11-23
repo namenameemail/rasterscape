@@ -23,9 +23,9 @@ Source stays in `rasterscape`. Pages gets **built files only**.
 npm run deploy
 ```
 
-[`scripts/deploy.sh`](scripts/deploy.sh): `vite build` (`base: './'`) → replace `rasterscape/` → commit + push pages. Override: `PAGES_DIR=…`.
+[`scripts/deploy.sh`](scripts/deploy.sh): `npm run build` (`tsc -b`, then `vite build`, `base: './'`) → replace `rasterscape/` → commit + push pages. Override: `PAGES_DIR=…`.
 
-Skip `tsc` on purpose (`npm run build` often fails on type debt). Do not set `base` back to `/`.
+Do not set `base` back to `/`. Old snapshot builds (`early`, `1m`, `2m`, `6m`, `8m`) stay on their own CRA build and do not run this typecheck.
 
 ## Early (`deploy/early`)
 

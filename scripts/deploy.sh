@@ -11,8 +11,8 @@ if [ ! -d "$PAGES/.git" ]; then
 fi
 
 cd "$ROOT"
-echo "deploy: vite build (base ./)…"
-npx vite build
+echo "deploy: typecheck and vite build (base ./)…"
+npm run build
 
 echo "deploy: copy → $OUT"
 rm -rf "$OUT"
