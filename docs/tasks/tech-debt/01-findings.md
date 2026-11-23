@@ -8,7 +8,7 @@
 
 ### Сейчас
 
-В `tsconfig.app.json` включены `strict`, `noUnusedLocals`, `noUnusedParameters`. Прогон даёт 2861 ошибку. Сборка на Pages typecheck пропускает (`npm run deploy` → `vite build`).
+В `tsconfig.app.json` включены `strict`, `noUnusedLocals`, `noUnusedParameters`. Снимок 20 ноября 2026: 2861 ошибка. Прогон 23 ноября 2026 молчит: группы 01–24 закрыты, пять неиспользуемых имён в оболочке `Draw` убраны. Сборка на Pages typecheck по-прежнему пропускает (`npm run deploy` → `vite build`), поэтому пункт не закрыт.
 
 Где ошибки:
 

@@ -84,7 +84,7 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
     } = props;
 
 
-    const downHandler = React.useCallback((e: MouseEvent) => {
+    const downHandler = React.useCallback(() => {
 
         setStateChanging(true);
 
@@ -103,7 +103,7 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
         setStateMoving(false);
     }, [onLeave]);
 
-    const upHandler = React.useCallback((e: MouseEvent) => {
+    const upHandler = React.useCallback(() => {
 
         setStateChanging(false);
         stopChanging();
@@ -127,7 +127,6 @@ const CanvasDrawComponent: React.FC<CanvasDrawProps> = (props) => {
         disabled,
         onCanvasRef,
         style,
-        rotation
         // ...restProps
     } = props;
 
