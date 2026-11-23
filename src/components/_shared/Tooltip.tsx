@@ -4,20 +4,20 @@ import classNames from "classnames";
 
 export interface TooltipProps {
     translate?: any
-    children?
-    message?
-    secondaryMessage?
-    offsetY?
-    offsetX?
-    getY?
-    getX?
-    component?
-    componentProps?
-    className?
+    children?: React.ReactNode
+    message?: string
+    secondaryMessage?: string
+    offsetY?: number
+    offsetX?: number
+    getY?(x: number, y: number): number
+    getX?(x: number, y: number): number
+    component?: React.ComponentType<Record<string, unknown>>
+    componentProps?: Record<string, unknown>
+    className?: string
 }
 
 export const Tooltip: React.FC<TooltipProps> = ({secondaryMessage, getX, getY, className, children, message, offsetY = 10, offsetX = 0, component: Component, componentProps}) => {
-    const tooltip = React.useRef<any>(null);
+    const tooltip = React.useRef<HTMLDivElement>(null);
 
     React.useEffect(() => {
         // tooltip.current.style.display = 'none';
@@ -26,7 +26,7 @@ export const Tooltip: React.FC<TooltipProps> = ({secondaryMessage, getX, getY, c
         }
     }, []);
 
-    const listener = (e) => {
+    const listener = (e: MouseEvent) => {
         if (!tooltip?.current) return;
 
         var x = e.clientX,

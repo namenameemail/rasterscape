@@ -8,7 +8,7 @@ export interface HoverHideableProps {
     children?: React.ReactNode
     button?: React.ReactNode
     className?: string
-    onClick?()
+    onClick?(): void
     [prop: string]: any
 }
 
@@ -20,7 +20,7 @@ export const HoverHideable: React.FC<HoverHideableProps> = ((props, ) => {
 
     const {children, button, className, onClick, open, ...otherProps} = props;
 
-    const [_open, setOpen] = React.useState<boolean>(false);
+    const [_open] = React.useState<boolean>(false);
     const [childLocks, setChildLocks] = React.useState(0);
     const parentLock = React.useContext(HoverHideableLockContext);
 

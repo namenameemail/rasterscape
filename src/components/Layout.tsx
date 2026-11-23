@@ -15,7 +15,7 @@ export interface LayoutStateProps {
 }
 
 export interface LayoutActionProps {
-    setFullScreen(value: boolean)
+    setFullScreen(value: boolean): void
 }
 
 export interface LayoutProps extends LayoutStateProps, LayoutActionProps {

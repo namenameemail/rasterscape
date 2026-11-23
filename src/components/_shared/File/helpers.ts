@@ -1,18 +1,23 @@
-export const readImageFile = (file): Promise<HTMLImageElement> => {
+export const readImageFile = (file?: File): Promise<HTMLImageElement> => {
     return new Promise((resolve, reject) => {
+        if (!file) {
+            reject();
+            return
+        }
         const reader = new FileReader();
         reader.onload = (event) => {
-            var img = new Image();
+            const result = event.target?.result
+            if (typeof result !== 'string') {
+                reject();
+                return
+            }
+            const img = new Image();
             img.onload = () => {
                 resolve(img);
             };
             img.onerror = reject;
-            img.src = event.target.result as string;
+            img.src = result;
         };
-        if (file) {
-            reader.readAsDataURL(file);
-        } else {
-            reject();
-        }
+        reader.readAsDataURL(file);
     });
 };

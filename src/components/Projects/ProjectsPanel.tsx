@@ -31,13 +31,13 @@ export interface ProjectsPanelStateProps {
 }
 
 export interface ProjectsPanelActionProps {
-    switchProject: typeof switchProject
-    createProject: typeof createProject
-    renameProject: typeof renameProject
-    duplicateProject: typeof duplicateProject
-    deleteProject: typeof deleteProject
-    exportProject: typeof exportProject
-    importProjectFromFile: typeof importProjectFromFile
+    switchProject(projectId: string): void
+    createProject(name?: string): void
+    renameProject(projectId: string, name: string): void
+    duplicateProject(projectId: string): void
+    deleteProject(projectId: string): void
+    exportProject(projectId: string): void
+    importProjectFromFile(file: File): void
 }
 
 export interface ProjectsPanelOwnProps {
@@ -370,4 +370,4 @@ const mapDispatchToProps: MapDispatchToProps<ProjectsPanelActionProps, ProjectsP
 export const ProjectsPanel = connect(
     mapStateToProps,
     mapDispatchToProps,
-)(withTranslation('common')(ProjectsPanelComponent)) as any;
+)(withTranslation('common')(ProjectsPanelComponent));

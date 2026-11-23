@@ -1,12 +1,12 @@
 import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {withTranslation, WithTranslation} from 'react-i18next';
-import {AppState} from "store";
+import {AppState} from "../store";
 import {Button} from "./_shared/buttons/simple/Button";
-import {reverseFullScreen} from "store/fullscreen";
+import {reverseFullScreen} from "../store/fullscreen";
 import classNames from "classnames";
-import {setLanguage} from "store/language";
-import {activateTutorial} from "store/tutorial";
+import {setLanguage} from "../store/language";
+import {activateTutorial} from "../store/tutorial";
 import '../styles/tutorial.scss';
 import {Hotkeys} from './Hotkeys';
 import {ProjectsControl} from './Projects/ProjectsControl';
@@ -18,11 +18,11 @@ export interface AppControlsStateProps {
 }
 
 export interface AppControlsActionProps {
-    reverseFullScreen()
+    reverseFullScreen(): void
 
-    setLanguage(language: string)
+    setLanguage(language: string): void
 
-    activateTutorial()
+    activateTutorial(): void
 }
 
 export interface AppControlsOwnProps {
@@ -64,9 +64,7 @@ class AppControlsComponent extends React.PureComponent<AppControlsProps, AppCont
             t,
             reverseFullScreen,
             isFull,
-            activateTutorial,
             language,
-            helpOn
         } = this.props;
         return (
             <div className='app-controls'>

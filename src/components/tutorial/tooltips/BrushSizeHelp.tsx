@@ -34,7 +34,7 @@ const BrushSizeComponent: React.FC<BrushSizeProps> = ({t}) => {
     );
 };
 
-const mapStateToProps: MapStateToProps<BrushSizeStateProps, BrushSizeOwnProps, AppState> = state => ({});
+const mapStateToProps: MapStateToProps<BrushSizeStateProps, BrushSizeOwnProps, AppState> = _state => ({});
 
 const mapDispatchToProps: MapDispatchToProps<BrushSizeActionProps, BrushSizeOwnProps> = {};
 

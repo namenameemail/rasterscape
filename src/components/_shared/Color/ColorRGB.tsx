@@ -2,7 +2,7 @@ import * as React from "react";
 
 export interface ColorRGBProps {
     colorRGB: string
-    onChangeRGB(colorRGB: string)
+    onChangeRGB(colorRGB: string): void
 }
 
 export interface ColorRGBState {

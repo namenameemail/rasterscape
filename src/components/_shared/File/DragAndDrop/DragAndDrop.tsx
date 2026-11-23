@@ -5,7 +5,7 @@ import './styles.scss';
 export interface DragAndDropProps {
     children?: React.ReactNode
     className?: string
-    onDrop?(files)
+    onDrop?(files: FileList): void
 }
 export interface DragAndDropState {
 
@@ -14,10 +14,10 @@ export interface DragAndDropState {
 
 export class DragAndDrop extends Component<DragAndDropProps, DragAndDropState> {
 
-    dropRef;
+    dropRef: React.RefObject<HTMLDivElement>;
     dragCounter = 0;
 
-    constructor(props) {
+    constructor(props: DragAndDropProps) {
         super(props);
 
         this.state = {
@@ -26,19 +26,20 @@ export class DragAndDrop extends Component<DragAndDropProps, DragAndDropState> {
         this.dropRef = React.createRef<HTMLDivElement>();
     }
 
-    handleDrag = (e) => {
+    handleDrag = (e: DragEvent) => {
         e.preventDefault()
         e.stopPropagation()
     }
-    handleDragIn = (e) => {
+    handleDragIn = (e: DragEvent) => {
         e.preventDefault()
         e.stopPropagation()
         this.dragCounter++
-        if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+        const transfer = e.dataTransfer
+        if (transfer && transfer.items && transfer.items.length > 0) {
             this.setState({drag: true})
         }
     }
-    handleDragOut = (e) => {
+    handleDragOut = (e: DragEvent) => {
         e.preventDefault()
         e.stopPropagation()
         this.dragCounter--
@@ -46,25 +47,29 @@ export class DragAndDrop extends Component<DragAndDropProps, DragAndDropState> {
             this.setState({drag: false})
         }
     }
-    handleDrop = (e) => {
+    handleDrop = (e: DragEvent) => {
         e.preventDefault()
         e.stopPropagation()
         this.setState({drag: false})
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            this.props.onDrop(e.dataTransfer.files)
-            e.dataTransfer.clearData()
+        const files = e.dataTransfer?.files
+        const onDrop = this.props.onDrop
+        if (files && files.length > 0 && onDrop) {
+            onDrop(files)
+            e.dataTransfer?.clearData()
             this.dragCounter = 0
         }
     }
     componentDidMount() {
-        let div = this.dropRef.current
+        const div = this.dropRef.current
+        if (!div) return
         div.addEventListener('dragenter', this.handleDragIn)
         div.addEventListener('dragleave', this.handleDragOut)
         div.addEventListener('dragover', this.handleDrag)
         div.addEventListener('drop', this.handleDrop)
     }
     componentWillUnmount() {
-        const div: HTMLElement = this.dropRef.current
+        const div = this.dropRef.current
+        if (!div) return
         div.removeEventListener('dragenter', this.handleDragIn)
         div.removeEventListener('dragleave', this.handleDragOut)
         div.removeEventListener('dragover', this.handleDrag)

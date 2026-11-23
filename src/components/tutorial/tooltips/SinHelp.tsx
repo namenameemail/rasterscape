@@ -10,7 +10,7 @@ export interface SinActionProps {
 }
 
 export interface SinOwnProps {
-    name
+    name: string
 
 }
 

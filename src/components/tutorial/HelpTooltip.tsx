@@ -12,8 +12,7 @@ export interface HelpTooltipActionProps {
 }
 
 export interface HelpTooltipOwnProps extends TooltipProps {
-    children?
-
+    children?: React.ReactNode
 }
 
 export interface HelpTooltipProps extends HelpTooltipStateProps, HelpTooltipActionProps, HelpTooltipOwnProps, WithTranslation {
@@ -34,8 +33,8 @@ const HelpTooltipComponent: React.FC<HelpTooltipProps> = (props) => {
     return (active ?
             <Tooltip
                 {...tooltipProps}
-                message={t(message)}
-                secondaryMessage={t(secondaryMessage)}
+                message={message == null ? undefined : t(message)}
+                secondaryMessage={secondaryMessage == null ? undefined : t(secondaryMessage)}
                 offsetY={20}
                 className={'help-tooltip'}>
                 {children}

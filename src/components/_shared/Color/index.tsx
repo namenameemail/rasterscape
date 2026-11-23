@@ -4,7 +4,7 @@ import {ColorValue} from "./ColorValue";
 
 export interface ColorProps {
     color: string
-    onChange(color: string)
+    onChange(color: string): void
 }
 
 export interface ColorState {

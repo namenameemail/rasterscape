@@ -31,7 +31,7 @@ const HotkeyHelpComponent: React.FC<HotkeyHelpProps> = ({t}) => {
     );
 };
 
-const mapStateToProps: MapStateToProps<HotkeyHelpStateProps, HotkeyHelpOwnProps, AppState> = state => ({});
+const mapStateToProps: MapStateToProps<HotkeyHelpStateProps, HotkeyHelpOwnProps, AppState> = _state => ({});
 
 const mapDispatchToProps: MapDispatchToProps<HotkeyHelpActionProps, HotkeyHelpOwnProps> = {};
 

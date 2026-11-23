@@ -5,9 +5,9 @@ import '../../../styles/inputText.scss';
 export interface InputTextProps {
     onChange?(value: string): void
 
-    onFocus?(e?)
+    onFocus?(e: React.FocusEvent<HTMLInputElement>): void
 
-    onBlur?(e?)
+    onBlur?(e: React.FocusEvent<HTMLInputElement>): void
 
     className?: string
     placeholder?: string
@@ -22,9 +22,9 @@ export interface InputTextProps {
 }
 
 export interface InputTextImperativeHandlers {
-    blur()
-    focus()
-    ref: HTMLInputElement
+    blur(): void
+    focus(): void
+    ref: HTMLInputElement | null
 }
 
 export const InputText = React.forwardRef<InputTextImperativeHandlers, InputTextProps>((props, ref) => {
@@ -41,11 +41,11 @@ export const InputText = React.forwardRef<InputTextImperativeHandlers, InputText
         ...otherProps
     } = props;
 
-    const changeHandler = e => {
+    const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
         onChange && onChange(e.target.value)
     };
 
-    const inputRef = React.useRef<any>(null);
+    const inputRef = React.useRef<HTMLInputElement>(null);
 
     React.useImperativeHandle(ref, () => ({
         blur: () => {

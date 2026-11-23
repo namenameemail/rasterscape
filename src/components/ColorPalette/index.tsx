@@ -9,7 +9,7 @@ export interface ColorStateProps {
 }
 
 export interface ColorActionProps {
-    changeColor
+    changeColor(color: string): void
 }
 
 export interface ColorOwnProps {

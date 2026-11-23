@@ -1,13 +1,12 @@
 import React, {useCallback, useEffect, useRef} from "react";
-import {Canvas, CanvasEvent} from "components/_shared/Canvas";
+import {Canvas, CanvasEvent} from "../Canvas";
 import './CutShape.scss';
-import {coordHelper5} from "../../Area/canvasPosition.servise";
 
-const fByPoints = (x1, y1, x2, y2) => {
+const fByPoints = (x1: number, y1: number, x2: number, y2: number) => {
     const k = (y1 - y2) / (x1 - x2);
     const b = y2 - k * x2;
 
-    return x => k * x + b;
+    return (x: number) => k * x + b;
 };
 
 export interface CutShapeProps {
@@ -42,16 +41,19 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
 
     const [_value, set_value] = React.useState(value);
 
-    const getValueCoordinates = React.useCallback((x, y) => {
+    const getValueCoordinates = React.useCallback((x: number, y: number) => {
         return {
             x: Math.floor(x / width * valueWidth),
             y: Math.floor(y / height * valueHeight) + 1,
         }
     }, [width, height, valueWidth, valueHeight]);
 
-    const canvasRef = useRef<Canvas>();
+    const canvasRef = useRef<Canvas | null>(null);
     useEffect(() => {
-        const img = canvasRef.current.getImageData();
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const img = canvas.getImageData();
+        if (!img) return
 
         const ordinateAxisY = (1 - (center || 0)) * height;
 
@@ -95,8 +97,8 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
             }
         }
 
-        canvasRef.current.setImageData(img);
-        const ctx = canvasRef.current.canvasRef.current.getContext("2d");
+        canvas.setImageData(img);
+        const ctx = canvas.canvasRef.current?.getContext("2d");
 
         ctx && drawAxis?.(ctx);
 
@@ -120,7 +122,7 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
 
         set_value(newValue);
 
-        !changeOnUp && onChange(name, newValue);
+        if (!changeOnUp && name) onChange(name, newValue);
 
     }, [_value, onChange, changeOnUp, name, inverse]);
 
@@ -159,11 +161,11 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
 
         set_value(newValue);
 
-        !changeOnUp && onChange(name, newValue);
+        if (!changeOnUp && name) onChange(name, newValue);
     }, [_value, onChange, changeOnUp, name, width, height, getValueCoordinates, inverse]);
 
     const handleUp = React.useCallback(() => {
-        changeOnUp && onChange(name, _value);
+        if (changeOnUp && name) onChange(name, _value);
     }, [_value, name, onChange, changeOnUp]);
     return (
         <div>

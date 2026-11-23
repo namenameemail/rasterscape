@@ -1,5 +1,4 @@
 import React from 'react';
-import {canvasToImageData} from "../../utils/canvas/helpers/imageData";
 
 export interface CanvasSVGProps {
     children?: React.ReactNode
@@ -8,14 +7,14 @@ export interface CanvasSVGProps {
     className?: string
     style?: any
 
-    onDrag?(e: MouseEvent, pre: MouseEvent)
+    onDrag?(e: MouseEvent, pre: MouseEvent | null): void
 
-    onMove?(e: MouseEvent, pre: MouseEvent)
+    onMove?(e: MouseEvent, pre: MouseEvent | null): void
 
-    onDown?(e: MouseEvent)
+    onDown?(e: MouseEvent): void
 
-    onUp?(e: MouseEvent)
-    onScroll?(e: React.UIEvent<SVGSVGElement>)
+    onUp?(e: MouseEvent): void
+    onScroll?(e: React.UIEvent<SVGSVGElement>): void
 }
 
 export interface CanvasSVGState {
@@ -24,27 +23,29 @@ export interface CanvasSVGState {
 
 export class SVG extends React.PureComponent<CanvasSVGProps, CanvasSVGState> {
 
-    elementRef;
-    pre;
+    elementRef: React.RefObject<SVGSVGElement>;
+    pre: MouseEvent | null;
 
-    constructor(props) {
+    constructor(props: CanvasSVGProps) {
         super(props);
 
         this.state = {
             dragging: false
         };
 
-        this.elementRef = React.createRef();
+        this.elementRef = React.createRef<SVGSVGElement>();
         this.pre = null;
     }
 
     componentDidMount() {
-        this.elementRef.current.addEventListener("mousedown", this.mouseDownHandler);
+        const element = this.elementRef.current
+        if (!element) return
+        element.addEventListener("mousedown", this.mouseDownHandler);
         document.addEventListener("mouseup", this.mouseUpHandler);
-        this.elementRef.current.addEventListener("mousemove", this.mouseMoveHandler);
+        element.addEventListener("mousemove", this.mouseMoveHandler);
     }
 
-    private mouseDownHandler = e => {
+    private mouseDownHandler = (e: MouseEvent) => {
         this.setState({dragging: true});
 
         const {onDown} = this.props;
@@ -52,7 +53,7 @@ export class SVG extends React.PureComponent<CanvasSVGProps, CanvasSVGState> {
         onDown && onDown(e);
     };
 
-    private mouseUpHandler = e => {
+    private mouseUpHandler = (e: MouseEvent) => {
         if (this.state.dragging) {
             this.setState({dragging: false});
 
@@ -63,7 +64,7 @@ export class SVG extends React.PureComponent<CanvasSVGProps, CanvasSVGState> {
         }
     };
 
-    private mouseMoveHandler = e => {
+    private mouseMoveHandler = (e: MouseEvent) => {
         const {onDrag, onMove} = this.props;
 
         this.state.dragging && onDrag && onDrag(e, this.pre);

@@ -1,8 +1,6 @@
 import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../store";
-import {Button} from "bbuutoonnss";
-import {createCanvas} from "../utils/canvas/helpers/base";
 
 export interface TestStateProps {
 }
@@ -18,20 +16,13 @@ export interface TestProps extends TestStateProps, TestActionProps, TestOwnProps
 
 }
 
-const TestComponent: React.FC<TestProps> = ({}) => {
-
-    const handleClick = React.useCallback(() => {
-        createCanvas(300,300);
-    }, []);
-
+const TestComponent: React.FC<TestProps> = () => {
     return (
-        <>
-            {/*<Button onClick={handleClick}>test</Button>*/}
-        </>
+        <></>
     );
 };
 
-const mapStateToProps: MapStateToProps<TestStateProps, TestOwnProps, AppState> = state => ({});
+const mapStateToProps: MapStateToProps<TestStateProps, TestOwnProps, AppState> = _state => ({});
 
 const mapDispatchToProps: MapDispatchToProps<TestActionProps, TestOwnProps> = {};
 

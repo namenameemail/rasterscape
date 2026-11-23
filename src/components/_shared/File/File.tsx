@@ -3,7 +3,7 @@ import './inputFile.scss';
 import {readImageFile} from "./helpers";
 
 export interface FileProps {
-    onChange(image)
+    onChange(image: HTMLImageElement): void
 
     name: string
     children: string
@@ -11,9 +11,9 @@ export interface FileProps {
     autofocus?: boolean
     autoblur?: boolean
 
-    onMouseEnter?(e)
-    onMouseMove?(e)
-    onMouseLeave?(e)
+    onMouseEnter?(e: React.MouseEvent<HTMLDivElement>): void
+    onMouseMove?(e: React.MouseEvent<HTMLDivElement>): void
+    onMouseLeave?(e: React.MouseEvent<HTMLDivElement>): void
 }
 
 export interface FileState {
@@ -22,27 +22,28 @@ export interface FileState {
 
 export class File extends React.PureComponent<FileProps, FileState> {
 
-    inputRef;
+    inputRef: React.RefObject<HTMLInputElement>;
 
-    constructor(props) {
+    constructor(props: FileProps) {
         super(props);
 
-        this.inputRef = React.createRef();
+        this.inputRef = React.createRef<HTMLInputElement>();
     }
 
-    handleFile = async e => {
+    handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         try {
             const image = await readImageFile(e.target.files?.[0]);
 
-            this.props.onChange?.(image);
-            this.inputRef.current.value = null;
+            this.props.onChange(image);
+            const input = this.inputRef.current
+            if (input) input.value = ''
         } catch (e) {
 
         }
     };
 
 
-    handleMouseEnter = e => {
+    handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
 
         const { autofocus, onMouseEnter } = this.props;
         if (autofocus)
@@ -52,7 +53,7 @@ export class File extends React.PureComponent<FileProps, FileState> {
 
     }
 
-    handleMove = e => {
+    handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
         const { autofocus, onMouseMove } = this.props;
         if (autofocus && document.activeElement !== this.inputRef.current)
             this.inputRef.current?.focus();
@@ -61,7 +62,7 @@ export class File extends React.PureComponent<FileProps, FileState> {
 
     }
 
-    handleMouseLeave = e => {
+    handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
         const { autoblur, onMouseLeave } = this.props;
         if (autoblur)
             this.inputRef.current?.blur();

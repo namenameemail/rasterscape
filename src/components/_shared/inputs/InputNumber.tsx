@@ -17,10 +17,9 @@ export interface InputNumberProps {
 
     onChange(value: number): void
 
-    onMouseEnter?(e?)
+    onMouseEnter?(e: React.MouseEvent<HTMLInputElement>): void
 
-
-    onMouseLeave?(e?)
+    onMouseLeave?(e: React.MouseEvent<HTMLInputElement>): void
 }
 
 
@@ -47,23 +46,24 @@ export const InputNumber: React.FC<InputNumberProps> = (props) => {
         }
     }, [__value, value]);
 
-    const changeHandler = React.useCallback(e => {
+    const changeHandler = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const n_value = +e.target.value;
 
         set_value(n_value);
     }, []);
 
     const blurHandler = React.useCallback(() => {
-        onChange?.(_value);
+        if (typeof _value !== 'number') return
+        onChange(_value);
     }, [onChange, _value]);
 
-    const keyPressHandler = React.useCallback((e) => {
-        if (e.key === 'Enter') {
-            onChange?.(_value);
+    const keyPressHandler = React.useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && typeof _value === 'number') {
+            onChange(_value);
         }
     }, [onChange, _value]);
 
-    const handleMouseEnter = React.useCallback(e => {
+    const handleMouseEnter = React.useCallback((e: React.MouseEvent<HTMLInputElement>) => {
 
         if (autofocus)
             inputRef.current?.focus();
@@ -72,7 +72,7 @@ export const InputNumber: React.FC<InputNumberProps> = (props) => {
 
     }, [onMouseEnter, inputRef, autofocus]);
 
-    const handleMouseLeave = React.useCallback(e => {
+    const handleMouseLeave = React.useCallback((e: React.MouseEvent<HTMLInputElement>) => {
 
         if (autoblur)
             inputRef.current?.blur();
