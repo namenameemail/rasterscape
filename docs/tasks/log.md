@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 20:40 — [5.04 снять оболочку](tech-debt/05-old-draw/done/04-remove-shell.md)
 - 2026-11-23 20:38 — [5.03 рамка](tech-debt/05-old-draw/done/03-frame.md)
 - 2026-11-23 20:34 — [5.02 отпускание мыши](tech-debt/05-old-draw/done/02-mouse-up.md)
 - 2026-11-23 20:28 — [5.01 копии кисти и линии](tech-debt/05-old-draw/done/01-dead-tools.md)

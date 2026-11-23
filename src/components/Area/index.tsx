@@ -3,7 +3,7 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store";
 import {EToolType, selectionTools} from "../../store/tool/types";
 import {Selection} from "./Selection";
-import {Draw} from "./Draw";
+import {CanvasLight} from "../_shared/Canvas/CanvasLight";
 import "./area.scss";
 import cn from "classnames";
 import {RotationValue} from "../../store/patterns/rotating/types";
@@ -31,8 +31,6 @@ export interface AreaOwnProps {
     // imageValue: ImageData
     selectionValue: Segments
     selectionParams: SelectionParams
-
-    onImageChange(imageData: ImageData): void
 
     onSelectionChange(selectionValue: Segments, bBox: SVGRect | null): void
 
@@ -118,16 +116,11 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
             // imageValue,
             selectionValue,
             selectionParams,
-            onImageChange,
             onSelectionChange,
             rotation,
             disabled,
             selectUnable,
-            demonstration,
-            onDemonstrationUnload,
             children,
-            onEnterDraw,
-            onLeaveDraw,
             onCanvasRef
         } = this.props;
 
@@ -141,24 +134,13 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
                     disabled,
                 })}
             >
-                <Draw
-                    patternId={name}
-                    onEnterDraw={onEnterDraw}
-                    onLeaveDraw={onLeaveDraw}
+                <CanvasLight
+                    name={name}
                     disabled={disabled}
-                    mask={mask}
                     style={this.state.style}
-                    rotation={rotation}
-                    // value={imageValue}
-                    width={width}
-                    height={height}
-                    onChange={onImageChange}
-                    demonstration={demonstration}
-                    onDemonstrationUnload={onDemonstrationUnload}
                     onCanvasRef={onCanvasRef}
                 >
                     <Selection
-                        // style={this.state.style}
                         isUnable={selectUnable}
                         isActive={isSelectionTool}
                         name={name}
@@ -169,7 +151,7 @@ class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
                         onChange={onSelectionChange}
                         transparent={currentTool === EToolType.Brush && brushType === EBrushType.Select}
                     />
-                </Draw>
+                </CanvasLight>
                 {rotation?.changing && (
                     <>
                         <div

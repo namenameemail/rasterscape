@@ -9,7 +9,7 @@ import {SelectionControls} from "./SelectionControls";
 import {MaskParams} from "../../store/patterns/mask/types";
 import {RotationValue} from "../../store/patterns/rotating/types";
 import {ImportParams} from "../../store/patterns/import/types";
-import {PatternConfig, UpdateOptions} from "../../store/patterns/pattern/types";
+import {PatternConfig} from "../../store/patterns/pattern/types";
 import {Segments, SelectionState} from "../../store/patterns/selection/types";
 import {getSelectionState} from "../../store/patterns/selection/helpers";
 import {VideoControls} from "./VideoControls";
@@ -17,8 +17,8 @@ import {withTranslation, WithTranslation} from "react-i18next";
 import {File} from "../_shared/File/File";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store";
-import {bindMaskCanvas, updateMask} from "../../store/patterns/mask/actions";
-import {bindCanvas, doublePattern, editConfig, updateImage} from "../../store/patterns/pattern/actions";
+import {bindMaskCanvas} from "../../store/patterns/mask/actions";
+import {bindCanvas, doublePattern, editConfig} from "../../store/patterns/pattern/actions";
 import {setImportParams} from "../../store/patterns/import/actions";
 import {RoomControls} from "./Room/RoomControls";
 import {BlurControls} from "./Blur/BlurControls";
@@ -59,10 +59,6 @@ export interface PatternComponentStateProps {
 }
 
 export interface PatternComponentActionProps {
-
-    updateImage(options: UpdateOptions): void
-
-    updateMask(id: string, imageData?: ImageData): void
 
     editConfig(id: string, config: PatternConfig): void
 
@@ -123,10 +119,6 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
             this.syncMonitors();
         }
     }
-
-    handleImageChange = () => this.props.updateImage({id: this.props.id});
-
-    handleMaskChange = () => this.props.updateMask(this.props.id);
 
     handleSelectionChange = (value: Segments, bBox: SVGRect | null) =>
         this.props.onSelectionChange(this.props.id, value, bBox);
@@ -410,7 +402,6 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                 selectionValue={selection.value.segments}
                                 selectionParams={selection.params}
 
-                                onImageChange={this.handleImageChange}
                                 onSelectionChange={this.handleSelectionChange}
 
                                 demonstration={demonstration}
@@ -432,7 +423,6 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     selectionValue={selection.value.segments}
                                     selectionParams={selection.params}
 
-                                    onImageChange={this.handleMaskChange}
                                     onSelectionChange={this.handleSelectionChange}
 
                                     onCanvasRef={this.handleMaskCanvasRef}
@@ -472,8 +462,6 @@ const mapStateToProps: MapStateToProps<PatternComponentStateProps, PatternCompon
 };
 
 const mapDispatchToProps: MapDispatchToProps<PatternComponentActionProps, PatternComponentOwnProps> = {
-    updateImage,
-    updateMask,
     editConfig,
     setImportParams,
     doublePattern,
