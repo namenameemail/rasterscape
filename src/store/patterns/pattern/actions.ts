@@ -103,25 +103,28 @@ export const editConfig = (id: string, config: PatternConfig) => (dispatch: AppD
     dispatch({type: EPatternAction.EDIT_CONFIG, id, config});
 };
 
+const canvasWidth = (id: string, requested: number) =>
+    patternsService.pattern[id]?.canvasService.buffer?.width ?? requested
+
+const canvasHeight = (id: string, requested: number) =>
+    patternsService.pattern[id]?.canvasService.buffer?.height ?? requested
+
 export const setWidth = (id: string, width: number) => (dispatch: AppDispatch, getState: () => AppState) => {
-
-
     patternsService.pattern[id]
         .setWidth(width, !getState().patterns[id].import?.params.fit);
 
-    dispatch(setVideoWidth(id, width));
-
-    dispatch({type: EPatternAction.SET_WIDTH, id, width});
+    const next = canvasWidth(id, width)
+    dispatch(setVideoWidth(id, next));
+    dispatch({type: EPatternAction.SET_WIDTH, id, width: next});
     dispatch(pushHistory(id));
 }
 export const setHeight = (id: string, height: number) => (dispatch: AppDispatch, getState: () => AppState) => {
-
     patternsService.pattern[id]
         .setHeight(height, !getState().patterns[id].import?.params.fit);
 
-    dispatch(setVideoHeight(id, height));
-    dispatch({type: EPatternAction.SET_HEIGHT, id, height});
-
+    const next = canvasHeight(id, height)
+    dispatch(setVideoHeight(id, next));
+    dispatch({type: EPatternAction.SET_HEIGHT, id, height: next});
     dispatch(pushHistory(id));
 }
 export const doublePattern = (id: string) => (dispatch: AppDispatch, getState: () => AppState) => {

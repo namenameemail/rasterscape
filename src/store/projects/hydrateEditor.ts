@@ -54,6 +54,24 @@ export function syncPatternServicesFromState(patterns: PatternsState, state: App
     }
 }
 
+function copySizeFromPicture(patterns: PatternsState): PatternsState {
+    let changed = false
+    const next: PatternsState = {}
+
+    Object.keys(patterns).forEach((id) => {
+        const pattern = patterns[id]
+        const image = pattern.history?.value?.current?.canvasImageData
+        if (image && (pattern.width !== image.width || pattern.height !== image.height)) {
+            next[id] = {...pattern, width: image.width, height: image.height}
+            changed = true
+            return
+        }
+        next[id] = pattern
+    })
+
+    return changed ? next : patterns
+}
+
 export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch: AppDispatch, getState: () => AppState) => {
     profileMark('open.hydrate.unload');
     unloadAllPatternServices();
@@ -76,9 +94,11 @@ export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch: AppDispat
         }),
     });
 
+    const patterns = copySizeFromPicture(restored.patterns)
+
     dispatch({
         type: EPatternsAction.REPLACE_ALL,
-        patterns: restored.patterns,
+        patterns,
     });
 
     dispatch({type: EProjectsAction.RESTORE_CHANGE_FUNCTIONS, state: restored.changeFunctions});
@@ -90,9 +110,9 @@ export const hydrateEditor = (payload: ProjectPayloadV1) => (dispatch: AppDispat
     dispatch({type: EProjectsAction.RESTORE_SELECT_TOOL, state: restored.selectTool});
     dispatch({type: EProjectsAction.RESTORE_COLOR, state: restored.color});
 
-    syncPatternServicesFromState(restored.patterns, {
+    syncPatternServicesFromState(patterns, {
         ...getState(),
-        patterns: restored.patterns,
+        patterns,
         tool: restored.tool,
         brush: restored.brush,
         line: restored.line,
