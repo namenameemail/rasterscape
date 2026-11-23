@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 21:20 — [3.02 сосед у кисти и линии](tech-debt/03-store-boundary/done/02-brush-line.md)
 - 2026-11-23 21:17 — [3.01 мёртвый метод](tech-debt/03-store-boundary/done/01-dead-method.md)
 - 2026-11-23 20:52 — [8.05 ещё пакеты без импорта](tech-debt/08-dead-deps/done/05-more-packages.md)
 - 2026-11-23 20:51 — [8.04 список комнат](tech-debt/08-dead-deps/done/04-rooms.md)

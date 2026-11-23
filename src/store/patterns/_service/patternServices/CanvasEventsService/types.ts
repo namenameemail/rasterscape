@@ -1,4 +1,5 @@
 import {PatternService} from "../../PatternService";
+import {PatternValuesService} from "../PatternValuesService";
 
 
 export interface CanvasServiceEvent {
@@ -9,9 +10,9 @@ export interface CanvasServiceEvent {
 }
 
 export type ToolHandlers = {
-    onClick?: (e: CanvasServiceEvent) => void,
+    onClick?: (e: CanvasServiceEvent, neighbor?: PatternValuesService) => void,
     onDown?: (e: CanvasServiceEvent) => void,
-    onDraw?: (e: CanvasServiceEvent) => void,
+    onDraw?: (e: CanvasServiceEvent, neighbor?: PatternValuesService) => void,
     onRelease?: (e: CanvasServiceEvent) => void,
 };
 

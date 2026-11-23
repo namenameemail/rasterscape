@@ -7,7 +7,7 @@ import {getRandomColor} from "../../../../../../utils/utils";
 import {createCanvas, HelperCanvas} from "../../../../../../utils/canvas/helpers/base";
 import {CanvasServiceEvent, ToolHandlers, ToolService} from "../types";
 import {PatternService} from "../../../PatternService";
-import {patternsService} from "../../../../../index";
+import {PatternValuesService} from "../../PatternValuesService";
 import {StampDrawParams} from "../../../../../../gl/stampMat";
 import {bufferForDrawCanvas} from "../drawTarget";
 
@@ -60,7 +60,7 @@ export class LineTrailingPattern implements ToolService {
         this.helperCanvas2.canvas.height = height;
     };
 
-    patternLine = (brushEvent: CanvasServiceEvent) => {
+    patternLine = (brushEvent: CanvasServiceEvent, neighbor?: PatternValuesService) => {
         const {context, events} = brushEvent;
         if (!events[0]) return;
 
@@ -75,8 +75,7 @@ export class LineTrailingPattern implements ToolService {
         } = state.line.params;
         const toolPattern = toolPatternId ? state.patterns[toolPatternId] : undefined;
         const coordinates = state.position.coordinates;
-        const selectionService = patternsService.pattern[this.patternService.patternId].selectionService;
-        const clipMask = selectionService.maskCanvas;
+        const clipMask = this.patternService.selectionService.maskCanvas;
         const dest = bufferForDrawCanvas(this.patternService, brushEvent.canvas);
         const useGpu = !!dest;
 
@@ -103,7 +102,7 @@ export class LineTrailingPattern implements ToolService {
             });
 
         if (useGpu) {
-            const masked = toolPatternId ? patternsService.pattern[toolPatternId]?.valuesService.ensureMaskedGpu() : undefined;
+            const masked = neighbor?.ensureMaskedGpu();
             if (!masked) return;
 
             const width = patternSize * masked.width;
@@ -160,9 +159,9 @@ export class LineTrailingPattern implements ToolService {
             return;
         }
 
-        if (toolPatternId) patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
+        neighbor?.updateMaskedIfNeeded(true);
 
-        const linePatternImage = toolPatternId ? patternsService.pattern[toolPatternId]?.valuesService.masked : undefined;
+        const linePatternImage = neighbor?.masked;
         if (!linePatternImage) return;
 
         context.fillStyle = getRandomColor();

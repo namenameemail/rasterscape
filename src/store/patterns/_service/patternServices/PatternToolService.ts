@@ -13,6 +13,7 @@ import {LineTrailingPattern} from "./CanvasEventsService/ToolsServices/lineTrail
 import {profileLogger} from "../../../../utils/profiling/ProfileLogger";
 import {profileDebug} from "../../../../utils/profileDebug";
 import {PatternBuffer} from "./PatternBuffer";
+import {patternsService} from "../../../index";
 import {stopDrawChanging} from "../../../changing/actions";
 import {updateImage} from "../../pattern/actions";
 import {updateMask} from "../../mask/actions";
@@ -138,7 +139,7 @@ export class PatternToolService {
     canvasEventHandlers: CanvasEventHandlers = {
         onClick: (...args) => {
             if (this.volumeOrbiting) return
-            this.canvasToolService?.handlers.onClick?.(...args);
+            this.canvasToolService?.handlers.onClick?.(args[0], this.strokeNeighbor(this.canvasToolService));
             this.presentToolResult();
         },
         onDown: (...args) => {
@@ -161,7 +162,7 @@ export class PatternToolService {
                 return
             }
             profileLogger.time('draw.tool', () => {
-                this.canvasToolService?.handlers.onDraw?.(...args);
+                this.canvasToolService?.handlers.onDraw?.(args[0], this.strokeNeighbor(this.canvasToolService));
             });
             this.presentToolResult();
             if (this.patternService.platformerService.isPlaying) {
@@ -198,6 +199,18 @@ export class PatternToolService {
         },
     };
 
+    private strokeNeighbor = (tool?: ToolService) => {
+        const state = this.patternService.storeService.getState()
+        let patternId: string | null | undefined
+        if (tool instanceof BrushPattern) {
+            patternId = state.brush.params.paramsByType[EBrushType.Pattern].patternId
+        } else if (tool instanceof LineSolidPattern || tool instanceof LineTrailingPattern) {
+            patternId = state.line.params.patternId
+        }
+        if (!patternId) return
+        return patternsService.pattern[patternId]?.valuesService
+    }
+
     private presentMaskToolResult = () => {
         const buffer = this.patternService.maskService.buffer;
         if (!buffer) return;
@@ -218,7 +231,7 @@ export class PatternToolService {
 
     maskCanvasEventHandlers: CanvasEventHandlers = {
         onClick: (...args) => {
-            this.maskToolService?.handlers.onClick?.(...args);
+            this.maskToolService?.handlers.onClick?.(args[0], this.strokeNeighbor(this.maskToolService));
             this.presentMaskToolResult();
         },
         onDown: (...args) => {
@@ -227,7 +240,7 @@ export class PatternToolService {
         },
         onDraw: (...args) => {
             profileLogger.time('draw.mask.tool', () => {
-                this.maskToolService?.handlers.onDraw?.(...args);
+                this.maskToolService?.handlers.onDraw?.(args[0], this.strokeNeighbor(this.maskToolService));
             });
             this.presentMaskToolResult();
             if (!this.patternService.maskService.buffer?.isGpuAhead) {

@@ -4,7 +4,7 @@ import {drawMasked} from "../../../../../../utils/canvas/helpers/draw";
 import {PatternState} from "../../../../../../store/patterns/pattern/types";
 import {CanvasServiceEvent, ToolHandlers, ToolService} from "../types";
 import {PatternService} from "../../../PatternService";
-import {patternsService} from "../../../../../index";
+import {PatternValuesService} from "../../PatternValuesService";
 import {linePatternInverse, linePatternMatrix, LinePatternPlacement, PatternInverse} from "../../../../../../gl/linePattern";
 import {PatternStroke} from "../../../../../../gl/patternFill";
 import {buildStroke} from "../../../../../../gl/strokeMesh";
@@ -100,7 +100,7 @@ export class LineSolidPattern implements ToolService {
         this.helperCanvas2.canvas.height = height;
     };
 
-    lineDraw = (brushEvent: CanvasServiceEvent) => {
+    lineDraw = (brushEvent: CanvasServiceEvent, neighbor?: PatternValuesService) => {
         const {context, events} = brushEvent;
 
         if (!events[0]) return;
@@ -121,12 +121,12 @@ export class LineSolidPattern implements ToolService {
         if (!toolPattern) return;
 
         let patternGpu = useGpu
-            ? patternsService.pattern[patternId]?.valuesService.ensureMaskedGpu() ?? null
+            ? neighbor?.ensureMaskedGpu() ?? null
             : null;
 
         if (!patternGpu) {
-            patternsService.pattern[patternId]?.valuesService.updateMaskedIfNeeded(true);
-            if (!patternsService.pattern[patternId]?.valuesService.masked) return;
+            neighbor?.updateMaskedIfNeeded(true);
+            if (!neighbor?.masked) return;
         }
 
         if (!this.draw) {
@@ -169,7 +169,7 @@ export class LineSolidPattern implements ToolService {
             }
             if (!invertible) {
                 patternGpu = null;
-                patternsService.pattern[patternId]?.valuesService.updateMaskedIfNeeded(true);
+                neighbor?.updateMaskedIfNeeded(true);
             }
         }
 
@@ -214,7 +214,7 @@ export class LineSolidPattern implements ToolService {
             return;
         }
 
-        const linePatternImage = patternsService.pattern[patternId]?.valuesService.masked;
+        const linePatternImage = neighbor?.masked;
         if (!linePatternImage) return;
 
         this.helperCanvas1.clear();

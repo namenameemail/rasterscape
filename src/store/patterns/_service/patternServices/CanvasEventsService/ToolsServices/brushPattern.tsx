@@ -3,8 +3,8 @@ import {ECompositeOperation} from "../../../../../../store/compositeOperations";
 import {getRandomColor} from "../../../../../../utils/utils";
 import {createCanvas, HelperCanvas} from "../../../../../../utils/canvas/helpers/base";
 import {CanvasServiceEvent, ToolHandlers, ToolService} from "../types";
-import {patternsService} from "../../../../../../store";
 import {PatternService} from "../../../PatternService";
+import {PatternValuesService} from "../../PatternValuesService";
 import {EBrushType} from "../../../../../brush/types";
 import {StampDrawParams} from "../../../../../../gl/stampMat";
 import {bufferForDrawCanvas} from "../drawTarget";
@@ -39,7 +39,7 @@ export class BrushPattern implements ToolService {
         this.helperCanvas2.canvas.height = height;
     };
 
-    patternBrush = (brushEvent: CanvasServiceEvent) => {
+    patternBrush = (brushEvent: CanvasServiceEvent, neighbor?: PatternValuesService) => {
         const {context, events} = brushEvent;
 
         if (!events[0]) return;
@@ -66,7 +66,7 @@ export class BrushPattern implements ToolService {
         ) ? targetPattern?.rotation?.value : null;
 
         if (useGpu) {
-            const masked = patternsService.pattern[toolPatternId]?.valuesService.ensureMaskedGpu();
+            const masked = neighbor?.ensureMaskedGpu();
             if (!masked) return;
 
             const stamps: StampDrawParams[] = [];
@@ -101,9 +101,9 @@ export class BrushPattern implements ToolService {
             return;
         }
 
-        patternsService.pattern[toolPatternId]?.valuesService.updateMaskedIfNeeded(true);
+        neighbor?.updateMaskedIfNeeded(true);
 
-        const brushPatternImage = patternsService.pattern[toolPatternId]?.valuesService.masked;
+        const brushPatternImage = neighbor?.masked;
         if (!brushPatternImage) return;
 
         context.fillStyle = getRandomColor();
