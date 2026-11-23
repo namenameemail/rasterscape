@@ -36,10 +36,10 @@
 2. Пока пункты 2, 5 и 8 не удалили файлы, прописать пути в `exclude` у `tsconfig.app.json`.
 3. Когда файлы исчезнут из `src`, строки `exclude` убрать.
 
-`exclude` стоит на `src/Day9` и `EmccVideoModule_deprecated`. Семь `Area/Draw/tools/*.tsx` удалены 23 ноября 2026 вместе с папкой `tools`. `App.test.tsx` из проверки убран 23 ноября 2026: тесты переехали в `src/utils/path.test.ts`. Из `App.tsx` убран импорт `Day9`: на экран он не попадал, без этого `exclude` папку не отпускает.
+`exclude` стоит на `EmccVideoModule_deprecated`. `src/Day9` удалена 23 ноября 2026. Семь `Area/Draw/tools/*.tsx` удалены 23 ноября 2026 вместе с папкой `tools`. `App.test.tsx` из проверки убран 23 ноября 2026: тесты переехали в `src/utils/path.test.ts`. Из `App.tsx` убран импорт `Day9`: на экран он не попадал, без этого `exclude` папку не отпускает.
 
 `Area/index.tsx` рисует `Draw`. `Draw/index.tsx` импортирует `tools/types.ts`. Эти два файла проверка тянет вместе с областью. 23 ноября 2026 в них убраны пять неиспользуемых имён, прогон на них молчит. `exclude` на них не ставился. Оболочку по-прежнему снимает пункт 5.
 
 ## Готово когда
 
-`tsc -p tsconfig.app.json --noEmit` не пишет `App.test.tsx`, `Day9`, отключённые `tools/*.tsx` и `EmccVideoModule_deprecated`. Кисть и линия на мониторе идут через `CanvasEventsService`. Оболочка `Draw` вокруг холста на месте, пока её не снимет пункт 5.
+`tsc -p tsconfig.app.json --noEmit` не пишет `EmccVideoModule_deprecated`. `Day9`, `App.test.tsx` и `tools/*.tsx` к этому моменту удалены или вынесены. Кисть и линия на мониторе идут через `CanvasEventsService`. Оболочка `Draw` снята 23 ноября 2026.

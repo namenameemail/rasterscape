@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 20:49 — [8.02 опыт Day9](tech-debt/08-dead-deps/done/02-day9.md)
 - 2026-11-23 20:48 — [8.01 четыре пакета](tech-debt/08-dead-deps/done/01-packages.md)
 - 2026-11-23 20:40 — [5.04 снять оболочку](tech-debt/05-old-draw/done/04-remove-shell.md)
 - 2026-11-23 20:38 — [5.03 рамка](tech-debt/05-old-draw/done/03-frame.md)

@@ -25,7 +25,6 @@
   },
   "include": ["src"],
   "exclude": [
-    "src/Day9",
     "src/store/patterns/_service/patternServices/PatternVideoService/EmccVideoModule_deprecated"
   ]
 }
