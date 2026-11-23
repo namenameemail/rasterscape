@@ -2,7 +2,6 @@ import { PatternAction } from "../pattern/types";
 import { VideoParams, VideoSourceType, VolumeBackground } from "./types";
 import { getVideoState, isVideoOffsetKey } from "./helpers";
 import { AppState, patternsService } from "../../index";
-import 'p5/lib/addons/p5.dom';
 import { updateImage } from "../pattern/actions";
 import { Action } from "redux";
 import { ThunkDispatch } from "redux-thunk";

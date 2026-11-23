@@ -25,7 +25,6 @@ Default local path: `../bbuutoonnss`
 | d3 | ^7.9 | was v5; only `d3.line` in Selection |
 | lodash | ^4.18.1 | omit, throttle |
 | socket.io-client | ^4.8.3 | replaced `socket.io` 2.x |
-| p5 | 0.8.0 | pinned |
 | vite | ^6.4.3 | dev; esbuild 0.25+ |
 
 ## Security audit (2025-06)
@@ -41,7 +40,6 @@ Upgraded from 21 vulnerabilities → **0**:
 
 ## Peer / legacy
 
-- `style-loader`, `url-loader` — webpack-era deps, may be unused with Vite
 - `redux@4`, `@reduxjs/toolkit@^1.9` — coexist in project
 
 ## Optional / external

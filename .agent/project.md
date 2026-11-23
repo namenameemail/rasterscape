@@ -12,7 +12,7 @@
 | UI | React 18, SCSS |
 | State | Redux (+ thunk, reselect, redux-localstorage) |
 | Build | Vite 6, TypeScript 5 |
-| Graphics | Canvas, p5, d3 (selection paths), WebGL shaders, Web Workers |
+| Graphics | Canvas, d3 (selection paths), WebGL shaders, Web Workers |
 | Realtime | socket.io-client v4 (rooms/chat) |
 | i18n | i18next + react-i18next |
 
