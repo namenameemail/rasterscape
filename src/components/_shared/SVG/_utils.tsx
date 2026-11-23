@@ -1,5 +1,58 @@
 import * as React from "react";
+import Bezier from "bezier-js";
+import {type Bezier as BezierCurve} from "bezier-js";
 import {createVector, Vector, vectorAdd, vectorMul} from "../../../utils/vector";
+
+export type DragPointEvent = {
+    pageX: number
+    pageY: number
+    target: EventTarget | null
+}
+
+export const dataNumber = (target: EventTarget | null, name: string): number | null => {
+    if (!(target instanceof Element)) return null
+    const raw = target.getAttribute('data-' + name)
+    if (raw == null) return null
+    const n = +raw
+    return Number.isFinite(n) ? n : null
+}
+
+export type CrossSelectData = {
+    xn0?: number
+    yn0?: number
+    xn1?: number
+    yn1?: number
+}
+
+export const crossSelectData = (i: number, j: number): CrossSelectData => {
+    const data: CrossSelectData = {}
+    if (i) {
+        if (i < 0) data.xn0 = Math.abs(i)
+        else data.xn1 = Math.abs(i)
+    } else {
+        data.xn0 = 0
+        data.xn1 = 0
+    }
+    if (j) {
+        if (j < 0) data.yn0 = Math.abs(j)
+        else data.yn1 = Math.abs(j)
+    } else {
+        data.yn0 = 0
+        data.yn1 = 0
+    }
+    return data
+}
+
+const isBezierCtor = (value: unknown): value is new (points: Vector[]) => BezierCurve =>
+    typeof value === 'function'
+
+export const bezierCurve = (points: Vector[]): BezierCurve | null => {
+    if (!isBezierCtor(Bezier)) return null
+    return new Bezier(points)
+}
+
+const scaledStroke = (strokeWidth: string | number | undefined, minStrokeWidth: number, scale: number) =>
+    Math.max(minStrokeWidth, Number(strokeWidth) * scale)
 
 
 export interface CrossSVGProps {
@@ -38,7 +91,7 @@ export const cross = (zero: Vector, scale: number, offset: Vector): React.FC<Cro
 
     const _size = scale === 0 ? 0 : Math.max(minSize || 0, size * scale);
 
-    const _strokeWidth = Math.max(minStrokeWidth, +strokeWidth * scale);
+    const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
     const _position = React.useMemo(() => {
         return vectorAdd(offset, vectorMul(vectorAdd(position, zero), scale));
     }, [offset, zero, scale, position]);
@@ -70,7 +123,7 @@ export const cross = (zero: Vector, scale: number, offset: Vector): React.FC<Cro
     </>) : null;
 };
 
-export const rbAngle = (x, y, size, color?, angle?) => {
+export const rbAngle = (x: number, y: number, size: number, color?: string, angle?: number) => {
     return size ? (<>
         <line
             x1={x}
@@ -112,7 +165,7 @@ export const rectSVG = (zero: Vector, scale: number, offset: Vector): React.FC<R
             ...otherProps
         } = props;
 
-        const _strokeWidth = Math.max(minStrokeWidth, +strokeWidth * (scale));
+        const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
 
         const _start = React.useMemo(() => {
             return vectorAdd(offset, vectorMul(vectorAdd(start, zero), scale));
@@ -148,10 +201,10 @@ export const squareCenterSVG = (zero: Vector, scale: number, offset: Vector): Re
             ...otherProps
         } = props;
 
-        const _strokeWidth = Math.max(minStrokeWidth, +strokeWidth * (scale));
+        const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
 
 
-        const _size = scale === 0 ? 0 : Math.max(minSize, size * scale);
+        const _size = scale === 0 ? 0 : Math.max(minSize ?? Number.NaN, size * scale);
 
         const _start = React.useMemo(() => {
             return vectorAdd(vectorAdd(offset, vectorMul(vectorAdd(center, zero), scale)), -_size/2);
@@ -185,7 +238,7 @@ export const rectCenterSVG = (zero: Vector, scale: number, offset: Vector): Reac
             ...otherProps
         } = props;
 
-        const _strokeWidth = Math.max(minStrokeWidth, +strokeWidth * (scale));
+        const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
 
 
         const _size = scale === 0
@@ -225,7 +278,7 @@ export const lineSVG = (zero: Vector, scale: number, offset: Vector): React.FC<L
             minStrokeWidth = 0,
             ...otherProps
         } = props;
-        const _strokeWidth = Math.max(minStrokeWidth, +strokeWidth * (scale));
+        const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
 
         const _start = React.useMemo(() => {
             return vectorAdd(offset, vectorMul(vectorAdd(start, zero), scale));

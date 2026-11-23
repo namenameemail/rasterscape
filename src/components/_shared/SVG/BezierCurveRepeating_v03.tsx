@@ -1,13 +1,16 @@
 import * as React from "react";
-import Bezier from "bezier-js";
 import "../../Pattern/Repeating/styles.scss";
 import {SVG} from "../SVG";
 import {
     BezierPoints,
     BezierProps,
+    bezierCurve,
     bezierSVG,
     cross,
+    crossSelectData,
     CrossSVGProps,
+    dataNumber,
+    DragPointEvent,
     LineProps,
     lineSVG, RectCenterProps, rectCenterSVG,
     RectProps,
@@ -20,6 +23,7 @@ import {
     vectorMul
 } from "../../../utils/vector";
 import {RepeatsBezierGridParams} from "../../../store/patterns/repeating/types";
+import {bezierGridNode, withBezierPoint} from "../../Pattern/Repeating/BezierGrid/bezierGridNode";
 
 export interface CrossSelectData {
     xn0?: number;
@@ -29,12 +33,12 @@ export interface CrossSelectData {
 }
 
 export interface BezierCurveRepeatingProps {
-    onChange?(points: BezierPoints)
-    onPointChange?(point: number, value: Vector)
+    onChange?(points: BezierPoints): void
+    onPointChange?(point: number, value: Vector): void
 
 
-    onParamChange(param: keyof RepeatsBezierGridParams, value: any)
-    onCrossSelect(data: CrossSelectData)
+    onParamChange(param: keyof RepeatsBezierGridParams, value: any): void
+    onCrossSelect(data: CrossSelectData): void
 
     xd: number
     yd: number
@@ -65,16 +69,16 @@ const useMove = (
     onMove: UseMoveHandler,
     onUp?: UseMoveHandler,
 ) => {
-    const [startPoint, setStartPoint] = React.useState<Vector>(null);
+    const [startPoint, setStartPoint] = React.useState<Vector | null>(null);
 
     React.useEffect(() => {
         if (startPoint) {
 
-            const moveHandler = (e) => {
+            const moveHandler = (e: MouseEvent) => {
                 onMove(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
             };
 
-            const upHandler = (e) => {
+            const upHandler = (e: MouseEvent) => {
                 onUp?.(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
                 setStartPoint(null);
                 document.removeEventListener('mouseup', upHandler);
@@ -88,7 +92,7 @@ const useMove = (
         }
     }, [startPoint, onMove, onUp]);
 
-    const startMove = React.useCallback((e) => {
+    const startMove = React.useCallback((e: DragPointEvent) => {
         setStartPoint({x: e.pageX, y: e.pageY});
     }, []);
 
@@ -96,7 +100,7 @@ const useMove = (
 };
 
 type UseDragHandler = (vec: Vector, e: MouseEvent) => void;
-type UseDragUpHandler = (e: MouseEvent) => void;
+type UseDragUpHandler = (e: Vector) => void;
 
 
 const useDragPoint = (
@@ -104,13 +108,14 @@ const useDragPoint = (
     scale: number,
     onUp?: UseDragUpHandler,
 ) => {
-    const [startValue, setStartValue] = React.useState<Vector>(null);
+    const [startValue, setStartValue] = React.useState<Vector | null>(null);
 
     const movePointHandler = React.useCallback((vec: Vector, e: MouseEvent) => {
+        if (!startValue) return
         onChange(vectorAdd(startValue, vectorMul(vec, 1 / scale)), e);
     }, [startValue, onChange, scale]);
 
-    const upPointHandler = React.useCallback((e) => {
+    const upPointHandler = React.useCallback((e: Vector) => {
         console.log('up up ---drag point');
         setStartValue(null);
         onUp?.(e);
@@ -121,7 +126,7 @@ const useDragPoint = (
         upPointHandler,
     );
 
-    const startDragPoint = React.useCallback((e, value) => {
+    const startDragPoint = React.useCallback((e: DragPointEvent, value: Vector) => {
         console.log('start drag point');
         startMove(e)
 
@@ -132,12 +137,10 @@ const useDragPoint = (
 };
 
 const MIN_WIDTH_0 = 0.1;
-const MIN_WIDTH_2 = 0.3;
 const MIN_WIDTH_DOT = 0.8;
 
 const FRONT_LINE_WIDTH = 0.3;
 const BACK_LINE_WIDTH = 0.2;
-const SMALL_CROSS_LINE_WIDTH = 0.5;
 const CURVE_LINE_WIDTH = 1;
 const CURVE_HELPER_LINE_WIDTH = 0.6;
 const CURVE_POINT_LINE_WIDTH = 0.8;
@@ -177,13 +180,13 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
     }, [containerRef.current, handleScaleChange]);
 
 
-    const [offset, setOffset] = React.useState(createVector(W / 2, H / 2));
+    const [offset] = React.useState(createVector(W / 2, H / 2));
     const [start, setStart] = React.useState(createVector(-WW / 2, -HH / 2));
 
 
     // CURVE
-    const curve = React.useMemo<Bezier>(() => {
-        return new Bezier(value);
+    const curve = React.useMemo(() => {
+        return value ? bezierCurve(value) : null;
     }, [value]);
 
 
@@ -191,19 +194,24 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
     const [draggedPoint, setDraggedPoint] = React.useState<number>(-1);
 
     const handlePointChange = React.useCallback((newValue: Vector) => {
-        const points = [...curve.points] as BezierPoints;
-        points[draggedPoint] = newValue;
-        onChange?.(points);
+        if (!curve || curve.points.length < 4) return
+        const [p0, p1, p2, p3] = curve.points
+        const points: BezierPoints = [p0, p1, p2, p3]
+        const next = withBezierPoint(points, draggedPoint, newValue)
+        if (!next) return
+        onChange?.(next);
         onPointChange?.(draggedPoint, newValue);
-    }, [curve.current, draggedPoint, onPointChange]);
+    }, [draggedPoint, onPointChange]);
 
     const startPointChange = useDragPoint(handlePointChange, scale);
 
-    const handleStartChangePoint = React.useCallback((e) => {
-        const {index} = e.target.dataset;
-
+    const handleStartChangePoint = React.useCallback((e: React.MouseEvent) => {
+        const index = dataNumber(e.target, 'index')
+        if (!value || index == null) return
+        const point = bezierGridNode(value, index)
+        if (!point) return
         setDraggedPoint(index);
-        startPointChange(e, value[index]);
+        startPointChange(e, point);
     }, [startPointChange, value]);
 
 
@@ -234,44 +242,25 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
 
     const {xd, yd, xn0, yn0, xn1, yn1} = props;
 
-    const [changingCrosses, setChangingCrosses] = React.useState<Vector>(null);
+    const [changingCrosses, setChangingCrosses] = React.useState<Vector | null>(null);
 
     const handleChangeCross = React.useCallback((v: Vector) => {
-        const {x: i, y: j} = v;
-
-        const data = {};
-        if (i) {
-            const xf = i < 0 ? 'xn0' : 'xn1';
-            data[xf] = Math.abs(i);
-        } else {
-            data['xn0'] = 0;
-            data['xn1'] = 0;
-        }
-        if (j) {
-            const yf = j < 0 ? 'yn0' : 'yn1';
-            data[yf] = Math.abs(j);
-        } else {
-            data['yn0'] = 0;
-            data['yn1'] = 0;
-        }
-
-        onCrossSelect(data);
-
+        onCrossSelect(crossSelectData(v.x, v.y));
     }, [onCrossSelect]);
 
-    const handleItemEnter = React.useCallback((e) => {
-
-        if (changingCrosses) {
-            const i = +e.target.dataset.i;
-            const j = +e.target.dataset.j;
-
-
-            handleChangeCross(createVector(i, j));
-        }
+    const handleItemEnter = React.useCallback((e: React.MouseEvent) => {
+        if (!changingCrosses) return
+        const i = dataNumber(e.target, 'i')
+        const j = dataNumber(e.target, 'j')
+        if (i == null || j == null) return
+        handleChangeCross(createVector(i, j));
     }, [changingCrosses, handleChangeCross]);
 
-    const handleItemDown = React.useCallback((e) => {
-        const startCross = createVector(+e.target.dataset.i, +e.target.dataset.j);
+    const handleItemDown = React.useCallback((e: React.MouseEvent) => {
+        const i = dataNumber(e.target, 'i')
+        const j = dataNumber(e.target, 'j')
+        if (i == null || j == null) return
+        const startCross = createVector(i, j);
         setChangingCrosses(startCross);
 
         handleChangeCross(startCross);
@@ -282,14 +271,14 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
         document.addEventListener('mouseup', handleMouseUp);
     }, [handleChangeCross]);
 
-    const i0 = curve.get(1 / (2 * xd)).x;
-    const j0 = curve.get(1 / (2 * yd)).y;
+    const i0 = curve ? curve.get(1 / (2 * xd)).x : 0;
+    const j0 = curve ? curve.get(1 / (2 * yd)).y : 0;
 
     const handleXdChange = React.useCallback((v: Vector) => {
         onParamChange('xd', Math.max(1, Math.round(v.x)));
     }, [onParamChange]);
     const startChangeXd = useDragPoint(handleXdChange, scale * 10);
-    const handleChangeXdStart = React.useCallback((e) => {
+    const handleChangeXdStart = React.useCallback((e: React.MouseEvent) => {
         startChangeXd(e, createVector(xd, 0));
     }, [startChangeXd, xd]);
 
@@ -299,13 +288,13 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
         );
     }, [onParamChange]);
     const startChangeYd = useDragPoint(handleYdChange, scale * 10);
-    const handleChangeYdStart = React.useCallback((e) => {
+    const handleChangeYdStart = React.useCallback((e: React.MouseEvent) => {
         startChangeYd(e, createVector(0, yd));
     }, [startChangeYd, yd]);
 
     const grid = React.useMemo(() => {
 
-        const size = 1;
+        if (!curve || !value) return null
         const cords = [];
 
 
@@ -493,7 +482,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
 
 
         </>);
-    }, [Line, Rect, disabled, xd, yd, xn0, yn0, xn1, yn1, curve.current, i0, j0, value, handleItemEnter, handleItemDown]);
+    }, [Line, Rect, disabled, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleItemEnter, handleItemDown]);
 
     // BORDER OF CANVAS
     const border = React.useMemo(() => {
@@ -511,6 +500,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
     }, [Rect]);
 
     const line = React.useMemo(() => {
+        if (!value) return null
         return (
             <BezierSVG
                 points={value}
@@ -524,6 +514,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
 
     const points = React.useMemo(() => {
         const point_w = 5;
+        if (!value) return null
         return value.map(({x, y}, index) =>
             <SquareSVG
                 center={createVector(
@@ -554,7 +545,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
 
     const startOffsetChange = useDragPoint(handleOffsetChange, scale, handleOffsetChangeEnd);
 
-    const handleOffsetHandlerDown = React.useCallback((e) => {
+    const handleOffsetHandlerDown = React.useCallback((e: React.MouseEvent) => {
         startOffsetChange(e, start);
         setOffsetChanging(true);
     }, [start]);

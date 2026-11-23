@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-23 19:51 — [24 три копии SVG повторов](tech-debt/done/01-typecheck-24-repeat-svg-copies.md)
 - 2026-11-23 19:41 — [23 повтор по плоской сетке](tech-debt/done/01-typecheck-23-repeat-flat.md)
 - 2026-11-23 19:38 — [22 повтор по сетке Безье](tech-debt/done/01-typecheck-22-repeat-bezier.md)
 - 2026-11-23 19:33 — [21 мелкие срезы стора и вход](tech-debt/done/01-typecheck-21-store-slices.md)

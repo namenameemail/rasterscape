@@ -1,17 +1,14 @@
 import * as React from "react";
-import Bezier from "bezier-js";
 import "../styles.scss";
 import {SVG} from "../../../_shared/SVG";
 import {
-    BezierPoints,
-    BezierProps,
-    bezierSVG,
-    cross,
-    CrossSVGProps,
+    crossSelectData,
+    dataNumber,
+    DragPointEvent,
     LineProps,
-    lineSVG, RectCenterProps, rectCenterSVG,
+    lineSVG,
     RectProps,
-    rectSVG, SquareCenterProps, squareCenterSVG
+    rectSVG,
 } from "../../../_shared/SVG/_utils";
 import {
     createVector,
@@ -19,7 +16,7 @@ import {
     vectorAdd,
     vectorMul
 } from "../../../../utils/vector";
-import {RepeatsBezierGridParams, RepeatsFlatGridParams} from "../../../../store/patterns/repeating/types";
+import {RepeatsFlatGridParams} from "../../../../store/patterns/repeating/types";
 
 export interface CrossSelectData {
     xn0?: number;
@@ -29,8 +26,8 @@ export interface CrossSelectData {
 }
 
 export interface FlatCurveRepeatingProps {
-    onParamChange(param: keyof RepeatsFlatGridParams, value: any)
-    onCrossSelect(data: CrossSelectData)
+    onParamChange(param: keyof RepeatsFlatGridParams, value: any): void
+    onCrossSelect(data: CrossSelectData): void
 
     xd: number
     yd: number
@@ -44,25 +41,22 @@ const W = 210;
 const H = 140;
 const WW = 100;
 const HH = 100;
-const O = {x: 0, y: 0};
-
-
 type UseMoveHandler = (vec: Vector, e: MouseEvent) => void;
 
 const useMove = (
     onMove: UseMoveHandler,
     onUp?: UseMoveHandler,
 ) => {
-    const [startPoint, setStartPoint] = React.useState<Vector>(null);
+    const [startPoint, setStartPoint] = React.useState<Vector | null>(null);
 
     React.useEffect(() => {
         if (startPoint) {
 
-            const moveHandler = (e) => {
+            const moveHandler = (e: MouseEvent) => {
                 onMove(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
             };
 
-            const upHandler = (e) => {
+            const upHandler = (e: MouseEvent) => {
                 onUp?.(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
                 setStartPoint(null);
                 document.removeEventListener('mouseup', upHandler);
@@ -76,7 +70,7 @@ const useMove = (
         }
     }, [startPoint, onMove, onUp]);
 
-    const startMove = React.useCallback((e) => {
+    const startMove = React.useCallback((e: DragPointEvent) => {
         setStartPoint({x: e.pageX, y: e.pageY});
     }, []);
 
@@ -84,7 +78,7 @@ const useMove = (
 };
 
 type UseDragHandler = (vec: Vector, e: MouseEvent) => void;
-type UseDragUpHandler = (e: MouseEvent) => void;
+type UseDragUpHandler = (e: Vector) => void;
 
 
 const useDragPoint = (
@@ -92,13 +86,14 @@ const useDragPoint = (
     scale: number,
     onUp?: UseDragUpHandler,
 ) => {
-    const [startValue, setStartValue] = React.useState<Vector>(null);
+    const [startValue, setStartValue] = React.useState<Vector | null>(null);
 
     const movePointHandler = React.useCallback((vec: Vector, e: MouseEvent) => {
+        if (!startValue) return
         onChange(vectorAdd(startValue, vectorMul(vec, 1 / scale)), e);
     }, [startValue, onChange, scale]);
 
-    const upPointHandler = React.useCallback((e) => {
+    const upPointHandler = React.useCallback((e: Vector) => {
         console.log('up up ---drag point');
         setStartValue(null);
         onUp?.(e);
@@ -109,7 +104,7 @@ const useDragPoint = (
         upPointHandler,
     );
 
-    const startDragPoint = React.useCallback((e, value) => {
+    const startDragPoint = React.useCallback((e: DragPointEvent, value: Vector) => {
         console.log('start drag point');
         startMove(e)
 
@@ -118,19 +113,6 @@ const useDragPoint = (
 
     return startDragPoint;
 };
-
-const MIN_WIDTH_0 = 0.1;
-const MIN_WIDTH_2 = 0.3;
-const MIN_WIDTH_DOT = 0.8;
-
-const FRONT_LINE_WIDTH = 0.3;
-const BACK_LINE_WIDTH = 0.2;
-const SMALL_CROSS_LINE_WIDTH = 0.5;
-const CURVE_LINE_WIDTH = 1;
-const CURVE_HELPER_LINE_WIDTH = 0.6;
-const CURVE_POINT_LINE_WIDTH = 0.8;
-const CURVE_POINT_LINE_MIN_WIDTH = 0.5;
-const GRID_DOT_LINE_WIDTH = 1;
 
 const SCALE_SPEED = 800;
 
@@ -164,7 +146,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
     }, [containerRef.current, handleScaleChange]);
 
 
-    const [offset, setOffset] = React.useState(createVector(W / 2, H / 2));
+    const [offset] = React.useState(createVector(W / 2, H / 2));
     const [start, setStart] = React.useState(createVector(-WW / 2, -HH / 2));
 
 
@@ -176,63 +158,27 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
         return lineSVG(start, scale, offset);
     }, [scale, offset, start]);
 
-    const BezierSVG = React.useMemo<React.FC<BezierProps>>(() => {
-        return bezierSVG(start, scale, offset);
-    }, [scale, offset, start]);
-
-
-    const CrossSVG = React.useMemo<React.FC<CrossSVGProps>>(() => {
-        return cross(start, scale, offset);
-    }, [scale, offset, start]);
-
-    const SquareSVG = React.useMemo<React.FC<SquareCenterProps>>(() => {
-        return squareCenterSVG(start, scale, offset);
-    }, [scale, offset, start]);
-    const RectCenterSVG = React.useMemo<React.FC<RectCenterProps>>(() => {
-        return rectCenterSVG(start, scale, offset);
-    }, [scale, offset, start]);
-
-
     const {xd, yd, xOut, yOut} = props;
 
-    const [changingCrosses, setChangingCrosses] = React.useState<Vector>(null);
+    const [changingCrosses, setChangingCrosses] = React.useState<Vector | null>(null);
 
     const handleChangeCross = React.useCallback((v: Vector) => {
-        const {x: i, y: j} = v;
-
-        const data = {};
-        if (i) {
-            const xf = i < 0 ? 'xn0' : 'xn1';
-            data[xf] = Math.abs(i);
-        } else {
-            data['xn0'] = 0;
-            data['xn1'] = 0;
-        }
-        if (j) {
-            const yf = j < 0 ? 'yn0' : 'yn1';
-            data[yf] = Math.abs(j);
-        } else {
-            data['yn0'] = 0;
-            data['yn1'] = 0;
-        }
-
-        onCrossSelect(data);
-
+        onCrossSelect(crossSelectData(v.x, v.y));
     }, [onCrossSelect]);
 
-    const handleItemEnter = React.useCallback((e) => {
-
-        if (changingCrosses) {
-            const i = +e.target.dataset.i;
-            const j = +e.target.dataset.j;
-
-
-            handleChangeCross(createVector(i, j));
-        }
+    const handleItemEnter = React.useCallback((e: React.MouseEvent) => {
+        if (!changingCrosses) return
+        const i = dataNumber(e.target, 'i')
+        const j = dataNumber(e.target, 'j')
+        if (i == null || j == null) return
+        handleChangeCross(createVector(i, j));
     }, [changingCrosses, handleChangeCross]);
 
-    const handleItemDown = React.useCallback((e) => {
-        const startCross = createVector(+e.target.dataset.i, +e.target.dataset.j);
+    const handleItemDown = React.useCallback((e: React.MouseEvent) => {
+        const i = dataNumber(e.target, 'i')
+        const j = dataNumber(e.target, 'j')
+        if (i == null || j == null) return
+        const startCross = createVector(i, j);
         setChangingCrosses(startCross);
 
         handleChangeCross(startCross);
@@ -245,14 +191,12 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
 
     const i0 = WW / xd / 2;
     const j0 = HH / yd / 2;
-    const ilast = WW ;
-    const jlast = HH ;
 
     const handleXdChange = React.useCallback((v: Vector) => {
         onParamChange('xd', float ? v.x : Math.max(1, Math.round(v.x)));
     }, [onParamChange, float]);
     const startChangeXd = useDragPoint(handleXdChange, scale * 10);
-    const handleChangeXdStart = React.useCallback((e) => {
+    const handleChangeXdStart = React.useCallback((e: React.MouseEvent) => {
         startChangeXd(e, createVector(xd, 0));
     }, [startChangeXd, xd]);
 
@@ -262,7 +206,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
         );
     }, [onParamChange, float]);
     const startChangeYd = useDragPoint(handleYdChange, scale * 10);
-    const handleChangeYdStart = React.useCallback((e) => {
+    const handleChangeYdStart = React.useCallback((e: React.MouseEvent) => {
         startChangeYd(e, createVector(0, yd));
     }, [startChangeYd, yd]);
 
@@ -272,7 +216,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
         onParamChange('xOut', Math.max(0, float ? v.x : Math.round(v.x)));
     }, [onParamChange, float]);
     const startChangeXOut = useDragPoint(handleXOutChange, scale * 100);
-    const handleChangeXOutStart = React.useCallback((e) => {
+    const handleChangeXOutStart = React.useCallback((e: React.MouseEvent) => {
         startChangeXOut(e, createVector(xOut, 0));
     }, [startChangeXOut, xOut]);
 
@@ -282,16 +226,15 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
         );
     }, [onParamChange, float]);
     const startChangeYOut = useDragPoint(handleYOutChange, scale * 100);
-    const handleChangeYOutStart = React.useCallback((e) => {
+    const handleChangeYOutStart = React.useCallback((e: React.MouseEvent) => {
         startChangeYOut(e, createVector(0, yOut));
     }, [startChangeYOut, yOut]);
 
     const grid = React.useMemo(() => {
 
-        const size = 1;
-        const cords = [];
-        const linesx = [];
-        const linesy = [];
+        const cords: {x: number, y: number, i: number, j: number, center: Vector, corner: Vector, out: boolean}[] = [];
+        const linesx: {x: number, center: boolean}[] = [];
+        const linesy: {y: number, center: boolean}[] = [];
 
         let i,j;
         for (i = -xOut; i < xd + xOut; i++) {
@@ -520,7 +463,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
                 />
             ))}
 
-            {cords.map(({x, y, ai0, aj0, origin, cx, cy, corner, center, i, j, out, active}) => (<>
+            {cords.map(() => (<>
                 {/*{<CrossSVG*/}
                 {/*    opacity={out ? 0.1 : 0.1}*/}
                 {/*    position={corner}*/}
@@ -631,7 +574,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
 
     const startOffsetChange = useDragPoint(handleOffsetChange, scale, handleOffsetChangeEnd);
 
-    const handleOffsetHandlerDown = React.useCallback((e) => {
+    const handleOffsetHandlerDown = React.useCallback((e: React.MouseEvent) => {
         startOffsetChange(e, start);
         setOffsetChanging(true);
     }, [start]);
