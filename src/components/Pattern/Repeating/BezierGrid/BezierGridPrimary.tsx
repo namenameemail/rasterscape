@@ -8,9 +8,9 @@ import {WithTranslation, withTranslation} from "react-i18next";
 import {AppState} from "../../../../store";
 import {setRepeatsParams} from "../../../../store/patterns/repeating/actions";
 import {ButtonHK} from "../../../_shared/buttons/hotkeyed/ButtonHK";
-import {BezierPoints} from "../../../_shared/SVG/_utils";
 import {setStartValue} from "../../../../store/changingValues/actions";
 import {getRepeatsParamsStatePathByType} from "../../../../store/patterns/repeating/helpers";
+import {bezierGridNode, withBezierPoint, withGridNumber} from "./bezierGridNode";
 
 export interface BezierGridPrimaryStateProps {
 
@@ -20,7 +20,7 @@ export interface BezierGridPrimaryStateProps {
 export interface BezierGridPrimaryActionProps {
     setRepeatsParams: typeof setRepeatsParams
 
-    setStartValue(path: string, startValue: number)
+    setStartValue(path: string, startValue: number): void
 
 }
 
@@ -36,13 +36,13 @@ export interface BezierGridPrimaryState {
 
 }
 
-const percentText = v => v.toFixed(0) + '%';
-const minusText = v => '-' + v.toFixed(2);
-const minusTextInt = v => '-' + v.toFixed(0);
-const plusMinusOneText = v => '+' + (v - 0).toFixed(2);
-const plusMinusOneTextInt = v => '+' + (v - 0).toFixed(0);
-const fixedTextInt = v => v.toFixed(0);
-const fixedText = v => v.toFixed(2);
+const percentText = (v?: unknown) => typeof v === 'number' ? v.toFixed(0) + '%' : ''
+const minusText = (v?: unknown) => typeof v === 'number' ? '-' + v.toFixed(2) : ''
+const minusTextInt = (v?: unknown) => typeof v === 'number' ? '-' + v.toFixed(0) : ''
+const plusMinusOneText = (v?: unknown) => typeof v === 'number' ? '+' + (v - 0).toFixed(2) : ''
+const plusMinusOneTextInt = (v?: unknown) => typeof v === 'number' ? '+' + (v - 0).toFixed(0) : ''
+const fixedTextInt = (v?: unknown) => typeof v === 'number' ? v.toFixed(0) : ''
+const fixedText = (v?: unknown) => typeof v === 'number' ? v.toFixed(2) : ''
 
 const type = ERepeatsType.BezierGrid;
 
@@ -54,43 +54,52 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
         return getRepeatsParamsStatePathByType(patternId, type);
     }, [patternId]);
 
-    const handleGridParamChange = React.useCallback(({value, name}) => {
-        setRepeatsParams(patternId, type, {
-            ...params,
-            [name]: value
-        });
+    const handleGridParamChange = React.useCallback((data: ButtonNumberEventData) => {
+        if (!params || typeof data.value !== 'number' || !data.name) return
+        const next = withGridNumber(params, data.name, data.value)
+        if (!next) return
+        setRepeatsParams(patternId, type, next);
     }, [setRepeatsParams, params, patternId]);
 
-    const handleBoolParamChange = React.useCallback((data) => {
-        const {selected, name} = data;
+    const handleBoolParamChange = React.useCallback((data?: {selected?: boolean, name?: string}) => {
+        if (!params || data?.name !== 'float') return
         setRepeatsParams(patternId, type, {
             ...params,
-            [name]: !selected
+            float: !data.selected
         })
     }, [setRepeatsParams, params, patternId]);
 
     const changeBezierPointCoordinate = React.useCallback((point: number, coordinate: 'x' | 'y', value: number) => {
-
-        const points = [...params.bezierPoints];
-
-        points[point][coordinate] = value;
+        const points = params?.bezierPoints
+        const current = bezierGridNode(points, point)
+        if (!params || !points || !current) return
+        const nextPoint = coordinate === 'x' ? {x: value, y: current.y} : {x: current.x, y: value}
+        const next = withBezierPoint(points, point, nextPoint)
+        if (!next) return
         setRepeatsParams(patternId, type, {
             ...params,
-            bezierPoints: points as BezierPoints
+            bezierPoints: next
         });
 
-        setStartValue(`${paramsPath}.bezierPoints.${point}.${coordinate}`, value[coordinate]);
+        setStartValue(`${paramsPath}.bezierPoints.${point}.${coordinate}`, value);
 
     }, [setRepeatsParams, params, patternId, paramsPath]);
 
     const handleBezierPointCoordinateChange = React.useCallback((data: ButtonNumberEventData) => {
         const {name, value} = data;
+        if (!name || typeof value !== 'number') return
         const [pointIndex, coordinate] = name.split('.');
 
         changeBezierPointCoordinate(+pointIndex, coordinate === 'x' ? 'x' : 'y', value);
     }, [changeBezierPointCoordinate]);
 
     const gridParams = params;
+    const points = gridParams?.bezierPoints
+    const p0 = bezierGridNode(points, 0)
+    const p1 = bezierGridNode(points, 1)
+    const p2 = bezierGridNode(points, 2)
+    const p3 = bezierGridNode(points, 3)
+    if (!gridParams) return null
 
     return (
         <div className={'repeating-controls-grid-buttons'}>
@@ -195,6 +204,7 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     getText={gridParams.float ? plusMinusOneText : plusMinusOneTextInt}
                     onChange={handleGridParamChange}/>
             </div>
+            {p0 && p1 && p2 && p3 && <>
             <div className={'repeating-controls-grid-buttons-row'}>
 
                 <ButtonNumberCF
@@ -205,10 +215,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={0}
                     hkData3={'x'}
-                    value={gridParams.bezierPoints[0].x}
+                    value={p0.x}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[0].x)}
-                    to={Math.max(1100, gridParams.bezierPoints[0].x)}
+                    from={Math.min(-1000, p0.x)}
+                    to={Math.max(1100, p0.x)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
                 <ButtonNumberCF
@@ -219,10 +229,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={0}
                     hkData3={'y'}
-                    value={gridParams.bezierPoints[0].y}
+                    value={p0.y}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[0].x)}
-                    to={Math.max(1100, gridParams.bezierPoints[0].x)}
+                    from={Math.min(-1000, p0.x)}
+                    to={Math.max(1100, p0.x)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
             </div>
@@ -236,10 +246,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={1}
                     hkData3={'x'}
-                    value={gridParams.bezierPoints[1].x}
+                    value={p1.x}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[1].x)}
-                    to={Math.max(1100, gridParams.bezierPoints[1].x)}
+                    from={Math.min(-1000, p1.x)}
+                    to={Math.max(1100, p1.x)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
                 <ButtonNumberCF
@@ -250,10 +260,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={1}
                     hkData3={'y'}
-                    value={gridParams.bezierPoints[1].y}
+                    value={p1.y}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[1].y)}
-                    to={Math.max(1100, gridParams.bezierPoints[1].y)}
+                    from={Math.min(-1000, p1.y)}
+                    to={Math.max(1100, p1.y)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
             </div>
@@ -267,10 +277,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={2}
                     hkData3={'x'}
-                    value={gridParams.bezierPoints[2].x}
+                    value={p2.x}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[1].y)}
-                    to={Math.max(1100, gridParams.bezierPoints[1].y)}
+                    from={Math.min(-1000, p1.y)}
+                    to={Math.max(1100, p1.y)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
                 <ButtonNumberCF
@@ -281,10 +291,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={2}
                     hkData3={'y'}
-                    value={gridParams.bezierPoints[2].y}
+                    value={p2.y}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[2].y)}
-                    to={Math.max(1100, gridParams.bezierPoints[2].y)}
+                    from={Math.min(-1000, p2.y)}
+                    to={Math.max(1100, p2.y)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
             </div>
@@ -298,10 +308,10 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={3}
                     hkData3={'x'}
-                    value={gridParams.bezierPoints[3].x}
+                    value={p3.x}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[3].x)}
-                    to={Math.max(1100, gridParams.bezierPoints[3].x)}
+                    from={Math.min(-1000, p3.x)}
+                    to={Math.max(1100, p3.x)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
                 <ButtonNumberCF
@@ -312,20 +322,21 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
                     hkData1={patternId}
                     hkData2={3}
                     hkData3={'y'}
-                    value={gridParams.bezierPoints[3].y}
+                    value={p3.y}
                     pres={0}
-                    from={Math.min(-1000, gridParams.bezierPoints[3].y)}
-                    to={Math.max(1100, gridParams.bezierPoints[3].y)}
+                    from={Math.min(-1000, p3.y)}
+                    to={Math.max(1100, p3.y)}
                     getText={percentText}
                     onChange={handleBezierPointCoordinateChange}/>
             </div>
+            </>}
         </div>
     );
 }
 
 
 const mapStateToProps: MapStateToProps<BezierGridPrimaryStateProps, BezierGridPrimaryOwnProps, AppState> = (state, {patternId}) => ({
-    params: state.patterns[patternId]?.repeating?.params?.typeParams[type]
+    params: state.patterns[patternId]?.repeating?.params?.typeParams[type] || null
 });
 
 const mapDispatchToProps: MapDispatchToProps<BezierGridPrimaryActionProps, BezierGridPrimaryOwnProps> = {

@@ -6,10 +6,10 @@ import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {AppState} from "../../../../store";
 import {setRepeatsParams} from "../../../../store/patterns/repeating/actions";
-import {BezierPoints} from "../../../_shared/SVG/_utils";
 import {Vector} from "../../../../utils/vector";
 import {setStartValue} from "../../../../store/changingValues/actions";
 import {getRepeatsParamsStatePathByType} from "../../../../store/patterns/repeating/helpers";
+import {bezierGridNode, withBezierPoint, withGridNumber} from "./bezierGridNode";
 
 export interface BezierGridSecondaryStateProps {
 
@@ -19,7 +19,7 @@ export interface BezierGridSecondaryStateProps {
 export interface BezierGridSecondaryActionProps {
     setRepeatsParams: typeof setRepeatsParams
 
-    setStartValue(path: string, startValue: number)
+    setStartValue(path: string, startValue: number): void
 
 }
 
@@ -42,24 +42,23 @@ export const BezierGridSecondaryComponent: React.FC<BezierGridSecondaryProps> = 
     }, [patternId]);
 
 
-    const handleGridParamChangeFromSVG = React.useCallback((param: keyof RepeatsBezierGridParams, value) => {
-
-        setRepeatsParams(patternId, type, {
-            ...params,
-            [param]: value
-        });
-
+    const handleGridParamChangeFromSVG = React.useCallback((param: keyof RepeatsBezierGridParams, value: unknown) => {
+        if (!params || typeof value !== 'number') return
+        const next = withGridNumber(params, param, value)
+        if (!next) return
+        setRepeatsParams(patternId, type, next);
         setStartValue(`${paramsPath}.${param}`, value);
-
     }, [setRepeatsParams, params, patternId, paramsPath]);
 
     const changeBezierPoint = React.useCallback((point: number, value: Vector) => {
-        const points = [...params.bezierPoints];
-
-        points[point] = value;
+        const points = params?.bezierPoints
+        const current = bezierGridNode(points, point)
+        if (!params || !points || !current) return
+        const next = withBezierPoint(points, point, value)
+        if (!next) return
         setRepeatsParams(patternId, type, {
             ...params,
-            bezierPoints: points as BezierPoints
+            bezierPoints: next
         });
 
         setStartValue(`${paramsPath}.bezierPoints.${point}.x`, value.x);
@@ -75,6 +74,7 @@ export const BezierGridSecondaryComponent: React.FC<BezierGridSecondaryProps> = 
         } = data;
 
 
+        if (!params) return
         setRepeatsParams(patternId, type, {
             ...params,
             xn0: xn0 !== undefined ? xn0 : params.xn0,
@@ -91,6 +91,7 @@ export const BezierGridSecondaryComponent: React.FC<BezierGridSecondaryProps> = 
     }, [setRepeatsParams, params, patternId, setStartValue, paramsPath]);
 
     const gridParams = params;
+    if (!gridParams) return null
 
     return (
         <BezierGridRepeatsSVGUI
