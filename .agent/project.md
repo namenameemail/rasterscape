@@ -3,7 +3,7 @@
 **rasterscape** (`rs2`) — browser-based raster graphics editor.
 
 - Repo: `/home/name/Desktop/web/rasterscape`
-- GitHub lib for UI buttons/utils: [bbuutoonnss](https://github.com/normalblending/bbuutoonnss)
+- GitHub lib for UI buttons/utils: [bbuutoonnss](https://github.com/namenameemail/bbuutoonnss)
 
 ## Stack
 

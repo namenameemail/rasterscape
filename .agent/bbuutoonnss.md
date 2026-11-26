@@ -1,55 +1,47 @@
 # bbuutoonnss — agent notes
 
-Local path (default): `../bbuutoonnss` relative to rasterscape.
+UI buttons, inputs and `CameraService` for rasterscape.
 
-## Integration with rasterscape
+- Repo: https://github.com/namenameemail/bbuutoonnss
+- Local working copy: `/home/name/Desktop/web/bbuutoonnss` (sibling of rasterscape)
+- Build: Vite lib mode → `dist/index.es.js`, `dist/index.js`, `dist/index.d.ts`, `dist/bbuutoonnss.css`
+
+## How rasterscape gets it
+
+`package.json` dependency, currently `github:namenameemail/bbuutoonnss#v1.1.0`. The library's `prepare` script builds `dist/` during a git install. After the package is on npm, switch to a semver range (`^1.1.0`).
+
+Imports:
 
 | rasterscape import | Purpose |
 |--------------------|---------|
-| `bbuutoonnss/dist/bbuutoonnss.css` | All component styles (extracted at build) |
+| `bbuutoonnss/style.css` | All component styles (`App.tsx`) |
 | `Button`, `ButtonSelect` | UI buttons |
 | `SelectVideoDevice` | Video device picker |
 | `useDrag` | Drag hook in video offset form |
-| `CameraService` | Webcam capture in PatternVideoService |
+| `CameraService`, `CameraServiceInitParams` | Webcam capture in `PatternVideoService` |
 
-Linking: `npm run link:bbuutoonnss` in rasterscape runs `file:` install into `node_modules/bbuutoonnss`.
+Types come from the package `dist/index.d.ts`. There is no local `declare module` shim.
 
-## Build output
+## Local development
 
-After `npm run build`:
+`.env.development.local` (gitignored):
 
-- `dist/index.js` (CJS)
-- `dist/index.es.js` (ESM)
-- `dist/bbuutoonnss.css` (required by rasterscape)
-- `dist/index.d.ts` + per-component `.d.ts`
-
-## Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `npm run build` | One-shot Rollup build, exits cleanly |
-| `npm run dev` | Rollup watch + LiveReload for lib development |
-| `npm run storybook` | Component stories on :6006 |
-
-## Fixes applied (2025-06)
-
-1. **livereload only in watch mode** — was blocking `npm run build` / `prepare` from exiting
-2. **CSS extract** → `dist/bbuutoonnss.css` — rasterscape imports this file but it was never generated (`extract: false`)
-3. **`prepare` → `prepublishOnly`** — `npm install` no longer triggers full rebuild
-4. **`exports` + `style` fields** in package.json for modern bundlers
-
-## Dev workflow (both repos)
-
-```bash
-# terminal 1 — lib watch
-cd ../bbuutoonnss && npm run dev
-
-# terminal 2 — app
-cd rasterscape && npm run run
+```sh
+BBUUTOONNSS_SRC=../bbuutoonnss
 ```
 
-After changing lib CSS/TS, rebuild or use `npm run dev` in bbuutoonnss; rasterscape Vite HMR picks up linked package when `server.fs.allow` includes parent dir.
+Only for `vite` dev server: `vite.config.ts` aliases `bbuutoonnss` → `<dir>/src/index.tsx` and `bbuutoonnss/style.css` → `<dir>/src/export.css`, dedupes React, allows the folder in `server.fs.allow`. Edits in the library hot-reload without a rebuild. The library folder needs its own `npm i` (for `classnames`, `keyboardjs`).
 
-## Repo
+`vite build`, `vitest` and `tsc -b` always use the installed package.
 
-https://github.com/normalblending/bbuutoonnss
+## Release
+
+In the library folder:
+
+```sh
+npm version minor
+git push --follow-tags
+npm publish
+```
+
+Then bump the dependency in rasterscape. Other local consumers (`cchhees`, `hhoovveerr`) use `file:../bbuutoonnss`.

@@ -1,6 +1,9 @@
 import {PatternService} from "../PatternService";
 import {getGlContext} from "../../../../gl/GlContext";
 import {profileLogger} from "../../../../utils/profiling/ProfileLogger";
+import {frameScheduler, FramePriority} from "../../../../utils/FrameScheduler";
+
+const PREVIEW_PERIOD_MS = 400
 
 export enum PreviewCanvasType {
     Channel = "channel",
@@ -21,44 +24,66 @@ export class PatternPreviewService {
         this.patternService = patternService;
     }
 
-    bindCanvas = (id: string, canvas: HTMLCanvasElement, type: PreviewCanvasType) => {
-        const newPreviewItem = {
-            id,
-            canvas,
-            type
-        };
-        this.canvases.filter(item => item.id !== id);
-        this.canvases.push(newPreviewItem);
+    private cursor = 0
+    private nextAt = 0
+    private unsubscribeFrame: (() => void) | null = null
 
-        this.putImage(newPreviewItem);
+    bindCanvas = (id: string, canvas: HTMLCanvasElement, type: PreviewCanvasType) => {
+        const item = {id, canvas, type}
+        this.canvases = this.canvases.filter(preview => preview.id !== id)
+        this.canvases.push(item)
+        this.putImage(item)
     };
 
     unbindAll = () => {
-        this.canvases = [];
+        this.canvases = []
+        this.stopAuto()
     };
 
     unbindCanvas = (id: string) => {
-        this.canvases.filter(item => item.id !== id);
+        this.canvases = this.canvases.filter(preview => preview.id !== id)
     };
 
     update = () => {
         this.canvases.forEach(this.putImage);
     }
-    
-    isAutoUpdateEnabled: number = 0;
-    autoUpdateInterval?: ReturnType<typeof setInterval>;
-    autoUpdate = (enabled: boolean) => {
-        this.isAutoUpdateEnabled = this.isAutoUpdateEnabled + (enabled ? 1 : -1);
 
-        if (this.isAutoUpdateEnabled) {
-            if (!this.autoUpdateInterval) {
-                this.autoUpdateInterval = setInterval(this.update, 400);
+    isAutoUpdateEnabled: number = 0;
+
+    autoUpdate = (enabled: boolean) => {
+        this.isAutoUpdateEnabled += enabled ? 1 : -1
+
+        if (this.isAutoUpdateEnabled > 0) {
+            if (!this.unsubscribeFrame) {
+                this.unsubscribeFrame = frameScheduler.subscribe(
+                    `preview:${this.patternService.patternId}`,
+                    this.step,
+                    FramePriority.Preview,
+                )
             }
-        } else {
-            if (this.autoUpdateInterval) {
-                clearInterval(this.autoUpdateInterval);
-            }
+            return
         }
+
+        this.stopAuto()
+    }
+
+    private stopAuto = () => {
+        this.unsubscribeFrame?.()
+        this.unsubscribeFrame = null
+    }
+
+    private step = () => {
+        const list = this.canvases
+        const count = list.length
+        if (!count) return
+
+        const now = performance.now()
+        if (now < this.nextAt) return
+
+        this.nextAt = now + PREVIEW_PERIOD_MS / count
+        const item = list[this.cursor % count]
+        this.cursor = (this.cursor + 1) % count
+        this.putImage(item)
     }
 
     putImage = (previewItem: PreviewCanvasItem) => {

@@ -1,20 +1,19 @@
 # Dependencies
 
-## bbuutoonnss (local, required)
+## bbuutoonnss
 
-Shared UI/util library — **not** on npm for this project; linked from disk.
+Shared UI/util library, a normal dependency (`github:namenameemail/bbuutoonnss#v1.1.0` until it is on npm). See [bbuutoonnss.md](./bbuutoonnss.md).
 
 | Export used in rasterscape | File |
 |----------------------------|------|
-| CSS `dist/bbuutoonnss.css` | `App.tsx` |
+| CSS `bbuutoonnss/style.css` | `App.tsx` |
 | `Button` | `Test.tsx`, `_shared/buttons/simple/Button` |
 | `ButtonSelect` | `Tools/Line.tsx` |
 | `SelectVideoDevice` | `Pattern/VideoControls` |
 | `useDrag` | `VideoOffsetForm` |
 | `CameraService`, `CameraServiceInitParams` | `PatternVideoService` |
 
-Repo: https://github.com/normalblending/bbuutoonnss  
-Default local path: `../bbuutoonnss`
+Repo: https://github.com/namenameemail/bbuutoonnss
 
 ## Direct npm dependencies (notable)
 
@@ -44,5 +43,4 @@ Upgraded from 21 vulnerabilities → **0**:
 
 ## Optional / external
 
-- **bbuutoonnss** — must be built and linked
 - **Backend API** — separate service for rooms

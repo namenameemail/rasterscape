@@ -102,6 +102,7 @@ export const DebugOverlay: React.FC = () => {
     const [summaryText, setSummaryText] = React.useState('')
     const [isCollapsed, setIsCollapsed] = React.useState(() => readStoredPreferences().isCollapsed)
     const [position, setPosition] = React.useState<DebugOverlayPosition>(() => readStoredPreferences().position)
+    const [hidden, setHidden] = React.useState(false)
     const rowRefs = React.useRef<(HTMLDivElement | null)[]>([])
 
     React.useEffect(() => {
@@ -159,7 +160,7 @@ export const DebugOverlay: React.FC = () => {
         setPosition(POSITION_ORDER[nextIndex])
     }
 
-    if (!performanceSettings.debugOverlay) {
+    if (!performanceSettings.debugOverlay || hidden) {
         return null
     }
 
@@ -192,6 +193,14 @@ export const DebugOverlay: React.FC = () => {
                         onClick={() => setIsCollapsed(value => !value)}
                     >
                         {isCollapsed ? '▸' : '▾'}
+                    </button>
+                    <button
+                        type="button"
+                        className="debug-overlay__icon-button"
+                        title="Скрыть до перезагрузки"
+                        onClick={() => setHidden(true)}
+                    >
+                        ×
                     </button>
                 </div>
             </div>

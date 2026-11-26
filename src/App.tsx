@@ -6,7 +6,7 @@ import { store } from "./store";
 import { DebugOverlay } from "./components/Area/DebugOverlay";
 
 import "./store/language/translations";
-import "bbuutoonnss/dist/bbuutoonnss.css";
+import "bbuutoonnss/style.css";
 
 const App: React.FC = () => (
   <ReduxProvider store={store}>

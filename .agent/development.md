@@ -1,75 +1,37 @@
 # Development
 
-## One-command dev
+## Run
 
 ```bash
-npm run run
+npm i
+npm run dev
 ```
 
-Script: `scripts/run.mjs`
+`bbuutoonnss` comes from `package.json` like any other dependency.
 
-1. `npm install` in rasterscape if `node_modules` missing
-2. `scripts/link-bbuutoonnss.mjs`:
-   - resolve lib path (see below)
-   - clone repo if missing and `cloneIfMissing: true`
-   - `npm install --ignore-scripts` + build in bbuutoonnss if needed
-   - `npm install --no-save file:<path>` (local symlink, no global `npm link`)
-3. `npm run dev` (Vite)
+## Local bbuutoonnss
 
-## bbuutoonnss path resolution
+To work on the library and the editor together, put in `.env.development.local`:
 
-Priority:
-
-1. `BBUUTOONNSS_PATH` env var (absolute or relative to project root)
-2. `.agent/config.json` → `bbuutoonnss.path` (default: `../bbuutoonnss`)
-3. Clone from `bbuutoonnss.repo` if directory missing
-
-Link only (no dev server):
-
-```bash
-npm run link:bbuutoonnss
+```sh
+BBUUTOONNSS_SRC=../bbuutoonnss
 ```
 
-## bbuutoonnss build
+The dev server then uses the library source from that folder. Details in [bbuutoonnss.md](./bbuutoonnss.md).
 
-Library is Rollup-based. Outputs:
-
-- `dist/index.js`, `dist/index.es.js`
-- `dist/bbuutoonnss.css` (imported in `App.tsx`)
-
-Build command in lib: `npm run build` (one-shot, exits cleanly)
-
-Dev watch + LiveReload: `npm run dev`
-
-See [bbuutoonnss.md](./bbuutoonnss.md) for lib-specific fixes (CSS extract, rollup livereload, prepare hook).
-
-## Vite + local bbuutoonnss
-
-`vite.config.ts` sets:
-
-- `resolve.preserveSymlinks: true`
-- `server.fs.allow` includes parent dir and `../bbuutoonnss`
-
-Needed so Vite resolves the `file:`-linked package outside the project root.
-
-Linking uses `npm install --no-save file:<path>` instead of global `npm link` (avoids npm prefix permission issues in Cursor/sandboxed environments).
-
-## Other scripts
+## Scripts
 
 | Command | Purpose |
 |---------|---------|
-| `npm start` / `npm run dev` | Vite only (requires bbuutoonnss already linked) |
+| `npm start` / `npm run dev` | Vite dev server |
 | `npm run build` | `tsc -b && vite build` |
 | `npm run preview` | Preview production build |
 | `npm run lint` | ESLint |
-
-## Build without bbuutoonnss
-
-Production build fails if `bbuutoonnss` is not linked/installed. Always run `npm run link:bbuutoonnss` first.
+| `npm test` | Vitest |
 
 ## Backend
 
-Not in this repo. README references linking bbuutoonnss only.
+Not in this repo.
 
 Socket endpoints used by frontend:
 
@@ -80,4 +42,4 @@ After socket.io-client upgrade to v4, backend must run **socket.io server v3+** 
 
 ## Port
 
-Default Vite port 5173. Override in `.agent/config.json` → `devServer.port` or `PORT` env.
+Default Vite port 5173. Override with `npm run dev -- --port <n>`.

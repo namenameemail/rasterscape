@@ -112,9 +112,7 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
         const x = e.offsetX, y = inverse
             ? e.offsetY
             : height - e.offsetY;
-        // const newValue = [...value];
-        // const newValue = [..._value];
-        const newValue = new Int32Array(value);
+        const newValue = new Int32Array(_value);
 
         const {x: xv, y: yv} = getValueCoordinates(x, y);
 
@@ -122,9 +120,9 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
 
         set_value(newValue);
 
-        if (!changeOnUp && name) onChange(name, newValue);
+        if (!changeOnUp) onChange(name ?? '', newValue);
 
-    }, [_value, onChange, changeOnUp, name, inverse]);
+    }, [_value, onChange, changeOnUp, name, inverse, getValueCoordinates]);
 
     const drawProcessing = useCallback((canvasE: CanvasEvent) => {
 
@@ -141,8 +139,7 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
                 ? prevE.offsetY
                 : height - prevE.offsetY;
 
-        // const newValue = [...value];
-        const newValue = new Int32Array(value);
+        const newValue = new Int32Array(_value);
 
 
         const {x: xv, y: yv} = getValueCoordinates(x, y);
@@ -161,11 +158,11 @@ export const CutShape: React.FC<CutShapeProps> = (props) => {
 
         set_value(newValue);
 
-        if (!changeOnUp && name) onChange(name, newValue);
-    }, [_value, onChange, changeOnUp, name, width, height, getValueCoordinates, inverse]);
+        if (!changeOnUp) onChange(name ?? '', newValue);
+    }, [_value, onChange, changeOnUp, name, getValueCoordinates, inverse, valueHeight]);
 
     const handleUp = React.useCallback(() => {
-        if (changeOnUp && name) onChange(name, _value);
+        if (changeOnUp) onChange(name ?? '', _value);
     }, [_value, name, onChange, changeOnUp]);
     return (
         <div>

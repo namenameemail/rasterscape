@@ -7,6 +7,7 @@ export enum FramePriority {
     Changing = 1,
     Draw = 2,
     Platformer = 3,
+    Preview = 4,
 }
 
 type FrameSubscriber = {
