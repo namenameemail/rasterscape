@@ -64,7 +64,7 @@
   //border: 1px solid purple;
 
   //background-color: #ebebeb;
-  background: lightgrey;
+  --bb-button-bg: lightgrey;
 
   .button-number-value {
 
@@ -132,20 +132,20 @@
     background: lightgrey;
 
     .button-select {
-      background: lightgrey;
+      --bb-button-bg: lightgrey;
     }
 
     .button-select-selected {
-      background: #ebebeb;
+      --bb-button-bg: #ebebeb;
     }
   }
 
   .select-drop-value {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 
   .bbuutoonn {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 }
 

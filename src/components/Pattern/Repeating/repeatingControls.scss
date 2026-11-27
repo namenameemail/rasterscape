@@ -25,7 +25,7 @@ $blue: darkblue;
   }
 
   .bbuutoonn:focus {
-    outline: 2px dotted #ffcd00;
+    --bb-button-focus-outline: 2px dotted #ffcd00;
   }
 
   .type-select {
@@ -35,11 +35,11 @@ $blue: darkblue;
 
   .repeating-button {
     .bbuutoonn {
-      background: black;
-      color: white;
+      --bb-button-bg: black;
+      --bb-button-color: white;
 
       &.button-select.button-select-selected {
-        background: $blue;
+        --bb-button-bg: #{$blue};
       }
     }
 
@@ -55,8 +55,8 @@ $blue: darkblue;
   }
 
   .bbuutoonn {
-    background: black;
-    color: white;
+    --bb-button-bg: black;
+    --bb-button-color: white;
   }
 
   .shortcut-input.empty {
@@ -70,7 +70,7 @@ $blue: darkblue;
 
 
   .bbuutoonn.button-select.button-select-selected {
-    background: $blue;
+    --bb-button-bg: #{$blue};
   }
 
   .button-number-value {
@@ -114,16 +114,16 @@ $blue: darkblue;
   }
 
   .bbuutoonn {
-    background: black;
-    color: white;
+    --bb-button-bg: black;
+    --bb-button-color: white;
   }
 
   .bbuutoonn.button-select.button-select-selected {
-    background: $blue;
+    --bb-button-bg: #{$blue};
   }
 
   .select-drop-value {
-    background: black;
-    color: white;
+    --bb-button-bg: black;
+    --bb-button-color: white;
   }
 }

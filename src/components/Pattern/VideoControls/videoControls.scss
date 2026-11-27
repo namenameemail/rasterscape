@@ -12,7 +12,7 @@
   .video-source-type,
   .volume-background {
     .select-drop-value {
-      background-color: #ebebeb;
+      --bb-button-bg: #ebebeb;
     }
   }
 
@@ -22,11 +22,11 @@
       background: lightgrey;
 
       .button-select {
-        background: lightgrey;
+        --bb-button-bg: lightgrey;
       }
 
       .button-select-selected {
-        background: #ebebeb;
+        --bb-button-bg: #ebebeb;
       }
     }
   }
@@ -56,12 +56,12 @@
 
   .video-file-play {
     flex: 0 0 20px;
-    width: 20px;
+    --bb-button-width: 20px;
     min-width: 20px;
-    height: 20px;
+    --bb-button-height: 20px;
     padding: 0;
-    color: #333;
-    background-color: #ebebeb;
+    --bb-button-color: #333;
+    --bb-button-bg: #ebebeb;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -78,13 +78,13 @@
 
     &:disabled,
     &[disabled] {
-      color: #b0b0b0;
+      --bb-button-color: #b0b0b0;
       opacity: 0.55;
       cursor: default;
     }
 
     &.button-select-selected {
-      color: red;
+      --bb-button-color: red;
 
       .video-file-play-icon {
         width: 6px;
@@ -99,11 +99,15 @@
 
   .select-device {
     width: 140px;
+
+    .bbuutoonn-select-drop__items {
+      --bb-button-width: 140px;
+    }
+
     &, .bbuutoonn-select-drop__items {
       button {
-
-        width: 140px;
-        background-color: #ebebeb;
+        --bb-button-width: 140px;
+        --bb-button-bg: #ebebeb;
         // width: 70px;
         overflow: hidden;
 
@@ -126,12 +130,12 @@
 }
 
 .bbuutoonn.video-toggle {
-  background-color: #ebebeb;
+  --bb-button-bg: #ebebeb;
   display: flex;
   align-items: center;
   justify-content: center;
   &.button-select-selected {
-    color: red;
+    --bb-button-color: red;
   }
 }
 
@@ -145,9 +149,9 @@
 }
 
 .bbuutoonn.video-toggle-half {
-  width: 35px;
+  --bb-button-width: 35px;
   padding: 0;
-  font-size: 10px;
+  --bb-button-font-size: 10px;
 }
 
 .video-volume-ghost {
@@ -156,7 +160,7 @@
   }
 
   .select-drop-value {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 
   .select-drop .select-drop-items .select-buttons-items {
@@ -164,11 +168,11 @@
     background: lightgrey;
 
     .button-select {
-      background: lightgrey;
+      --bb-button-bg: lightgrey;
     }
 
     .button-select-selected {
-      background: #ebebeb;
+      --bb-button-bg: #ebebeb;
     }
   }
 }
@@ -179,31 +183,34 @@
     background: lightgrey;
 
     .button-select {
-      background: lightgrey;
+      --bb-button-bg: lightgrey;
     }
 
     .button-select-selected {
-      background: #ebebeb;
+      --bb-button-bg: #ebebeb;
     }
   }
 
   .select-drop-value {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 
   .bbuutoonn {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 }
 
 
-.camera-axis, .edge-mode, .stack-type {
+.camera-axis {
   background-color: #ebebeb;
+}
 
+.edge-mode, .stack-type {
+  --bb-button-bg: #ebebeb;
 }
 
 .on-off, .pause-play, .cut-function .select-drop-value {
-  background-color: #ebebeb;
+  --bb-button-bg: #ebebeb;
 }
 
 .on-off {
@@ -214,31 +221,31 @@
   //border-bottom: none;
 
   &.button-select-selected {
-    color: red;
+    --bb-button-color: red;
   }
 }
 
 .pause-play {
   //border-top: none;
   border-left: none;
-  background-color: #ebebeb;
+  --bb-button-bg: #ebebeb;
 }
 
 .edge-mode {
   //border-right: none;
   //border-left: none;
   //border-bottom: none;
-  background-color: lightgrey; //#ebebeb;
+  --bb-button-bg: lightgrey; //#ebebeb;
 }
 
 .stack-type {
   //border-left: none;
   //border-top: none;
-  background-color: lightgrey; //#ebebeb;
+  --bb-button-bg: lightgrey; //#ebebeb;
 }
 
 .mirror-mode {
-  background-color: #ebebeb; //lightgrey; //#ebebeb;
+  --bb-button-bg: #ebebeb; //lightgrey; //#ebebeb;
   //border-right: none;
 
   &.button-select-selected span {
@@ -251,14 +258,14 @@
 
 .depth .bbuutoonn {
   //border: none;
-  background: #ebebeb;
+  --bb-button-bg: #ebebeb;
 }
 
 .video-controls .select-buttons-items .button-select {
-  background: #ebebeb;
+  --bb-button-bg: #ebebeb;
 
   &.button-select-selected {
-    background: #ebebeb;
+    --bb-button-bg: #ebebeb;
     //color: red;
     //border-width: 2px !important;
   }
@@ -267,19 +274,19 @@
 .cut-offset {
 
   .select-drop-value {
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
   }
 
   .select-drop .select-drop-items .select-buttons-items {
     border: 1px solid #ebebeb;
 
     .button-select {
-      background: lightgrey;
+      --bb-button-bg: lightgrey;
     }
 
     .button-select-selected {
-      background: #ebebeb;
-      border-color: #ababab #dedede #dedede #ababab !important;
+      --bb-button-bg: #ebebeb;
+      --bb-button-border-color: #ababab #dedede #dedede #ababab;
     }
   }
 
@@ -317,111 +324,111 @@
 
   &.front {
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey, white);
     }
   }
 
   &.back {
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey, white);
     }
   }
 
   &.top {
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(lightgrey, white);
+      --bb-button-bg: linear-gradient(lightgrey, white);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(white, lightgrey);
+      --bb-button-bg: linear-gradient(white, lightgrey);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(0deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(0deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(0deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(0deg, white, lightgrey, white);
     }
   }
 
   &.bottom {
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(0deg, lightgrey, white);
+      --bb-button-bg: linear-gradient(0deg, lightgrey, white);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(0deg, white, lightgrey);
+      --bb-button-bg: linear-gradient(0deg, white, lightgrey);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(0deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(0deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(0deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(0deg, white, lightgrey, white);
     }
   }
 
   &.left {
 
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey, white);
     }
   }
 
   &.right {
 
     &.rightStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey);
     }
 
     &.leftStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white);
     }
 
     &.toCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, lightgrey, white, lightgrey);
+      --bb-button-bg: linear-gradient(90deg, lightgrey, white, lightgrey);
     }
 
     &.fromCenterStack > .bbuutoonn {
-      background: linear-gradient(90deg, white, lightgrey, white);
+      --bb-button-bg: linear-gradient(90deg, white, lightgrey, white);
     }
   }
 }
@@ -433,7 +440,7 @@
     //border-bottom: 1px solid black;
     //border: 1px solid #ebebeb;
     //border: none;
-    background: lightgrey;
+    --bb-button-bg: lightgrey;
 
     position: relative;
 
@@ -486,7 +493,7 @@
   }
 
   &.leftStack .bbuutoonn {
-    background: white;
+    --bb-button-bg: white;
 
     .button-number-value {
       background: linear-gradient(90deg, white, lightgrey);
@@ -494,7 +501,7 @@
   }
 
   &.toCenterStack .bbuutoonn {
-    background: white;
+    --bb-button-bg: white;
 
     .button-number-value {
       background: linear-gradient(90deg, lightgrey, white, lightgrey);
@@ -510,14 +517,14 @@
 
 .cut-function .select-drop-value {
   //border-left: none;
-  background-color: lightgrey; //#ebebeb;
+  --bb-button-bg: lightgrey; //#ebebeb;
 }
 
 .camera-axis .select-drop-value {
   //border-bottom: none;
   //border-left: none;
   //border-right: none;
-  background: lightgrey; //#ebebeb;
+  --bb-button-bg: lightgrey; //#ebebeb;
 
 
 }
@@ -534,7 +541,7 @@
       //border-top-color: #ebebeb;
       //border-right-color: #cccccc;
 
-      background: lightgrey; //#ebebeb;
+      --bb-button-bg: lightgrey; //#ebebeb;
       pointer-events: visible;
 
     }
@@ -543,8 +550,8 @@
     .button-select-selected {
 
       //color: yellow;
-      background: #ebebeb; //floralwhite;
-      border-color: #ababab #dedede #dedede #ababab !important;
+      --bb-button-bg: #ebebeb; //floralwhite;
+      --bb-button-border-color: #ababab #dedede #dedede #ababab;
     }
 
     input {

@@ -70,10 +70,9 @@
         left: 0;
 
         .bbuutoonn {
-          color: red;
-
-          background: lightgrey;
-          width: 70px;
+          --bb-button-color: red;
+          --bb-button-bg: lightgrey;
+          --bb-button-width: 70px;
           cursor: pointer;
           //height: 60px;
           //border: none;
