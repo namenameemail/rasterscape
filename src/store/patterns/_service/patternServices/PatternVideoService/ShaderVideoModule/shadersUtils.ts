@@ -18,20 +18,5 @@ export const createProgram = (gl: WebGL2RenderingContext, vertexShaderSource: st
     gl.deleteShader(fshader)
     gl.linkProgram(program)
 
-    let log = gl.getProgramInfoLog(program)
-    if (log) {
-        console.log(log)
-    }
-
-    log = gl.getShaderInfoLog(vshader)
-    if (log) {
-        console.log(log)
-    }
-
-    log = gl.getShaderInfoLog(fshader)
-    if (log) {
-        console.log(log)
-    }
-
     return program
 }

@@ -33,8 +33,7 @@ export const LayoutComponent: React.FC<LayoutProps> = ({full, setFullScreen}) =>
                     handle.enter();
                 } else {
                     handle.exit();
-                }} catch (e) {
-                    console.log(e);
+                }} catch (_e) {
                 }
             }
 

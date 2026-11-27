@@ -276,7 +276,6 @@ export class ShaderVideoModule {
         } else {
             const vertexBuffer = this.vertexBuffer = gl.createBuffer()
             if (!vertexBuffer) {
-                console.log('Failed to create the buffer object ')
                 return
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)

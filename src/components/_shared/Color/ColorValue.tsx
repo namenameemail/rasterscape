@@ -4,15 +4,6 @@ export interface ColorValueProps {
     color: string
 }
 
-export interface ColorValueState {
-
-}
-
-export class ColorValue extends React.PureComponent<ColorValueProps, ColorValueState> {
-
-    render() {
-        return (
-            <div className={'color-value'} style={{backgroundColor: this.props.color}}></div>
-        );
-    }
-}
+export const ColorValue = React.memo(({color}: ColorValueProps) => (
+    <div className={'color-value'} style={{backgroundColor: color}}></div>
+));

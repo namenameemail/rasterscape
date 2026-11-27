@@ -33,95 +33,77 @@ export interface RoomControlsProps extends RoomControlsStateProps, RoomControlsA
 }
 
 export interface RoomControlsState {
-
-}
-
-export interface RoomControlsProps {
-
-}
-
-export interface RoomControlsState {
     roomName?: string
 }
 
-export class RoomControlsComponent extends React.PureComponent<RoomControlsProps, RoomControlsState> {
-    state = {
-        roomName: "",
+export const RoomControlsComponent: React.FunctionComponent<RoomControlsProps> = React.memo((props) => {
+    const {connected, t, patternId, meDrawer, members, createRoom, leaveRoom} = props;
+    const [roomName, setRoomName] = React.useState("");
+    const passInputRef = React.useRef<InputTextImperativeHandlers>(null);
+    const propsRef = React.useRef(props);
+    propsRef.current = props;
+
+    React.useEffect(() => {
+        const input = passInputRef.current
+        if (input) setTimeout(input.focus, 0);
+        return () => {
+            const latest = propsRef.current;
+            latest.leaveRoom(latest.patternId);
+        };
+    }, []);
+
+    const handleCreateRoom = () => {
+        createRoom(patternId, roomName);
     };
 
-    handleCreateRoom = () => {
-        const {createRoom, patternId} = this.props;
-        createRoom(patternId, this.state.roomName);
-    };
-
-    handleLeaveRoom = () => {
-        const {leaveRoom, patternId} = this.props;
+    const handleLeaveRoom = () => {
         leaveRoom(patternId);
     };
 
-    handleSetDrawer = () => {
-        const {setDrawer, patternId} = this.props;
-        setDrawer(patternId);
-    };
-
-    passInputRef = React.createRef<InputTextImperativeHandlers>();
-
-    componentDidMount() {
-        const input = this.passInputRef.current
-        if (input) setTimeout(input.focus, 0);
-    }
-
-    componentWillUnmount() {
-        this.handleLeaveRoom();
-    }
-
-    handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && this.state.roomName) {
-            this.handleCreateRoom();
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && roomName) {
+            handleCreateRoom();
         }
     }
 
-    render() {
-        const {connected, t, patternId, meDrawer, members} = this.props;
-        return (
-            <div className={cn('room-controls', {
-                'me-drawer': meDrawer
-            })}>
-                {connected && (<>
-                    <Chat
-                        members={members}
-                        patternId={patternId}
-                    />
-                </>)}
-                <div className={'room-enter'}>
-                    {!connected ? (<>
-                        <InputText
-                            ref={this.passInputRef}
-                            disabled={!!connected}
-                            value={this.state.roomName}
-                            onKeyPress={this.handleKeyPress}
-                            onChange={(roomName: string) => this.setState({roomName})}/>
-                        <ButtonHK
-                            disabled={!this.state.roomName}
-                            onClick={this.handleCreateRoom}
-                        >{t('room.enter')}</ButtonHK>
-                    </>) : (<>
+    return (
+        <div className={cn('room-controls', {
+            'me-drawer': meDrawer
+        })}>
+            {connected && (<>
+                <Chat
+                    members={members}
+                    patternId={patternId}
+                />
+            </>)}
+            <div className={'room-enter'}>
+                {!connected ? (<>
+                    <InputText
+                        ref={passInputRef}
+                        disabled={!!connected}
+                        value={roomName}
+                        onKeyPress={handleKeyPress}
+                        onChange={setRoomName}/>
+                    <ButtonHK
+                        disabled={!roomName}
+                        onClick={handleCreateRoom}
+                    >{t('room.enter')}</ButtonHK>
+                </>) : (<>
 
-                        <div
-                            className={'room-name'}>
-                            <span>{this.state.roomName}</span> {members ? <small>({members})</small> : <small>{t('room.connecting')}...</small>}
-                        </div>
-                        <ButtonHK
-                            className={'room-delete'}
-                            disabled={!this.state.roomName}
-                            onDoubleClick={this.handleLeaveRoom}
-                        >{t('room.leave')}</ButtonHK>
-                    </>)}
-                </div>
+                    <div
+                        className={'room-name'}>
+                        <span>{roomName}</span> {members ? <small>({members})</small> : <small>{t('room.connecting')}...</small>}
+                    </div>
+                    <ButtonHK
+                        className={'room-delete'}
+                        disabled={!roomName}
+                        onDoubleClick={handleLeaveRoom}
+                    >{t('room.leave')}</ButtonHK>
+                </>)}
             </div>
-        );
-    }
-}
+        </div>
+    );
+});
 
 const mapStateToProps: MapStateToProps<RoomControlsStateProps, RoomControlsOwnProps, AppState> = (state, {patternId}) => {
     const room = state.patterns[patternId].room?.value

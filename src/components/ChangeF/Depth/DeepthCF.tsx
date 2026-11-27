@@ -54,68 +54,63 @@ const componentsSelectItems = [
     {text: 'alpha', value: 3},
 ];
 
-export class DepthCFComponent extends React.PureComponent<DepthCFProps, DepthCFState> {
+export const DepthCFComponent: React.FunctionComponent<DepthCFProps> = React.memo((props) => {
+    const {params, t, functionParams, name, changeCFParams, removeDepthCfPattern, addDepthCfPattern} = props;
+    const patternButtonRef = React.useRef<HTMLButtonElement>(null);
 
-    patternButtonRef = React.createRef<HTMLButtonElement>();
-
-    handleParamChange = (index: number, name: string, value: unknown) => {
-        const params = this.props.params
+    const handleParamChange = (index: number, paramName: string, value: unknown) => {
         const current = params.items[index]
         if (!current) return
-        if ((name !== 'zd' && name !== 'zed' && name !== 'component') || typeof value !== 'number') return
+        if ((paramName !== 'zd' && paramName !== 'zed' && paramName !== 'component') || typeof value !== 'number') return
         const items = params.items.slice()
         items[index] = {
             ...current,
-            [name]: value
+            [paramName]: value
         };
-        this.props.changeCFParams(this.props.name, {...params, items})
+        changeCFParams(name, {...params, items})
     };
 
-    handleDeleteItem = (index: number) => {
-        this.props.removeDepthCfPattern(this.props.name, index);
+    const handleDeleteItem = (index: number) => {
+        removeDepthCfPattern(name, index);
     };
 
-    handleSelectPattern = (_value: string | string[] | null, added: string | null, removed: string | null) => {
+    const handleSelectPattern = (_value: string | string[] | null, added: string | null, removed: string | null) => {
         const patternId = added || removed
         if (!patternId) return
-        this.props.addDepthCfPattern(this.props.name, patternId)
+        addDepthCfPattern(name, patternId)
     };
 
-    render() {
-        const {params, t, functionParams} = this.props;
+    const {items} = params;
 
-        const {items} = params;
-
-        return (
-            <div className={"depth-change-function"}>
-                <div className={'depth-select-pattern'}>
-                    <ButtonHK
-                        ref={this.patternButtonRef}
-                        className={'depth-select-pattern-button'}
-                    >
-                        {t('utils.pattern')}
-                    </ButtonHK>
-                    <PatternsSelect
-                        HK={false}
-                        blurOnClick
-                        value={items.map(({patternId}) => patternId)}
-                        onChange={this.handleSelectPattern}
-                    />
-                </div>
-
-                {params.items.map((_item, index) => (
-                    <DepthCFPatternItem
-                        key={index}
-                        index={index}
-                        functionParams={functionParams}
-                        onDelete={this.handleDeleteItem}
-                        onParamChange={this.handleParamChange}
-                    />)
-                )}
+    return (
+        <div className={"depth-change-function"}>
+            <div className={'depth-select-pattern'}>
+                <ButtonHK
+                    ref={patternButtonRef}
+                    className={'depth-select-pattern-button'}
+                >
+                    {t('utils.pattern')}
+                </ButtonHK>
+                <PatternsSelect
+                    HK={false}
+                    blurOnClick
+                    value={items.map(({patternId}) => patternId)}
+                    onChange={handleSelectPattern}
+                />
             </div>
-        );
-    }
-}
+
+            {params.items.map((_item, index) => (
+                <DepthCFPatternItem
+                    key={index}
+                    index={index}
+                    functionParams={functionParams}
+                    onDelete={handleDeleteItem}
+                    onParamChange={handleParamChange}
+                />)
+            )}
+        </div>
+    );
+});
 
 export interface DepthCFPatternItemProps extends WithTranslation {
     index: number

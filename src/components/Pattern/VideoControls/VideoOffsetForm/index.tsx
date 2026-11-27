@@ -1,7 +1,7 @@
 import React, {useCallback, useMemo, useState} from 'react'
 import {useDrag} from 'bbuutoonnss'
 import {createVector, Vector, vectorMul, vectorsAdd} from '../../../../utils/vector'
-import {createVector3D, Vector3D, vector3DMul} from '../../../../utils/vector3d'
+import {createVector3D} from '../../../../utils/vector3d'
 import {
     CameraAxis,
     VideoOffset,
@@ -14,6 +14,16 @@ import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumb
 import {SelectButtonsEventData} from "../../../_shared/buttons/complex/SelectButtons";
 import {VideoParams} from "../../../../store/patterns/video/types";
 import cn from 'classnames'
+import {
+    VideoOffsetCube,
+    i,
+    j,
+    k,
+    scale,
+    tColorByCamAxis,
+    xColorByCamAxis,
+    yColorByCamAxis,
+} from './VideoOffsetCube'
 
 export interface VideoOffsetFormProps {
     patternId: string
@@ -24,74 +34,6 @@ export interface VideoOffsetFormProps {
     onCameraAxisChange: (value: CameraAxis) => void
 }
 
-const width = 210
-const height = width + 4
-
-const o: Vector = {x: width / 2, y: height - 2}
-
-const i: Vector = {x: 1, y: -0.5}
-const j: Vector = {x: 0, y: -1}
-const k: Vector = {x: -1, y: -0.5}
-
-const scale = (width - 4) / 2
-
-
-const toSvgCoord = (v: Vector3D): Vector => {
-    return vectorsAdd(o,
-        vectorMul(i, scale * v.x),
-        vectorMul(j, scale * v.y),
-        vectorMul(k, scale * v.z))
-}
-
-const Line = (props: { v1: Vector3D, v2: Vector3D } & React.SVGProps<SVGLineElement>) => {
-    const {v1, v2, ...rest} = props
-    const V1: Vector = toSvgCoord(v1)
-    const V2: Vector = toSvgCoord(v2)
-    return (
-        <line
-            x1={V1.x}
-            y1={V1.y}
-            x2={V2.x}
-            y2={V2.y}
-            strokeWidth={1}
-            stroke={'black'}
-            pointerEvents={'none'}
-            {...rest}
-        />
-    )
-}
-
-const Shape = (props: { vs: Vector3D[] } & React.SVGProps<SVGPathElement>) => {
-    const {vs, ...rest} = props
-    const d = useMemo(() => {
-        return vs.reduce((res: string, v: Vector3D, index: number) => {
-            const V: Vector = toSvgCoord(v)
-            if (!index) {
-                return res + `M ${V.x}, ${V.y} `
-            } else {
-                return res + `L ${V.x}, ${V.y} `
-            }
-        }, '') + 'Z'
-    }, [vs])
-    return (
-        <path
-            d={d}
-            strokeWidth={1}
-            stroke={'black'}
-            pointerEvents={'none'}
-            {...rest}
-        />
-    )
-}
-
-const g0 = {x: 0, y: 0, z: 0}
-const g1 = {x: 0, y: 0, z: 1}
-const g2 = {x: 0, y: 1, z: 0}
-const g3 = {x: 0, y: 1, z: 1}
-const g4 = {x: 1, y: 0, z: 0}
-const g6 = {x: 1, y: 1, z: 0}
-const g7 = {x: 1, y: 1, z: 1}
-//
 const cameraAxisGetValue = (id?: string) => id
 
 const percentRange = [0, 1] as [number, number]
@@ -260,308 +202,73 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
         onChange(data.name, data.value)
     }, [onChange])
 
-    const THIN = 0.1
-    const ONE = 1
-    const TRANSP_GREY = 'rgba(0,0,0,0.07)'
-    const GREEN = 'green'//'rgb(256,255,0)'//'rgb(0,255, 0)'
-
-    const HANDLR_OFFSET = 0.02
-    const TEXT_SIZE = width / 10
-    const xColorByCamAxis = {
-        [CameraAxis.T]: 'red',
-        [CameraAxis.X]: 'blue',
-        [CameraAxis.Y]: 'red',
-    }
-    const yColorByCamAxis = {
-        [CameraAxis.T]: GREEN,
-        [CameraAxis.X]: GREEN,
-        [CameraAxis.Y]: 'blue',
-    }
-    const tColorByCamAxis = {
-        [CameraAxis.T]: 'blue',
-        [CameraAxis.X]: 'red',
-        [CameraAxis.Y]: GREEN,
-    }
     return (
         <div className={'video-offset'}>
-            <svg width={width} height={height} style={{
-                background: 'radial-gradient(#f6f6f6, transparent)'
-            }}>
-
-                <text x={4} y={height - 6}
-                      fontSize={TEXT_SIZE}
-                      fill={tColorByCamAxis[cameraAxis]}
-                      fontFamily={'Times new roman'} fontStyle={'italic'}
-                >
-                    t
-                </text>
-                <text x={width - 4} y={height - 6}
-                      textAnchor="end"
-                      fontSize={TEXT_SIZE}
-                      fill={xColorByCamAxis[cameraAxis]}
-                      fontFamily={'Times new roman'} fontStyle={'italic'}
-                >
-                    x
-                </text>
-                <text x={width - 4} y={4}
-                      fill={yColorByCamAxis[cameraAxis]}
-                      textAnchor="end"
-                      alignmentBaseline={'hanging'}
-                      fontSize={TEXT_SIZE} fontFamily={'Times new roman'} fontStyle={'italic'}
-                >
-                    y
-                </text>
-                <text x={4} y={4}
-                      alignmentBaseline={'hanging'}
-                      fill={'blue'}
-                      fontSize={TEXT_SIZE} fontFamily={'Times new roman'} fontStyle={'italic'}>
-                    {cameraAxis}
-                </text>
-
-                {/* GGGGGG */}
-                {/*<Line v1={g5} v2={g1} strokeWidth={0.1}/>*/}
-                {/*<Line v1={g5} v2={g4} strokeWidth={0.1}/>*/}
-                <Line v1={y0mX1Z1} v2={g7} strokeWidth={0.1}/>
-
-                {/*<Line v1={g2} v2={g3} strokeWidth={0.1}/>*/}
-                {/*<Line v1={g2} v2={g6} strokeWidth={0.1}/>*/}
-
-                <Line v1={g1} v2={g3} strokeWidth={0.1}/>
-
-                <Line v1={g4} v2={g6} strokeWidth={0.1}/>
-
-                <Line v1={g7} v2={g3} strokeWidth={0.1}/>
-                <Line v1={g7} v2={g6} strokeWidth={0.1}/>
-
-                {/*box*/}
-
-                <Shape vs={[c1, c3, c7, c5]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.BACK ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN}
-                    //back
-                />
-
-                <Shape vs={[c4, c5, c7, c6]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.RIGHT ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN}
-                    //left
-                />
-                <Shape vs={[c0, c1, c5, c4]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.BOTTOM ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN} //bottoom
-                />
-
-                <Shape vs={[c0, c1, c3, c2]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.LEFT ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN} //right
-                />
-                <Shape vs={[c0, c4, c6, c2]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.FRONT ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN} //front
-                />
-                <Shape vs={[c2, c3, c7, c6]}
-                       fill={TRANSP_GREY}//fill={cameraAxis === SlitMode.TOP ? SLIT_MODE : TRANSP_GREY}
-                       strokeWidth={THIN} //top
-                />
-
-                {/*front grid*/}
-                <Line v1={x0mY0Z0} v2={x0my0mZ0} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={x1mY0Z0} v2={x1my0mZ0} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y0mX0Z0} v2={y0mX1Z0} stroke={'black'} strokeWidth={THIN}/>
-                {/*<Line v1={y1X0Z0} v2={y1X1Z0} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*left grid*/}
-                <Line v1={z0mX0Y0} v2={z0my0mX0} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={z1mX0Y0} v2={z1my0mX0} stroke={'black'} strokeWidth={THIN}/>
-                {/*<Line v1={y1mX0Z1} v2={y1mX0Z0} stroke={'black'} strokeWidth={THIN}/>*/}
-                <Line v1={y0mX0Z1} v2={y0mX0Z0} stroke={'black'} strokeWidth={THIN}/>
-                {/*/!*back square*!/*/}
-                {/*<Line v1={x0y0Z1} v2={x0y1Z1}  stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x1y0Z1} v2={x1y1Z1}  stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x0y0Z1} v2={x1y0Z1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x0y1Z1} v2={x1y1Z1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*back grid*/}
-                <Line v1={x0my0mZ1} v2={x0mY1Z1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={x1my0mZ1} v2={x1mY1Z1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y0X0Z1} v2={y0X1Z1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y1X0Z1} v2={y1X1Z1} stroke={'black'} strokeWidth={THIN}/>
-                {/*right square*/}
-                {/*<Line v1={z0y0X1} v2={z0y1X1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={z1y0X1} v2={z1y1X1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={z1y1X1} v2={z0y1X1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={z1y0X1} v2={z0y0X1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*right grid*/}
-                <Line v1={y0mz0mX1} v2={z0mX1Y1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y0mz1mX1} v2={z1mX1Y1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y0X1Z0} v2={y0X1Z1} stroke={'black'} strokeWidth={THIN}/>
-                <Line v1={y1X1Z0} v2={y1X1Z1} stroke={'black'} strokeWidth={THIN}/>
-                {/*bottom grid*/}
-                {/*<Line v1={z0X0Y0} v2={z0X1Y0} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={z1X0Y0} v2={z1X1Y0} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x0Y0Z0} v2={x0Y0Z1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x1Y0Z0} v2={x1Y0Z1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*top squarre*/}
-                {/*<Line v1={x0z0Y1} v2={x1z0Y1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x0z1Y1} v2={x1z1Y1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x0z0Y1} v2={x0z1Y1} stroke={'black'} strokeWidth={THIN}/>*/}
-                {/*<Line v1={x1z0Y1} v2={x1z1Y1} stroke={'black'} strokeWidth={THIN}/>*/}
-
-
-                {/*bottom grid*/}
-                <Line v1={x0my0mZ0} v2={x0my0mZ1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={x1my0mZ0} v2={x1my0mZ1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={z0my0mX0} v2={z0my0mX1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={z1my0mX0} v2={z1my0mX1} stroke={'black'} strokeWidth={0.1}/>
-
-                {/*top grid*/}
-                <Line v1={x0my1mz0m} v2={x0my1mZ1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={x1my1mz0m} v2={x1my1mZ1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={z0my1mx0m} v2={z0my1mX1} stroke={'black'} strokeWidth={0.1}/>
-                <Line v1={z1my1mx0m} v2={z1my1mX1} stroke={'black'} strokeWidth={0.1}/>
-
-
-                {/*/!* frront dashes*!/*/}
-                {/*<Line v1={x0y0Z0} v2={c0m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x0y1Z0} v2={c2m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x1y0Z0} v2={c4m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x1y1Z0} v2={c6m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*/!* back dashes*!/*/}
-                {/*<Line v1={x0y0Z1} v2={c1m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x0y1Z1} v2={c3m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x1y0Z1} v2={c5m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-                {/*<Line v1={x1y1Z1} v2={c7m} stroke={'black'} strokeWidth={0.6} strokeDasharray={'2 2'}/>*/}
-
-
-                {/*<Line v1={x0z0Y0} v2={x0z0Y1} stroke={'black'} strokeWidth={0.1}/>*/}
-                {/*<Line v1={x0z1Y0} v2={x0z1Y1} stroke={'black'} strokeWidth={0.1}/>*/}
-                {/*<Line v1={x1z0Y0} v2={x1z0Y1} stroke={'black'} strokeWidth={0.1}/>*/}
-                {/*<Line v1={x1z1Y0} v2={x1z1Y1} stroke={'black'} strokeWidth={0.1}/>*/}
-
-
-                {cameraAxis === CameraAxis.T && (<>
-                    {/* x,y, z */}
-                    <Line v1={c0} v2={c4} stroke={'red'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c2} stroke={GREEN} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c1} stroke={'blue'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                </>)}
-                {cameraAxis === CameraAxis.X && (<>
-                    {/* x,y, z */}
-                    <Line v1={c0} v2={c1} stroke={'red'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c2} stroke={GREEN} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c4} stroke={'blue'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                </>)}
-                {cameraAxis === CameraAxis.Y && (<>
-                    {/* x,y, z */}
-                    <Line v1={c0} v2={c4} stroke={'red'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c1} stroke={GREEN} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                    <Line v1={c0} v2={c2} stroke={'blue'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                </>)}
-
-
-                {/* x,y, z */}
-                <Line v1={g0} v2={vector3DMul(g4, 0.5)} stroke={'red'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                <Line v1={g0} v2={vector3DMul(g2, 0.5)} stroke={GREEN} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-                <Line v1={g0} v2={vector3DMul(g1, 0.5)} stroke={'blue'} strokeWidth={ONE} pointerEvents={'none'} stroke-linecap="round"/>
-
-
-                <Line v1={g0} v2={g4} stroke={'black'} strokeWidth={THIN} pointerEvents={'none'}/>
-                {/*<Line v1={g0} v2={g2} stroke={'black'} strokeWidth={THIN} pointerEvents={'none'}/>*/}
-                <Line v1={g0} v2={g1} stroke={'black'} strokeWidth={THIN} pointerEvents={'none'}/>
-                {/* handlers */}
-
-
-                <Shape vs={[c0m, c1m, c3m, c2m]}
-                       fill={'transparent'}
-                       cursor={xChanging ? 'grabbing' : 'grab'}
-                       pointerEvents={'all'}
-                       strokeWidth={0}
-                       onMouseDown={c0.x < c4.x ? handlerDownX0 : handlerDownX1}
-                />
-                <Shape vs={[c0m, c4m, c6m, c2m]}
-                       fill={'transparent'}
-                       cursor={zChanging ? 'grabbing' : 'grab'}
-                       pointerEvents={'all'}
-                       strokeWidth={0}
-                       onMouseDown={c0.z < c1.z ? handlerDownZ0 : handlerDownZ1}
-                />
-                <Shape vs={[c2m, c3m, c7m, c6m]}
-                       fill={'transparent'}
-                       cursor={yrChanging ? 'grabbing' : 'grab'}
-                       pointerEvents={'all'}
-                       strokeWidth={0}
-                       onMouseDown={c0.y > c2.y ? handlerDownY0R : handlerDownY1R}
-                />
-
-
-                <Line v1={{...c4m, x: c4m.x + HANDLR_OFFSET}} v2={{...c6m, x: c6m.x + HANDLR_OFFSET}}
-                      strokeWidth={10}
-                      stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ew-resize'}
-                      onMouseDown={c0.x < c4.x ? handlerDownX1 : handlerDownX0}/>
-                <Line v1={{...c1m, z: c1m.z + HANDLR_OFFSET}} v2={{...c3m, z: c3m.z + HANDLR_OFFSET}}
-                      strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ew-resize'}
-                      onMouseDown={c0.z < c1.z ? handlerDownZ1 : handlerDownZ0}/>
-
-
-                <Line v1={c0m} v2={c1m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ns-resize'}
-                      onMouseDown={c0.y < c2.y ? handlerDownY0L : handlerDownY1L}
-                />
-                <Line v1={c0m} v2={c4m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ns-resize'}
-                      onMouseDown={c0.y < c2.y ? handlerDownY0R : handlerDownY1R}
-                />
-
-                <Line v1={c2m} v2={c3m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ns-resize'}
-                      onMouseDown={c0.y > c2.y ? handlerDownY0L : handlerDownY1L}/>
-                <Line v1={c2m} v2={c6m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ns-resize'}
-                      onMouseDown={c0.y > c2.y ? handlerDownY0R : handlerDownY1R}/>
-
-
-                <Line v1={c7m} v2={c3m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ew-resize'}
-                      onMouseDown={c0.z > c1.z ? handlerDownZ0 : handlerDownZ1}/>
-                <Line v1={c7m} v2={c6m} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}
-                      cursor={'ew-resize'}
-                      onMouseDown={c0.x > c4.x ? handlerDownX0 : handlerDownX1}/>
-
-                {/* handlers 2*/}
-                {/*<Line v1={y0X0Z1} v2={y0X0Z0} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ns-resize'}*/}
-                {/*      onMouseDown={handlerDownY0L}*/}
-                {/*/>*/}
-                {/*<Line v1={y0X0Z0} v2={y0X1Z0} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ns-resize'}*/}
-                {/*      onMouseDown={handlerDownY0R}*/}
-                {/*/>*/}
-
-                {/*<Line v1={y1X0Z1} v2={y1X0Z0} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ns-resize'}*/}
-                {/*      onMouseDown={handlerDownY1L}/>*/}
-                {/*<Line v1={y1X0Z0} v2={y1X1Z0} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ns-resize'}*/}
-                {/*      onMouseDown={handlerDownY1R}/>*/}
-
-
-                {/*<Line v1={{ ...x0Y0Z0, x: Math.max(x0Y0Z0.x, 0.1) }} v2={{ ...x0Y1Z0, x: Math.max(x0Y1Z0.x, 0.1) }}*/}
-                {/*      strokeWidth={10}*/}
-                {/*      stroke={'transparent'}*/}
-                {/*      pointerEvents={'all'}*/}
-                {/*      cursor={'ew-resize'} onMouseDown={handlerDownX0}/>*/}
-                {/*<Line v1={x1Y0Z0} v2={x1Y1Z0} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ew-resize'}*/}
-                {/*      onMouseDown={handlerDownX1}/>*/}
-
-                {/*<Line v1={{ ...z0X0Y0, z: Math.max(z0X0Y0.z, 0.1) }} v2={{ ...z0X0Y1, z: Math.max(z0X0Y1.z, 0.1) }}*/}
-                {/*      strokeWidth={10}*/}
-                {/*      stroke={'transparent'}*/}
-                {/*      pointerEvents={'all'}*/}
-                {/*      cursor={'ew-resize'} onMouseDown={handlerDownZ0}/>*/}
-                {/*<Line v1={z1X0Y0} v2={z1X0Y1} strokeWidth={10} stroke={'transparent'} pointerEvents={'all'}*/}
-                {/*      cursor={'ew-resize'} onMouseDown={handlerDownZ1}/>*/}
-            </svg>
+            <VideoOffsetCube
+                cameraAxis={cameraAxis}
+                xChanging={xChanging}
+                zChanging={zChanging}
+                yrChanging={yrChanging}
+                handlerDownX0={handlerDownX0}
+                handlerDownX1={handlerDownX1}
+                handlerDownY0R={handlerDownY0R}
+                handlerDownY1R={handlerDownY1R}
+                handlerDownY0L={handlerDownY0L}
+                handlerDownY1L={handlerDownY1L}
+                handlerDownZ0={handlerDownZ0}
+                handlerDownZ1={handlerDownZ1}
+                c0m={c0m}
+                c1m={c1m}
+                c2m={c2m}
+                c3m={c3m}
+                c4m={c4m}
+                c6m={c6m}
+                c7m={c7m}
+                c0={c0}
+                c1={c1}
+                c2={c2}
+                c3={c3}
+                c4={c4}
+                c5={c5}
+                c6={c6}
+                c7={c7}
+                x0mY0Z0={x0mY0Z0}
+                x0mY1Z1={x0mY1Z1}
+                x1mY0Z0={x1mY0Z0}
+                x1mY1Z1={x1mY1Z1}
+                y0mX0Z0={y0mX0Z0}
+                y0X0Z1={y0X0Z1}
+                y0mX0Z1={y0mX0Z1}
+                y0X1Z0={y0X1Z0}
+                y0mX1Z0={y0mX1Z0}
+                y0X1Z1={y0X1Z1}
+                y0mX1Z1={y0mX1Z1}
+                y1X0Z1={y1X0Z1}
+                y1X1Z0={y1X1Z0}
+                y1X1Z1={y1X1Z1}
+                z0mX0Y0={z0mX0Y0}
+                z0mX1Y1={z0mX1Y1}
+                z1mX0Y0={z1mX0Y0}
+                z1mX1Y1={z1mX1Y1}
+                x0my1mz0m={x0my1mz0m}
+                x1my1mz0m={x1my1mz0m}
+                x0my0mZ0={x0my0mZ0}
+                x1my0mZ0={x1my0mZ0}
+                x0my0mZ1={x0my0mZ1}
+                x1my0mZ1={x1my0mZ1}
+                y0mz0mX1={y0mz0mX1}
+                y0mz1mX1={y0mz1mX1}
+                z0my1mx0m={z0my1mx0m}
+                z1my1mx0m={z1my1mx0m}
+                z0my0mX0={z0my0mX0}
+                z1my0mX0={z1my0mX0}
+                z0my0mX1={z0my0mX1}
+                z1my0mX1={z1my0mX1}
+                x0my1mZ1={x0my1mZ1}
+                x1my1mZ1={x1my1mZ1}
+                z0my1mX1={z0my1mX1}
+                z1my1mX1={z1my1mX1}
+            />
 
             <HoverHideable
                 className={'video-offset_axis-handler'}

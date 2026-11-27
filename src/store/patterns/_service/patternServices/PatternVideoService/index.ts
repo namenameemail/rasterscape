@@ -109,7 +109,6 @@ export class PatternVideoService {
 
     async startCamera() {
         await this.cameraService.start()
-        console.log('getCapabilities', this.cameraService.stream?.getVideoTracks()[0]?.getCapabilities())
 
         return this
     }

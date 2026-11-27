@@ -54,7 +54,6 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
 
     React.useImperativeHandle(ref, () => ({
         click: (e) => {
-            console.log('CLICK');
             handleClick({value, e});
         }
     }), [value]);

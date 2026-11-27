@@ -1,4 +1,3 @@
-import * as React from "react";
 import './maskControls.scss';
 import {withTranslation, WithTranslation} from "react-i18next";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
@@ -23,37 +22,27 @@ export interface MaskControlsOwnProps {
 export interface MaskControlsProps extends MaskControlsStateProps, MaskControlsActionProps, MaskControlsOwnProps, WithTranslation {
 }
 
-export interface MaskControlsState {
-
-}
-
-export class MaskControlsComponent extends React.PureComponent<MaskControlsProps, MaskControlsState> {
-
-
-    handleInverseChange = (data?: ButtonSelectEventData) => {
+const MaskControlsComponent = ({setMaskParams, patternId, t, params}: MaskControlsProps) => {
+    const handleInverseChange = (data?: ButtonSelectEventData) => {
         if (!data) return
-        const {setMaskParams, patternId} = this.props;
         setMaskParams(patternId, {
             inverse: !data.selected
         });
     };
 
-    render() {
-        const {patternId, t} = this.props;
-        const {inverse} = this.props.params;
-        return (
-            <div className={'mask-controls'}>
-                <ButtonHK
-                    selected={inverse}
-                    path={`pattern.${patternId}.mask.inverse`}
-                    hkLabel={`pattern.hotkeysDescription.mask.inverse`}
-                    hkData1={patternId}
-                    onClick={this.handleInverseChange}
-                >{t('pattern.mask.' + (inverse ? 'white' : 'black'))}</ButtonHK>
-            </div>
-        );
-    }
-}
+    const {inverse} = params;
+    return (
+        <div className={'mask-controls'}>
+            <ButtonHK
+                selected={inverse}
+                path={`pattern.${patternId}.mask.inverse`}
+                hkLabel={`pattern.hotkeysDescription.mask.inverse`}
+                hkData1={patternId}
+                onClick={handleInverseChange}
+            >{t('pattern.mask.' + (inverse ? 'white' : 'black'))}</ButtonHK>
+        </div>
+    );
+};
 
 const mapStateToProps: MapStateToProps<MaskControlsStateProps, MaskControlsOwnProps, AppState> = (state, {patternId}) => ({
     params: state.patterns[patternId]?.mask?.params ?? {inverse: false}

@@ -1,4 +1,3 @@
-import * as React from "react";
 import {Segments, SelectionValue} from "../../store/patterns/selection/types";
 import '../../styles/selectionControls.scss';
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
@@ -36,44 +35,36 @@ export interface SelectionControlsProps extends SelectionControlsStateProps, Sel
 
 }
 
-export interface SelectionControlsState {
-
-}
-
-export class SelectionControlsComponent extends React.PureComponent<SelectionControlsProps, SelectionControlsState> {
-
-    handleClearSelection = () => {
-        const {patternId, updateSelection} = this.props;
+const SelectionControlsComponent = ({
+    patternId,
+    updateSelection,
+    createPatternFromSelection,
+    cutPatternBySelection,
+    selectionValue,
+    t,
+}: SelectionControlsProps) => {
+    const handleClearSelection = () => {
         updateSelection(patternId, [], null);
     };
-    handleCreatePattern = () => {
-        const {patternId, createPatternFromSelection} = this.props;
+    const handleCreatePattern = () => {
         createPatternFromSelection(patternId);
     };
-    handleCut = () => {
-        const {patternId, cutPatternBySelection} = this.props;
+    const handleCut = () => {
         cutPatternBySelection(patternId);
     };
 
-    render() {
-        const {
-            selectionValue,
-            t,
-        } = this.props;
+    return selectionValue.segments && selectionValue.segments.length ? (
+        <div className={'selection-controls'}>
+            <ButtonHK
+                onClick={handleClearSelection}>{t('patternSelection.clear')}</ButtonHK>
 
-        return selectionValue.segments && selectionValue.segments.length ? (
-            <div className={'selection-controls'}>
-                <ButtonHK
-                    onClick={this.handleClearSelection}>{t('patternSelection.clear')}</ButtonHK>
-
-                <ButtonHK
-                    onClick={this.handleCut}>{t('patternSelection.cut')}</ButtonHK>
-                <ButtonHK
-                    onClick={this.handleCreatePattern}>{t('patternSelection.pattern')}</ButtonHK>
-            </div>
-        ) : null;
-    }
-}
+            <ButtonHK
+                onClick={handleCut}>{t('patternSelection.cut')}</ButtonHK>
+            <ButtonHK
+                onClick={handleCreatePattern}>{t('patternSelection.pattern')}</ButtonHK>
+        </div>
+    ) : null;
+};
 
 const mapStateToProps: MapStateToProps<SelectionControlsStateProps, SelectionControlsOwnProps, AppState> = (state, {patternId}) => ({
     selectionValue: state.patterns[patternId]?.selection?.value ?? {segments: []},

@@ -20,28 +20,23 @@ export interface UserHotkeyTriggerProps {
 
 export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
 
-export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
+const getCodes = (props: UserHotkeyTriggerProps): string[] => {
+    const code = props.codeValue;
+    if (!code) {
+        return [];
+    }
+    return Array.isArray(code) ? code : [code];
+};
 
-    getKey = (props: UserHotkeyTriggerProps) => {
-        const { keyValue } = props;
-        return keyValue;
-    };
-    getCode = (props: UserHotkeyTriggerProps) => {
-        const { codeValue } = props;
-        return codeValue;
-    };
-    getCodes = (props: UserHotkeyTriggerProps): string[] => {
-        const code = this.getCode(props);
-        if (!code) {
-            return [];
-        }
-        return Array.isArray(code) ? code : [code];
-    };
-    handlePress = (e?: keyboardjs.KeyEvent) => {
+export const KeyTrigger: React.FunctionComponent<UserHotkeyTriggerProps> = React.memo((props) => {
+    const propsRef = React.useRef(props);
+    propsRef.current = props;
+
+    const handlePress = React.useRef((e?: keyboardjs.KeyEvent) => {
         if (!e) return
-        const { keyValue, codeValue, withInputs } = this.props;
+        const {keyValue, codeValue, withInputs, debug, onPress, name} = propsRef.current;
 
-        this.props.debug && coordHelper.writeln(e.key, keyValue, codeValue);
+        debug && coordHelper.writeln(e.key, keyValue, codeValue);
         if (keyValue && e.key !== keyValue) {
             return;
         }
@@ -53,13 +48,12 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
         }
 
         e.preventRepeat();
-        const {onPress, name} = this.props;
         onPress && onPress(e, name, keyValue, codeValue);
-    };
+    }).current;
 
-    handleRelease = (e?: keyboardjs.KeyEvent) => {
+    const handleRelease = React.useRef((e?: keyboardjs.KeyEvent) => {
         if (!e) return
-        const { keyValue, codeValue, withInputs } = this.props;
+        const {keyValue, codeValue, withInputs, onRelease, name} = propsRef.current;
 
         if (keyValue && e.key !== keyValue) {
             return;
@@ -70,48 +64,44 @@ export class KeyTrigger extends React.PureComponent<UserHotkeyTriggerProps> {
             return;
         }
 
-        const {onRelease, name} = this.props;
         onRelease && onRelease(e, name, keyValue, codeValue);
-    };
+    }).current;
 
-    componentDidMount() {
-        const codes = this.getCodes(this.props);
-        this.props.debug && coordHelper.writeln('mount - code', codes)
-        codes.forEach(code => {
-            keyboardjs.bind(code, this.handlePress, this.handleRelease)
-            this.props.debug && coordHelper.writeln('BIND', code)
-        });
-    }
+    const prevCodesRef = React.useRef<string[] | null>(null);
 
-    componentDidUpdate(prevProps: UserHotkeyTriggerProps) {
-        const prevCodes = this.getCodes(prevProps);
-        const codes = this.getCodes(this.props);
-
-        this.props.debug && coordHelper.writeln('update - code', codes, prevCodes.join(',') !== codes.join(','))
-
-        if (prevCodes.join(',') !== codes.join(',')) {
-            prevCodes.forEach(code => {
-                keyboardjs.unbind(code, this.handlePress, this.handleRelease);
-                this.props.debug && coordHelper.writeln('UNBIND', code)
-            });
-
+    React.useEffect(() => {
+        const codes = getCodes(props);
+        const prevCodes = prevCodesRef.current;
+        if (prevCodes === null) {
+            props.debug && coordHelper.writeln('mount - code', codes)
             codes.forEach(code => {
-                keyboardjs.bind(code, this.handlePress, this.handleRelease);
-                this.props.debug && coordHelper.writeln('BIND', code)
+                keyboardjs.bind(code, handlePress, handleRelease)
+                props.debug && coordHelper.writeln('BIND', code)
             });
+        } else {
+            const changed = prevCodes.join(',') !== codes.join(',')
+            props.debug && coordHelper.writeln('update - code', codes, changed)
+            if (changed) {
+                prevCodes.forEach(code => {
+                    keyboardjs.unbind(code, handlePress, handleRelease);
+                    props.debug && coordHelper.writeln('UNBIND', code)
+                });
+
+                codes.forEach(code => {
+                    keyboardjs.bind(code, handlePress, handleRelease);
+                    props.debug && coordHelper.writeln('BIND', code)
+                });
+            }
         }
-    }
+        prevCodesRef.current = codes;
+    });
 
-
-
-    componentWillUnmount() {
-        this.getCodes(this.props).forEach(code => {
-            keyboardjs.unbind(code, this.handlePress, this.handleRelease);
-            this.props.debug && coordHelper.writeln('unmount UNBIND', code)
+    React.useEffect(() => () => {
+        getCodes(propsRef.current).forEach(code => {
+            keyboardjs.unbind(code, handlePress, handleRelease);
+            propsRef.current.debug && coordHelper.writeln('unmount UNBIND', code)
         });
-    }
+    }, [handlePress, handleRelease]);
 
-    render() {
-        return <></>;
-    }
-}
+    return null;
+});

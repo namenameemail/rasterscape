@@ -66,7 +66,6 @@ export const createRoom = (id: string, roomName: string): ThunkResult<CreateRoom
             }
         });
 
-        console.log(roomSocket);
         roomSockets.add(id, roomSocket);
 
         const action = dispatch({

@@ -42,7 +42,6 @@ export const changeCFParams = (id: string, params: ChangeFunctionParams) => (dis
 export const addDepthCfPattern = (id: string, patternId: string) => (dispatch: AppDispatch, _getState: () => AppState) => {
 
 
-    console.log(id, patternId);
     dispatch({type: EChangeFunctionsAction.CF_DEPTH_ADD_PATTERN, id, patternId});
 
     dispatch(addPatternToCfDependency(patternId, id));

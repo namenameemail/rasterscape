@@ -5,16 +5,7 @@ export interface ColorHSLProps {
     onChangeRGB(colorRGB: string): void
 }
 
-export interface ColorHSLState {
-
-}
-
-export class ColorHSL extends React.PureComponent<ColorHSLProps, ColorHSLState> {
-
-    render() {
-        return (
-            <div>
-            </div>
-        );
-    }
-}
+export const ColorHSL = React.memo((_props: ColorHSLProps) => (
+    <div>
+    </div>
+));

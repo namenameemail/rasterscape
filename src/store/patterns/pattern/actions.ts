@@ -40,13 +40,11 @@ export const bindPreview = (id: string, previewId: string, canvas: HTMLCanvasEle
 };
 
 export const bindChannelPreview = (id: string, previewId: string, canvas: HTMLCanvasElement) => (_dispatch: AppDispatch, _getState: () => AppState) => {
-    console.log('bindChannelPreview', id, previewId);
     patternsService.pattern[id]
         ?.previewService.bindCanvas(previewId, canvas, PreviewCanvasType.Channel);
 };
 
 export const unbindPreview = (id: string, previewId: string) => (_dispatch: AppDispatch, _getState: () => AppState) => {
-    console.log('unbindPreview', id, previewId);
     patternsService.pattern[id]
         ?.previewService.unbindCanvas(previewId);
 };

@@ -5,8 +5,7 @@ export const canvasToImageData = (canvas: HTMLCanvasElement): ImageData | null =
     if (!context) return null;
     try {
         return context.getImageData(0, 0, canvas.width, canvas.height);
-    } catch (e) {
-        console.log(e)
+    } catch (_e) {
         return null;
     }
 };

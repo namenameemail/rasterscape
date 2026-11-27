@@ -13,9 +13,7 @@ export const loadState = () => {
 export const saveState = (state: unknown) => {
     try {
         const serializedState = JSON.stringify(state);
-        console.log(serializedState);
         localStorage.setItem('state', serializedState);
-    } catch (error) {
-        console.log(error);
+    } catch (_error) {
     }
 };

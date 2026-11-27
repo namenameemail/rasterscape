@@ -1,4 +1,3 @@
-
 import * as React from "react";
 import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 import {ButtonNumberCF} from "../../_shared/buttons/hotkeyed/ButtonNumberCF";
@@ -38,16 +37,15 @@ const offsetRange: [number, number] = [-1000, 1000]
 const offsetName = (name?: string): name is 'xc' | 'yc' | 'xd' | 'yd' =>
     name === 'xc' || name === 'yc' || name === 'xd' || name === 'yd'
 
-export class RotationControlsComponent extends React.PureComponent<RotationControlsProps, RotationControlsState> {
+export const RotationControlsComponent: React.FunctionComponent<RotationControlsProps> = React.memo((props) => {
+    const {setRotation, rotation, patternId} = props;
 
-    handleAngleChange = (data?: ButtonNumberEventData) => {
-        const {setRotation, rotation, patternId} = this.props;
+    const handleAngleChange = (data?: ButtonNumberEventData) => {
         if (!rotation || !data || typeof data.value !== 'number') return
         setRotation(patternId, {...rotation, angle: data.value})
     };
 
-    handleOffsetChange = (data?: ButtonNumberEventData) => {
-        const {setRotation, rotation, patternId} = this.props;
+    const handleOffsetChange = (data?: ButtonNumberEventData) => {
         if (!rotation || !data || !offsetName(data.name) || typeof data.value !== 'number') return
         setRotation(patternId, {
             ...rotation, offset: {
@@ -57,8 +55,7 @@ export class RotationControlsComponent extends React.PureComponent<RotationContr
         })
     };
 
-    handleRotateDrawAreaElementChange = (data?: ButtonSelectEventData) => {
-        const {setRotation, rotation, patternId} = this.props;
+    const handleRotateDrawAreaElementChange = (data?: ButtonSelectEventData) => {
         if (!rotation || !data) return
         setRotation(patternId, {
             ...rotation,
@@ -66,16 +63,14 @@ export class RotationControlsComponent extends React.PureComponent<RotationContr
         })
     };
 
-    handleMouseDown = () => {
-        const {setRotation, rotation, patternId} = this.props;
+    const handleMouseDown = () => {
         if (!rotation) return
         setRotation(patternId, {
             ...rotation,
             changing: true
         })
     };
-    handleMouseUp = () => {
-        const {setRotation, rotation, patternId} = this.props;
+    const handleMouseUp = () => {
         if (!rotation) return
         setRotation(patternId, {
             ...rotation,
@@ -83,97 +78,92 @@ export class RotationControlsComponent extends React.PureComponent<RotationContr
         })
     };
 
-    render() {
-        const rotation = this.props.rotation
-        if (!rotation) return null
-        const {angle, offset, rotateDrawAreaElement} = rotation;
-        const {patternId} = this.props;
-        return (
-            <div className={'rotating-controls'}>
-                <div className={'left'}>
+    if (!rotation) return null
+    const {angle, offset, rotateDrawAreaElement} = rotation;
+    return (
+        <div className={'rotating-controls'}>
+            <div className={'left'}>
 
-                    <ButtonNumberCF
-                        pres={0}
-                        valueD={1}
-                        range={offsetRange}
-                        hkLabel={'pattern.hotkeysDescription.rotating.xc'}
-                        hkData1={patternId}
-                        path={`patterns.${this.props.patternId}.rotation.value.offset.xc`}
-                        name={"xc"}
-                        value={offset.xc}
-                        onChange={this.handleOffsetChange}
-                        onMouseDown={this.handleMouseDown}
-                        onMouseUp={this.handleMouseUp}
-                    />
-                    <ButtonNumberCF
-                        pres={0}
-                        valueD={1}
-                        range={offsetRange}
-                        hkLabel={'pattern.hotkeysDescription.rotating.yc'}
-                        hkData1={patternId}
-                        path={`patterns.${this.props.patternId}.rotation.value.offset.yc`}
-                        name={"yc"}
-                        value={offset.yc}
-                        onChange={this.handleOffsetChange}
-                        onMouseDown={this.handleMouseDown}
-                        onMouseUp={this.handleMouseUp}
-                    />
-                    <ButtonNumberCF
-                        className={'rotating-angle'}
-                        pres={0}
-                        // width={140}
-                        hkLabel={'pattern.hotkeysDescription.rotating.angle'}
-                        hkData1={patternId}
-                        path={`patterns.${this.props.patternId}.rotation.value.angle`}
-                        name={"angle"}
-                        value={angle}
-                        range={angleRange}
-                        getText={angleText}
-                        onMouseDown={this.handleMouseDown}
-                        onMouseUp={this.handleMouseUp}
-                        valueD={1}
-                        onChange={this.handleAngleChange}
-                    />
-                    <ButtonHK
-                        selected={rotateDrawAreaElement}
-                        onClick={this.handleRotateDrawAreaElementChange}
-                    >view</ButtonHK>
-                </div>
-                <div className={'right'}>
-                    <ButtonNumberCF
-                        pres={0}
-                        valueD={1}
-                        range={offsetRange}
-                        hkLabel={'pattern.hotkeysDescription.rotating.xd'}
-                        hkData1={patternId}
-                        path={`patterns.${this.props.patternId}.rotation.value.offset.xd`}
-                        name={"xd"}
-                        value={offset.xd}
-                        onChange={this.handleOffsetChange}
-                        onMouseDown={this.handleMouseDown}
-                        onMouseUp={this.handleMouseUp}
-                    />
-
-                    <ButtonNumberCF
-                        pres={0}
-                        valueD={1}
-                        range={offsetRange}
-                        hkLabel={'pattern.hotkeysDescription.rotating.yd'}
-                        hkData1={patternId}
-                        path={`patterns.${this.props.patternId}.rotation.value.offset.yd`}
-                        name={"yd"}
-                        value={offset.yd}
-                        onChange={this.handleOffsetChange}
-                        onMouseDown={this.handleMouseDown}
-                        onMouseUp={this.handleMouseUp}
-                    />
-                </div>
-
-
+                <ButtonNumberCF
+                    pres={0}
+                    valueD={1}
+                    range={offsetRange}
+                    hkLabel={'pattern.hotkeysDescription.rotating.xc'}
+                    hkData1={patternId}
+                    path={`patterns.${patternId}.rotation.value.offset.xc`}
+                    name={"xc"}
+                    value={offset.xc}
+                    onChange={handleOffsetChange}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                />
+                <ButtonNumberCF
+                    pres={0}
+                    valueD={1}
+                    range={offsetRange}
+                    hkLabel={'pattern.hotkeysDescription.rotating.yc'}
+                    hkData1={patternId}
+                    path={`patterns.${patternId}.rotation.value.offset.yc`}
+                    name={"yc"}
+                    value={offset.yc}
+                    onChange={handleOffsetChange}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                />
+                <ButtonNumberCF
+                    className={'rotating-angle'}
+                    pres={0}
+                    hkLabel={'pattern.hotkeysDescription.rotating.angle'}
+                    hkData1={patternId}
+                    path={`patterns.${patternId}.rotation.value.angle`}
+                    name={"angle"}
+                    value={angle}
+                    range={angleRange}
+                    getText={angleText}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                    valueD={1}
+                    onChange={handleAngleChange}
+                />
+                <ButtonHK
+                    selected={rotateDrawAreaElement}
+                    onClick={handleRotateDrawAreaElementChange}
+                >view</ButtonHK>
             </div>
-        );
-    }
-}
+            <div className={'right'}>
+                <ButtonNumberCF
+                    pres={0}
+                    valueD={1}
+                    range={offsetRange}
+                    hkLabel={'pattern.hotkeysDescription.rotating.xd'}
+                    hkData1={patternId}
+                    path={`patterns.${patternId}.rotation.value.offset.xd`}
+                    name={"xd"}
+                    value={offset.xd}
+                    onChange={handleOffsetChange}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                />
+
+                <ButtonNumberCF
+                    pres={0}
+                    valueD={1}
+                    range={offsetRange}
+                    hkLabel={'pattern.hotkeysDescription.rotating.yd'}
+                    hkData1={patternId}
+                    path={`patterns.${patternId}.rotation.value.offset.yd`}
+                    name={"yd"}
+                    value={offset.yd}
+                    onChange={handleOffsetChange}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                />
+            </div>
+
+
+        </div>
+    );
+});
 
 const mapStateToProps: MapStateToProps<RotationControlsStateProps, RotationControlsOwnProps, AppState> = (state, {patternId}) => ({
     rotation: state.patterns[patternId]?.rotation?.value
@@ -187,4 +177,3 @@ export const RotationControls = connect<RotationControlsStateProps, RotationCont
     mapStateToProps,
     mapDispatchToProps
 )(withTranslation('common')(RotationControlsComponent));
-

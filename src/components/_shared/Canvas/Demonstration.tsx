@@ -52,7 +52,6 @@ const DemonstrationComponent: React.FC<DemonstrationProps> = (props) => {
     const [played, setPlayed] = React.useState(false);
 
     const downHandler = React.useCallback(() => {
-        console.log(played);
         if (!played) {
             videoRef.current?.play();
             setPlayed(true);

@@ -185,7 +185,6 @@ export const CenterDrawWave: DrawTypeComponentType<DrawCenterParams> = withTrans
     const handleBoolParamChange = useCallback((data?: ButtonSelectEventData) => {
         if (!data?.name) return
         const key = data.name.split('.').reverse()[0]
-        console.log(params, data.name, key, data.selected);
         if (key !== 'loop') return
         onChange({...params, loop: !data.selected}, functionParams)
     }, [onChange, params, functionParams]);

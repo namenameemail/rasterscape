@@ -1,4 +1,3 @@
-import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {withTranslation, WithTranslation} from 'react-i18next';
 import {AppState} from "../store";
@@ -33,61 +32,40 @@ export interface AppControlsProps extends AppControlsStateProps, AppControlsActi
 
 }
 
-export interface AppControlsState {
-    openHotkeys: boolean
-}
-
 const languages = ['en', 'ru'];
 
-class AppControlsComponent extends React.PureComponent<AppControlsProps, AppControlsState> {
-    state = {
-        openHotkeys: false,
-    }
-
-    handleLanguage = () => {
-        const {setLanguage, language, i18n} = this.props;
-
+const AppControlsComponent = ({
+    setLanguage,
+    language,
+    i18n,
+    t,
+    reverseFullScreen,
+    isFull,
+}: AppControlsProps) => {
+    const handleLanguage = () => {
         const newLang = languages[(languages.indexOf(language) + 1) % languages.length];
         setLanguage(newLang);
         i18n.changeLanguage(newLang);
     };
 
-    toggleHotkeys = () => {
-        this.setState(({openHotkeys}) => ({
-            openHotkeys: !openHotkeys
-        }))
-    };
-
-    render() {
-        const {
-
-            t,
-            reverseFullScreen,
-            isFull,
-            language,
-        } = this.props;
-        return (
-            <div className='app-controls'>
-                <ProjectsControl/>
-                <Hotkeys/>
-                <Button
-                    className="app-control-button"
-                    onClick={this.handleLanguage}>{t('lang.'+language)}</Button>
-                {/*<Button*/}
-                {/*    className="app-control-button"*/}
-                {/*    onClick={activateTutorial}>{helpOn ? 'x' : '?'}</Button>*/}
-                <Button
-                    className={classNames("app-control-button", "full-button", {
-                        ["full-button-off"]: isFull
-                    })}
-                    onClick={reverseFullScreen}>
-                    <div className="tl"></div>
-                    <div className="br"></div>
-                </Button>
-            </div>
-        );
-    }
-}
+    return (
+        <div className='app-controls'>
+            <ProjectsControl/>
+            <Hotkeys/>
+            <Button
+                className="app-control-button"
+                onClick={handleLanguage}>{t('lang.'+language)}</Button>
+            <Button
+                className={classNames("app-control-button", "full-button", {
+                    ["full-button-off"]: isFull
+                })}
+                onClick={reverseFullScreen}>
+                <div className="tl"></div>
+                <div className="br"></div>
+            </Button>
+        </div>
+    );
+};
 
 const mapStateToProps: MapStateToProps<AppControlsStateProps, AppControlsOwnProps, AppState> = state => ({
     isFull: state.fullScreen,

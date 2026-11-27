@@ -5,15 +5,6 @@ export interface ColorRGBProps {
     onChangeRGB(colorRGB: string): void
 }
 
-export interface ColorRGBState {
-
-}
-
-export class ColorRGB extends React.PureComponent<ColorRGBProps, ColorRGBState> {
-
-    render() {
-        return (
-            <div></div>
-        );
-    }
-}
+export const ColorRGB = React.memo((_props: ColorRGBProps) => (
+    <div></div>
+));

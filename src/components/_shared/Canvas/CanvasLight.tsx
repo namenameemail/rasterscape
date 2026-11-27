@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import ReactDOM from 'react-dom';
 import "../../../styles/canvas.scss";
 import classNames from "classnames";
@@ -44,41 +44,39 @@ export interface CanvasState {
     mouseInsideCanvas: boolean
 }
 
-export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
+export const CanvasLight = React.memo(function CanvasLight(props: CanvasProps) {
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const modalWindowRef = useRef<Window | null>(null);
+    const propsRef = useRef(props);
+    propsRef.current = props;
 
-    canvas: HTMLCanvasElement | null = null;
+    const [drawing, setDrawing] = useState(false);
+    const [, setStartEvent] = useState<MouseEvent | null>(null);
+    const [, setModalWindowOpen] = useState(false);
+    const [mouseInsideCanvas, setMouseInsideCanvas] = useState(false);
 
-    modalWindow: Window | null = null;
+    const drawingRef = useRef(drawing);
+    const mouseInsideCanvasRef = useRef(mouseInsideCanvas);
+    drawingRef.current = drawing;
+    mouseInsideCanvasRef.current = mouseInsideCanvas;
 
-    constructor(props: CanvasProps) {
-        super(props);
+    const handleCanvasRef = useCallback((element: HTMLCanvasElement | null) => {
+        canvasRef.current = element;
+        propsRef.current.onCanvasRef?.(element);
+    }, []);
 
-        this.state = {
-            drawing: false,
-            startEvent: null,
-            modalWindowOpen: false,
-            mouseInsideCanvas: false,
-        };
-
-    }
-
-    handleCanvasRef = (element: HTMLCanvasElement | null) => {
-        this.canvas = element;
-        this.props.onCanvasRef?.(element);
-    };
-
-    openModal = () => {
-        const {width, height, name, onDemonstrationUnload} = this.props;
+    const openModal = () => {
+        const {width, height, name, onDemonstrationUnload} = props;
 
         const modal = window.open(``, name ?? '', `width=${width},height=${height}`);
-        const canvas = this.canvas
+        const canvas = canvasRef.current
         if (!modal || !canvas || !name) return
         if (!('captureStream' in canvas)) return
         const capture = canvas.captureStream
         if (typeof capture !== 'function') return
         const stream = capture.call(canvas, 25)
         if (!(stream instanceof MediaStream)) return
-        this.modalWindow = modal
+        modalWindowRef.current = modal
         modal.onbeforeunload = onDemonstrationUnload ?? null;
 
         modal.document.body.style.margin = '0';
@@ -88,181 +86,166 @@ export class CanvasLight extends React.PureComponent<CanvasProps, CanvasState> {
 
         ReactDOM.render(<DemonstrationSubApp name={name} stream={stream}/>, div);
 
-        this.setState({
-            modalWindowOpen: true,
-        })
+        setModalWindowOpen(true);
     };
 
-    closeModal = () => {
-        this.modalWindow?.close();
-        this.modalWindow = null;
-        this.setState({
-            modalWindowOpen: false,
-        })
+    const closeModal = () => {
+        modalWindowRef.current?.close();
+        modalWindowRef.current = null;
+        setModalWindowOpen(false);
     };
 
-    componentDidMount() {
-        if (!this.canvas) return
-
-        this.canvas.addEventListener("mousedown", this.mouseDownHandler);
-        this.canvas.addEventListener("mouseenter", this.mouseEnterHandler);
-        this.canvas.addEventListener("mouseleave", this.mouseLeaveHandler);
-
-        this.canvas.addEventListener("touchstart", this.mouseDownHandler);
-
-    }
-
-    componentWillUnmount() {
-        if (!this.canvas) return
-        this.canvas.removeEventListener("mousedown", this.mouseDownHandler);
-        this.canvas.removeEventListener("mouseenter", this.mouseEnterHandler);
-        this.canvas.removeEventListener("mouseleave", this.mouseLeaveHandler);
-
-        // this.canvas.removeEventListener("touchstart", this.mouseDownHandler);
-
-        this.modalWindow?.close();
-    }
-
-    componentDidUpdate(prevProps: CanvasProps) {
-        if (!prevProps.demonstration && this.props.demonstration) {
-            this.openModal();
+    const prevDemonstrationRef = useRef(props.demonstration);
+    useEffect(() => {
+        const prev = prevDemonstrationRef.current;
+        if (!prev && props.demonstration) {
+            openModal();
         }
-        if (prevProps.demonstration && !this.props.demonstration) {
-            this.closeModal();
+        if (prev && !props.demonstration) {
+            closeModal();
         }
-    }
+        prevDemonstrationRef.current = props.demonstration;
+    });
 
-    /**
-     DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
-     DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
-     * */
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return
 
-    private mouseDownHandler = (e: MouseEvent | TouchEvent) => {
-        if (!(e instanceof MouseEvent)) return
-        e.preventDefault();
+        /**
+         DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
+         DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
+         * */
 
-        document.addEventListener("mouseup", this.mouseUpHandler);
+        function mouseDownHandler(e: MouseEvent | TouchEvent) {
+            if (!(e instanceof MouseEvent)) return
+            e.preventDefault();
 
-        this.setState({
-            drawing: true,
-            startEvent: e
-        });
+            document.addEventListener("mouseup", mouseUpHandler);
 
-        const {onDown} = this.props;
+            setDrawing(true);
+            setStartEvent(e);
 
-        onDown?.(e);
-    };
+            const {onDown} = propsRef.current;
 
-
-    /**
-     ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION  CYCLE ANIMATION  CYCLE
-     CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE
-     * */
-
-    /**
-     MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE
-     DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG
-     * */
+            onDown?.(e);
+        }
 
 
+        /**
+         ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION  CYCLE ANIMATION  CYCLE
+         CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE ANIMATION CYCLE
+         * */
+
+        /**
+         MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE
+         DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG MOVE DRAG
+         * */
 
 
 
-    /**
-     UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP
-     UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP
-     * */
+
+        /**
+         UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP
+         UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP UP
+         * */
 
 
-    private mouseUpHandler = (e: MouseEvent | TouchEvent) => {
-        if (!(e instanceof MouseEvent)) return
+        function mouseUpHandler(e: MouseEvent | TouchEvent) {
+            if (!(e instanceof MouseEvent)) return
 
-        document.removeEventListener("mouseup", this.mouseUpHandler);
+            document.removeEventListener("mouseup", mouseUpHandler);
 
-        // document.removeEventListener("touchend", this.mouseUpHandler);
-        // document.removeEventListener("touchmove", this.mouseDragHandler);
+            // document.removeEventListener("touchend", this.mouseUpHandler);
+            // document.removeEventListener("touchmove", this.mouseDragHandler);
 
-        if (this.state.drawing) {
-            this.setState({drawing: false, startEvent: null});
+            if (drawingRef.current) {
+                setDrawing(false);
+                setStartEvent(null);
 
-            const {onChange} = this.props;
+                const {onChange, onUp, onLeaveDraw} = propsRef.current;
 
-            onChange?.();
+                onChange?.();
 
-            const {onUp} = this.props;
+                onUp && onUp(e);
 
-            onUp && onUp(e);
-
-            if (!this.state.mouseInsideCanvas) {
-                const {onLeaveDraw} = this.props;
-                onLeaveDraw?.(e);
+                if (!mouseInsideCanvasRef.current) {
+                    onLeaveDraw?.(e);
+                }
             }
         }
-    };
 
 
-    /**
-     ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE
-     LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER
-     * */
+        /**
+         ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE
+         LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER LEAVE ENTER
+         * */
 
-    mouseEnterHandler = (e: MouseEvent) => {
+        function mouseEnterHandler(e: MouseEvent) {
+            const {onEnter} = propsRef.current;
+            onEnter?.(e);
+        }
 
-        const {onEnter} = this.props;
+        function mouseLeaveHandler(e: MouseEvent) {
+            const {onLeave} = propsRef.current;
+            onLeave?.(e);
+        }
 
-        onEnter?.(e);
-    };
+        canvas.addEventListener("mousedown", mouseDownHandler);
+        canvas.addEventListener("mouseenter", mouseEnterHandler);
+        canvas.addEventListener("mouseleave", mouseLeaveHandler);
 
-    mouseLeaveHandler = (e: MouseEvent) => {
+        canvas.addEventListener("touchstart", mouseDownHandler);
 
-        const {onLeave} = this.props;
+        return () => {
+            canvas.removeEventListener("mousedown", mouseDownHandler);
+            canvas.removeEventListener("mouseenter", mouseEnterHandler);
+            canvas.removeEventListener("mouseleave", mouseLeaveHandler);
 
-        onLeave?.(e);
-    };
+            // this.canvas.removeEventListener("touchstart", this.mouseDownHandler);
 
-    wrapperEnterHandler = (e: React.MouseEvent) => {
-        this.setState({mouseInsideCanvas: true});
+            modalWindowRef.current?.close();
+        };
+    }, []);
 
-        if (!this.state.drawing) {
-            const {onEnterDraw} = this.props;
+    const wrapperEnterHandler = (e: React.MouseEvent) => {
+        setMouseInsideCanvas(true);
+
+        if (!drawing) {
+            const {onEnterDraw} = props;
 
             onEnterDraw?.(e);
 
         }
     };
 
-    wrapperLeaveHandler = (e: React.MouseEvent) => {
-        this.setState({mouseInsideCanvas: false});
+    const wrapperLeaveHandler = (e: React.MouseEvent) => {
+        setMouseInsideCanvas(false);
 
-        if (!this.state.drawing) {
-            const {onLeaveDraw} = this.props;
+        if (!drawing) {
+            const {onLeaveDraw} = props;
 
             onLeaveDraw?.(e);
         }
     };
 
-
-
-    render() {
-        const {className, style, children, disabled} = this.props;
-        // console.log("canvas render", this.state);
-        return (
-            <div
-                onMouseEnter={this.wrapperEnterHandler}
-                onMouseLeave={this.wrapperLeaveHandler}
-                style={style}
-                className={classNames(className, "canvas", {
-                    'disabled': disabled
-                })}
-            >
-                <canvas
-                    ref={this.handleCanvasRef}
-                    // ref={this.canvasRef}
-                    // width={width || (value ? value.width : 300)}
-                    // height={height || (value ? value.height : 300)}
-                />
-                {children}
-            </div>
-        )
-    }
-}
+    const {className, style, children, disabled} = props;
+    // console.log("canvas render", this.state);
+    return (
+        <div
+            onMouseEnter={wrapperEnterHandler}
+            onMouseLeave={wrapperLeaveHandler}
+            style={style}
+            className={classNames(className, "canvas", {
+                'disabled': disabled
+            })}
+        >
+            <canvas
+                ref={handleCanvasRef}
+                // ref={this.canvasRef}
+                // width={width || (value ? value.width : 300)}
+                // height={height || (value ? value.height : 300)}
+            />
+            {children}
+        </div>
+    )
+});

@@ -24,8 +24,6 @@ import {NoiseCF} from "./types/Noise";
 import {withTranslation, WithTranslation} from "react-i18next";
 import {Draw2dCF} from "./types/Draw";
 
-// import {WaveHelp} from "../tutorial/tooltips/WaveHelp";
-
 export interface WaveCFStateProps {
     params: WaveParams
     functionParams: ChangeFunctionState
@@ -48,10 +46,12 @@ export interface WaveCFState {
 
 }
 
-export class WaveCFComponent extends React.PureComponent<WaveCFProps, WaveCFState> {
+const selectItems = arrayToSelectItems([WaveType.Sin, WaveType.Saw, WaveType.Noise, WaveType.Draw]);
 
-    handleParamChange = (value: AnyWaveParams) => {
-        const {onChange, params, name} = this.props;
+export const WaveCFComponent: React.FunctionComponent<WaveCFProps> = React.memo((props) => {
+    const {onChange, params, name, functionParams, t} = props;
+
+    const handleParamChange = (value: AnyWaveParams) => {
         onChange(name, {
             ...params,
             typeParams: {
@@ -61,73 +61,66 @@ export class WaveCFComponent extends React.PureComponent<WaveCFProps, WaveCFStat
         })
     };
 
-    handleTypeChange = (data?: SelectButtonsEventData) => {
+    const handleTypeChange = (data?: SelectButtonsEventData) => {
         if (data?.value !== WaveType.Sin && data?.value !== WaveType.Saw && data?.value !== WaveType.Noise && data?.value !== WaveType.Draw) return
-        const {onChange, params, name} = this.props;
         onChange(name, {
             ...params,
             type: data.value
         });
     };
 
-    selectItems = arrayToSelectItems([WaveType.Sin, WaveType.Saw, WaveType.Noise, WaveType.Draw]);
-
-    typeText = (item?: {value?: unknown}) => {
+    const typeText = (item?: {value?: unknown}) => {
         if (typeof item?.value !== 'string') return ''
-        return this.props.t('cf.wave.type.' + item.value)
+        return t('cf.wave.type.' + item.value)
     };
 
-    render() {
-        const {params, name, functionParams} = this.props;
+    const sinParams = params.typeParams[WaveType.Sin]
+    const sawParams = params.typeParams[WaveType.Saw]
+    const noiseParams = params.typeParams[WaveType.Noise]
+    const drawParams = params.typeParams[WaveType.Draw]
 
-        const sinParams = params.typeParams[WaveType.Sin]
-        const sawParams = params.typeParams[WaveType.Saw]
-        const noiseParams = params.typeParams[WaveType.Noise]
-        const drawParams = params.typeParams[WaveType.Draw]
-
-        return (
-            <div className={"wave-change-function"}>
-                <SelectDrop
-                    name={`cf.${name}.type`}
-                    className={'type-select'}
-                    getText={this.typeText}
-                    hkLabel={'cf.hotkeysDescription.wave.type'}
-                    hkData1={functionParams.number}
-                    value={params.type}
-                    onChange={this.handleTypeChange}
-                    items={this.selectItems}/>
-                {params.type === WaveType.Sin && isSinParams(sinParams) &&
-                <SinCF
-                    name={name}
-                    functionParams={functionParams}
-                    params={sinParams}
-                    onChange={this.handleParamChange}
-                />}
-                {params.type === WaveType.Saw && isSawParams(sawParams) &&
-                <SawCF
-                    name={name}
-                    functionParams={functionParams}
-                    params={sawParams}
-                    onChange={this.handleParamChange}
-                />}
-                {params.type === WaveType.Noise && isNoiseParams(noiseParams) &&
-                <NoiseCF
-                    name={name}
-                    functionParams={functionParams}
-                    params={noiseParams}
-                    onChange={this.handleParamChange}
-                />}
-                {params.type === WaveType.Draw && isDrawParams(drawParams) &&
-                <Draw2dCF
-                    name={name}
-                    functionParams={functionParams}
-                    params={drawParams}
-                    onChange={this.handleParamChange}
-                />}
-            </div>
-        );
-    }
-}
+    return (
+        <div className={"wave-change-function"}>
+            <SelectDrop
+                name={`cf.${name}.type`}
+                className={'type-select'}
+                getText={typeText}
+                hkLabel={'cf.hotkeysDescription.wave.type'}
+                hkData1={functionParams.number}
+                value={params.type}
+                onChange={handleTypeChange}
+                items={selectItems}/>
+            {params.type === WaveType.Sin && isSinParams(sinParams) &&
+            <SinCF
+                name={name}
+                functionParams={functionParams}
+                params={sinParams}
+                onChange={handleParamChange}
+            />}
+            {params.type === WaveType.Saw && isSawParams(sawParams) &&
+            <SawCF
+                name={name}
+                functionParams={functionParams}
+                params={sawParams}
+                onChange={handleParamChange}
+            />}
+            {params.type === WaveType.Noise && isNoiseParams(noiseParams) &&
+            <NoiseCF
+                name={name}
+                functionParams={functionParams}
+                params={noiseParams}
+                onChange={handleParamChange}
+            />}
+            {params.type === WaveType.Draw && isDrawParams(drawParams) &&
+            <Draw2dCF
+                name={name}
+                functionParams={functionParams}
+                params={drawParams}
+                onChange={handleParamChange}
+            />}
+        </div>
+    );
+});
 
 const emptyWave = (name: string): ChangeFunctionState => ({
     id: name,

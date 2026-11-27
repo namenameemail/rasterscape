@@ -7,18 +7,8 @@ export interface ColorProps {
     onChange(color: string): void
 }
 
-export interface ColorState {
-
-}
-
-export class Color extends React.PureComponent<ColorProps, ColorState> {
-
-    render() {
-        const {color} = this.props;
-        return (
-            <div className={'color'}>
-                <ColorValue color={color}/>
-            </div>
-        );
-    }
-}
+export const Color = React.memo(({color}: ColorProps) => (
+    <div className={'color'}>
+        <ColorValue color={color}/>
+    </div>
+));

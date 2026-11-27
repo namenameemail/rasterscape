@@ -21,36 +21,29 @@ export interface ParamsProps {
     onChange?(value?: any, name?: string): void
 }
 
-export interface ParamsState {
-
-}
-
-export class Params extends React.PureComponent<ParamsProps, ParamsState> {
-
-    handleChange = (data: EventData) => {
-        const {value, onChange, name} = this.props;
-        const key = data.name
+const ParamsComponent = ({data, value, name, onChange}: ParamsProps) => {
+    const handleChange = (event: EventData) => {
+        const key = event.name
         if (!key || !onChange) return
-        onChange({...value, [key]: data.value}, name);
+        onChange({...value, [key]: event.value}, name);
     };
 
-    render() {
-        const {data, value} = this.props;
-        return (
-            <div className={"params"}>
-                {data.map((paramConfig: ParamConfig) => {
-                    const {type, name, props} = paramConfig;
-                    const Component = ParamComponents[type] || ButtonSelect;
-                    return (
-                        <Component
-                            {...props}
-                            value={value[name]}
-                            name={name}
-                            onChange={this.handleChange}
-                            key={name}/>
-                    );
-                })}
-            </div>
-        );
-    }
-}
+    return (
+        <div className={"params"}>
+            {data.map((paramConfig: ParamConfig) => {
+                const {type, name: paramName, props} = paramConfig;
+                const Component = ParamComponents[type] || ButtonSelect;
+                return (
+                    <Component
+                        {...props}
+                        value={value[paramName]}
+                        name={paramName}
+                        onChange={handleChange}
+                        key={paramName}/>
+                );
+            })}
+        </div>
+    );
+};
+
+export const Params = React.memo(ParamsComponent);

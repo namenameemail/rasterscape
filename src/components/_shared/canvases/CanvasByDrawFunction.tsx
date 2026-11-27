@@ -13,51 +13,35 @@ export interface CanvasByDrawFunctionProps {
     children(args: CanvasDrawArgs): React.ReactNode
 }
 
-export interface CanvasByDrawFunctionState {
+export const CanvasByDrawFunction: React.FC<CanvasByDrawFunctionProps> = (props) => {
+    const canvasRef = React.useRef<HTMLCanvasElement>(null);
+    const drawFunctionsRef = React.useRef<ReturnType<typeof bindDrawFunctions> | undefined>(undefined);
+    const propsRef = React.useRef(props);
+    propsRef.current = props;
 
-}
-
-export class CanvasByDrawFunction extends React.Component<CanvasByDrawFunctionProps, CanvasByDrawFunctionState> {
-
-    canvasRef = React.createRef<HTMLCanvasElement>();
-    drawFunctions: ReturnType<typeof bindDrawFunctions> | undefined;
-
-    constructor(props: CanvasByDrawFunctionProps) {
-        super(props);
-    }
-
-    draw = () => {
-        const canvas = this.canvasRef.current;
+    const draw = React.useCallback(() => {
+        const canvas = canvasRef.current;
         if (!canvas) return
         const context = canvas.getContext("2d");
-        this.props.children({canvas, context, drawFunctions: this.drawFunctions});
-    };
+        propsRef.current.children({canvas, context, drawFunctions: drawFunctionsRef.current});
+    }, []);
 
-    componentDidMount(): void {
-        if (this.canvasRef.current) {
+    React.useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return
+        drawFunctionsRef.current = bindDrawFunctions(canvas);
+    }, []);
 
-            this.drawFunctions = bindDrawFunctions(this.canvasRef.current);
+    React.useEffect(() => {
+        draw();
+    });
 
-            this.draw();
-            // handleInteraction(this.canvasRef.current, this.curve).onupdate = this.handleUpdate
-        }
-    }
-
-    componentDidUpdate(): void {
-
-        // this.drawFunctions.reset();
-        this.draw();
-        // this.canvasRef.current.canvasRef.setImageData(crea)
-    }
-
-    render() {
-        const {width = 120, height = 100} = this.props;
-        return (
-            <canvas
-                className={"canvas-by-draw-function"}
-                width={width}
-                height={height}
-                ref={this.canvasRef}/>
-        );
-    }
-}
+    const {width = 120, height = 100} = props;
+    return (
+        <canvas
+            className={"canvas-by-draw-function"}
+            width={width}
+            height={height}
+            ref={canvasRef}/>
+    );
+};

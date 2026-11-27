@@ -17,65 +17,58 @@ export interface SawCFProps {
 
 }
 
-export interface SawCFState {
-
-}
-
-
 const tRange: [number, number] = [0, 40000];
 const seRange: [number, number] = [0, 1];
 
-export class SawCF extends React.PureComponent<SawCFProps, SawCFState> {
-
-    handleParamChange = (data?: ButtonNumberEventData) => {
+const SawCFComponent = ({params, functionParams, name, onChange}: SawCFProps) => {
+    const handleParamChange = (data?: ButtonNumberEventData) => {
         if (!data?.name || typeof data.value !== 'number') return
         const key = data.name.split('.').reverse()[0]
         if (key !== 'start' && key !== 'end' && key !== 't') return
-        this.props.onChange({...this.props.params, [key]: data.value}, this.props.name)
+        onChange({...params, [key]: data.value}, name)
     };
 
-    render() {
-        const {params, functionParams, name} = this.props;
-        return (
-            <div className={"saw-change-function"}>
-                <Saw
-                    width={68}
-                    height={58}
-                    params={params}
+    return (
+        <div className={"saw-change-function"}>
+            <Saw
+                width={68}
+                height={58}
+                params={params}
+            />
+            <div className={'saw-controls'}>
+                <ButtonNumberCF
+                    pres={2}
+                    hkLabel={'cf.hotkeysDescription.wave.saw.start'}
+                    hkData1={functionParams.number}
+                    path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.start`}
+                    value={params.start}
+                    name={`changeFunctions.${name}.start`}
+                    range={seRange}
+                    onChange={handleParamChange}
                 />
-                <div className={'saw-controls'}>
-                    <ButtonNumberCF
-                        pres={2}
-                        hkLabel={'cf.hotkeysDescription.wave.saw.start'}
-                        hkData1={functionParams.number}
-                        path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.start`}
-                        value={params.start}
-                        name={`changeFunctions.${name}.start`}
-                        range={seRange}
-                        onChange={this.handleParamChange}
-                    />
-                    <ButtonNumberCF
-                        pres={2}
-                        hkLabel={'cf.hotkeysDescription.wave.saw.end'}
-                        hkData1={functionParams.number}
-                        path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.end`}
-                        value={params.end}
-                        name={`changeFunctions.${name}.end`}
-                        range={seRange}
-                        onChange={this.handleParamChange}
-                    />
-                    <ButtonNumberCF
-                        pres={0}
-                        hkLabel={'cf.hotkeysDescription.wave.saw.t'}
-                        hkData1={functionParams.number}
-                        path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.t`}
-                        value={params.t}
-                        name={`changeFunctions.${name}.t`}
-                        range={tRange}
-                        onChange={this.handleParamChange}
-                    />
-                </div>
+                <ButtonNumberCF
+                    pres={2}
+                    hkLabel={'cf.hotkeysDescription.wave.saw.end'}
+                    hkData1={functionParams.number}
+                    path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.end`}
+                    value={params.end}
+                    name={`changeFunctions.${name}.end`}
+                    range={seRange}
+                    onChange={handleParamChange}
+                />
+                <ButtonNumberCF
+                    pres={0}
+                    hkLabel={'cf.hotkeysDescription.wave.saw.t'}
+                    hkData1={functionParams.number}
+                    path={`changeFunctions.functions.${name}.params.typeParams.${WaveType.Saw}.t`}
+                    value={params.t}
+                    name={`changeFunctions.${name}.t`}
+                    range={tRange}
+                    onChange={handleParamChange}
+                />
             </div>
-        );
-    }
-}
+        </div>
+    );
+};
+
+export const SawCF = React.memo(SawCFComponent);

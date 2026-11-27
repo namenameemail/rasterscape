@@ -34,6 +34,7 @@ import {setDrawer} from "../../store/patterns/room/actions";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 import {HiddenScroll} from "../_shared/HiddenScroll";
 import {ButtonSelectEventData} from "../_shared/buttons/simple/ButtonSelect";
+import {PatternErrorBoundary} from "./PatternErrorBoundary";
 
 export interface PatternComponentStateProps {
 
@@ -107,28 +108,68 @@ export interface PatternComponentState {
 
 const inputNumberProps = {min: 0, max: null, step: 1, delay: 1000, notZero: true};
 
-export class PatternComponent extends React.PureComponent<PatternComponentProps, PatternComponentState> {
+export const PatternComponent = React.memo(function PatternComponent(props: PatternComponentProps) {
+    const {
+        error,
+        height, width,
+        id, index,
+        config, selection, rotation,
+        meDrawer,
+        demonstration,
+        visible,
+        t,
+        autoblur, autofocus,
+        onSelectionChange,
+        onRemove,
+        doublePattern,
+        onSetWidth,
+        onSetHeight,
+        editConfig,
+        onLoad,
+        onSave,
+        importParams,
+        setImportParams,
+        setDemonstrationEnabled,
+        bindCanvas,
+        bindMaskCanvas,
+    } = props;
 
-    componentDidCatch(error: Error, _errorInfo: React.ErrorInfo) {
-        console.log(error);
-        this.setState({error});
-    }
+    const canvasRef = React.useRef<HTMLCanvasElement | undefined>(undefined);
+    const maskCanvasRef = React.useRef<HTMLCanvasElement | undefined>(undefined);
 
-    componentDidUpdate(prevProps: PatternComponentProps) {
-        if (prevProps.visible !== this.props.visible || prevProps.demonstration !== this.props.demonstration) {
-            this.syncMonitors();
+    const syncMonitors = () => {
+        const shown = visible || demonstration;
+        bindCanvas(id, shown ? canvasRef.current : undefined);
+        bindMaskCanvas(id, shown ? maskCanvasRef.current : undefined);
+    };
+
+    const handleCanvasRef = (canvas: HTMLCanvasElement) => {
+        canvasRef.current = canvas;
+        syncMonitors();
+    };
+    const handleMaskCanvasRef = (canvas: HTMLCanvasElement) => {
+        maskCanvasRef.current = canvas;
+        syncMonitors();
+    };
+
+    const prevVisibleRef = React.useRef(visible);
+    const prevDemonstrationRef = React.useRef(demonstration);
+    React.useEffect(() => {
+        if (prevVisibleRef.current !== visible || prevDemonstrationRef.current !== demonstration) {
+            syncMonitors();
+            prevVisibleRef.current = visible;
+            prevDemonstrationRef.current = demonstration;
         }
-    }
+    });
 
-    handleSelectionChange = (value: Segments, bBox: SVGRect | null) =>
-        this.props.onSelectionChange(this.props.id, value, bBox);
+    const handleSelectionChange = (value: Segments, bBox: SVGRect | null) =>
+        onSelectionChange(id, value, bBox);
 
-    handleRemove = () => this.props.onRemove(this.props.id);
+    const handleRemove = () => onRemove(id);
 
-    handleDouble = () => this.props.doublePattern(this.props.id);
+    const handleDouble = () => doublePattern(id);
 
-    handleSetWidth = (newWidth: number) => {
-        const {onSetWidth, width, id} = this.props;
+    const handleSetWidth = (newWidth: number) => {
         if (width !== newWidth) {
             if (newWidth)
                 onSetWidth(id, newWidth)
@@ -137,15 +178,13 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
         }
     };
 
-    handleSetHeight = (newHeight: number) => {
-        const {onSetHeight, height, id} = this.props;
+    const handleSetHeight = (newHeight: number) => {
         if (height !== newHeight) {
             onSetHeight(id, newHeight)
         }
     };
 
-
-    handleConfigToggle = (data?: ButtonSelectEventData) => {
+    const handleConfigToggle = (data?: ButtonSelectEventData) => {
         if (!data) return
         const name = data.name
         if (
@@ -153,92 +192,40 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
             && name !== 'rotation' && name !== 'repeating' && name !== 'video' && name !== 'room'
             && name !== 'blur' && name !== 'platformer'
         ) return
-        this.props.editConfig(this.props.id, {
-            ...this.props.config,
+        editConfig(id, {
+            ...config,
             [name]: !data.selected
         })
     };
 
-    handleLoad = (image: HTMLImageElement) => {
-        this.props.onLoad(this.props.id, image)
+    const handleLoad = (image: HTMLImageElement) => {
+        onLoad(id, image)
     };
-    handleSave = () => {
-        this.props.onSave(this.props.id)
+    const handleSave = () => {
+        onSave(id)
     };
-    handleFitChange = (data?: ButtonSelectEventData) => {
+    const handleFitChange = (data?: ButtonSelectEventData) => {
         if (!data) return
-        const {importParams, id} = this.props;
-        this.props.setImportParams(id, {
+        setImportParams(id, {
             ...importParams,
             fit: !data.selected
         });
     };
 
-    handleCreatePatternFromSelection = () => {
-        this.props.createPatternFromSelection(this.props.id)
-    };
-    handleCutBySelection = () => {
-        this.props.cutPatternBySelection(this.props.id)
-    };
-
-    handleDemonstrationUnload = () => {
-
-        const {setDemonstrationEnabled, id} = this.props;
-
+    const handleDemonstrationUnload = () => {
         setDemonstrationEnabled?.(id, false);
     };
 
-    handleDropFiles = async (files: FileList) => {
-        const {onLoad, id} = this.props;
+    const handleDropFiles = async (files: FileList) => {
         const image = await readImageFile(files?.[0]);
-
         onLoad?.(id, image)
     };
 
-    handleEnterDraw = () => {
-        const {setDrawer, id, persistDrawer} = this.props;
-        !persistDrawer && setDrawer(id);
-    };
-    handleLeaveDraw = () => {
-        const {setDrawer, id, persistDrawer} = this.props;
-        !persistDrawer && setDrawer(id);
-    };
+    if (error) return 'error';
 
-
-    canvas?: HTMLCanvasElement;
-    maskCanvas?: HTMLCanvasElement;
-
-    handleCanvasRef = (canvas: HTMLCanvasElement) => {
-        this.canvas = canvas;
-        this.syncMonitors();
-    };
-    handleMaskCanvasRef = (canvas: HTMLCanvasElement) => {
-        this.maskCanvas = canvas;
-        this.syncMonitors();
-    };
-
-    syncMonitors = () => {
-        const {bindCanvas, bindMaskCanvas, id, visible, demonstration} = this.props;
-        const shown = visible || demonstration;
-
-        bindCanvas(id, shown ? this.canvas : undefined);
-        bindMaskCanvas(id, shown ? this.maskCanvas : undefined);
-    };
-
-    render() {
-        if (this.state?.error || this.props.error) return 'error';
-        const {
-            height, width,
-            id, index,
-            config, selection, rotation,
-            meDrawer,
-            demonstration,
-            t,
-            autoblur, autofocus
-        } = this.props;
-
-        return (
-            <DragAndDrop onDrop={this.handleDropFiles}>
+    return (
+        <PatternErrorBoundary>
+            <DragAndDrop onDrop={handleDropFiles}>
                 <div className="pattern-canvas-scroll-content">
                 <div
                     className="pattern"
@@ -274,7 +261,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.repeating'}
                                     hkData1={id}
                                     selected={config.repeating}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.repeating')}</ButtonHK>
                                 <ButtonHK
@@ -283,7 +270,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.video'}
                                     hkData1={id}
                                     selected={config.video}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.video')}</ButtonHK>
                                 <ButtonHK
@@ -292,7 +279,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.rotation'}
                                     hkData1={id}
                                     selected={config.rotation}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.rotating')}</ButtonHK>
                                 <ButtonHK
@@ -301,7 +288,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.mask'}
                                     hkData1={id}
                                     selected={config.mask}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.mask')}</ButtonHK>
                                 <ButtonHK
@@ -310,7 +297,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.blur'}
                                     hkData1={id}
                                     selected={config.blur}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.blur')}</ButtonHK>
                                 <ButtonHK
@@ -319,7 +306,7 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     hkLabel={'pattern.hotkeysDescription.config.platformer'}
                                     hkData1={id}
                                     selected={config.platformer}
-                                    onClick={this.handleConfigToggle}
+                                    onClick={handleConfigToggle}
                                 >
                                     {t('plugins.platformer')}</ButtonHK>
                             </div>
@@ -334,27 +321,27 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                         autoblur={autoblur}
                                         autofocus={autofocus}
                                         className={"size-input-number"}
-                                        onChange={this.handleSetWidth}
+                                        onChange={handleSetWidth}
                                         value={width}
                                         {...inputNumberProps}/>
                                     <InputNumber
                                         autoblur={autoblur}
                                         autofocus={autofocus}
                                         className={"size-input-number"}
-                                        onChange={this.handleSetHeight}
+                                        onChange={handleSetHeight}
                                         value={height}
                                         {...inputNumberProps}/>
                                 </div>
                                 <div className={'flex-row'}>
                                     <ButtonHK
-                                        selected={this.props.importParams.fit}
-                                        onClick={this.handleFitChange}>{t('patternControls.stretch')}</ButtonHK>
+                                        selected={importParams.fit}
+                                        onClick={handleFitChange}>{t('patternControls.stretch')}</ButtonHK>
                                     <File
                                         autofocus={autofocus}
                                         autoblur={autofocus}
 
                                         name={id + '-fileInput'}
-                                        onChange={this.handleLoad}>{t('patternControls.load')}</File>
+                                        onChange={handleLoad}>{t('patternControls.load')}</File>
                                 </div>
                             </div>
 
@@ -364,18 +351,18 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                             <DeleteButton
                                 title={`${t('utils.p')}${id} (${index + 1})`}
                                 deleteText={t('utils.delete')}
-                                onDoubleClick={this.handleRemove}
+                                onDoubleClick={handleRemove}
                             />
                             <ButtonHK
                                 hkLabel={'pattern.hotkeysDescription.double'}
                                 hkData1={id}
                                 path={`pattern.${id}.double`}
-                                onClick={this.handleDouble}>{t('patternControls.double')}</ButtonHK>
+                                onClick={handleDouble}>{t('patternControls.double')}</ButtonHK>
                             <ButtonHK
                                 hkLabel={'pattern.hotkeysDescription.save'}
                                 hkData1={id}
                                 path={`pattern.${id}.save`}
-                                onClick={this.handleSave}>{t('patternControls.save')}</ButtonHK>
+                                onClick={handleSave}>{t('patternControls.save')}</ButtonHK>
 
                         </div>
                     </div>
@@ -402,12 +389,12 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                 selectionValue={selection.value.segments}
                                 selectionParams={selection.params}
 
-                                onSelectionChange={this.handleSelectionChange}
+                                onSelectionChange={handleSelectionChange}
 
                                 demonstration={demonstration}
-                                onDemonstrationUnload={this.handleDemonstrationUnload}
+                                onDemonstrationUnload={handleDemonstrationUnload}
 
-                                onCanvasRef={this.handleCanvasRef}
+                                onCanvasRef={handleCanvasRef}
                             />
                             {config.mask && (
                                 <Area
@@ -423,9 +410,9 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                                     selectionValue={selection.value.segments}
                                     selectionParams={selection.params}
 
-                                    onSelectionChange={this.handleSelectionChange}
+                                    onSelectionChange={handleSelectionChange}
 
-                                    onCanvasRef={this.handleMaskCanvasRef}
+                                    onCanvasRef={handleMaskCanvasRef}
                                 >
                                     <MaskControls
                                         patternId={id}
@@ -438,9 +425,9 @@ export class PatternComponent extends React.PureComponent<PatternComponentProps,
                 </div>
                 </div>
             </DragAndDrop>
-        );
-    }
-}
+        </PatternErrorBoundary>
+    );
+});
 
 
 const mapStateToProps: MapStateToProps<PatternComponentStateProps, PatternComponentOwnProps, AppState> = (state, {id}) => {
@@ -477,4 +464,3 @@ export const Pattern = connect<PatternComponentStateProps, PatternComponentActio
     mapStateToProps,
     mapDispatchToProps
 )(withTranslation("common")(PatternComponent));
-

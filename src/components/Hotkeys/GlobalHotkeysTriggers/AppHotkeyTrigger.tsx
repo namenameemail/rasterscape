@@ -30,11 +30,17 @@ export interface KeyState {
 
 export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
 
-export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
+const blocksInput = (activeElement: Element, keys: KeyProps['keys']) =>
+    activeElement.nodeName === NodeType.Input
+    && (!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE) || keys.length === 1)
 
-    handlePress = (e?: keyboardjs.KeyEvent) => {
+export const AppHotkeyTrigger: React.FunctionComponent<KeyProps> = React.memo((props) => {
+    const propsRef = React.useRef(props);
+    propsRef.current = props;
+
+    const handlePress = React.useRef((e?: keyboardjs.KeyEvent) => {
         const activeElement = document.activeElement;
-        const {onPress, keys, data, name} = this.props;
+        const {onPress, keys, data, name} = propsRef.current;
         const isProjectsPanel = name === 'projectsPanel' || isProjectsPanelHotkey(keys);
 
         if (isProjectsPanel) {
@@ -49,10 +55,7 @@ export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
         }
 
         if (!e || !activeElement) return
-        if (activeElement.nodeName === NodeType.Input
-            && (!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
-                || this.props.keys.length === 1)
-        ) {
+        if (blocksInput(activeElement, keys)) {
             if (isProjectsPanel) {
                 profileHotkeyAltP('blocked focus in input', {
                     activeElement: activeElement.nodeName,
@@ -64,60 +67,53 @@ export class AppHotkeyTrigger extends React.PureComponent<KeyProps, KeyState> {
 
         e.preventRepeat();
         onPress && onPress(e, keys, data);
-    };
+    }).current;
 
-    handleRelease = (e?: keyboardjs.KeyEvent) => {
+    const handleRelease = React.useRef((e?: keyboardjs.KeyEvent) => {
         if (!e) return
         const activeElement = document.activeElement;
 
         if (!activeElement) return
-        if (activeElement.nodeName === NodeType.Input
-            && (!activeElement.getAttribute(INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE)
-                || this.props.keys.length === 1)
-        ) {
+        if (blocksInput(activeElement, propsRef.current.keys)) {
             return;
         }
 
-        const {onRelease, keys, data} = this.props;
+        const {onRelease, keys, data} = propsRef.current;
         onRelease && onRelease(e, keys, data);
-    };
+    }).current;
 
-    componentDidMount() {
-        const {keys, emptyKeys, name} = this.props;
+    const prevPropsRef = React.useRef<KeyProps | null>(null);
 
-        if (name === 'projectsPanel' || isProjectsPanelHotkey(keys)) {
-            profileHotkeyAltP('keyboardjs bind', {name, keys});
-        }
+    React.useEffect(() => {
+        const prev = prevPropsRef.current;
+        const {keys, emptyKeys, name} = props;
 
-        if (keys || emptyKeys) {
-            keyboardjs.bind(keys, this.handlePress, this.handleRelease);
-        }
-    }
-
-    componentDidUpdate(prevProps: KeyProps) {
-        const {keys, emptyKeys, name} = this.props;
-
-        if (prevProps.keys !== keys) {
-            if (prevProps.name === 'projectsPanel' || isProjectsPanelHotkey(prevProps.keys)) {
-                profileHotkeyAltP('keyboardjs unbind', {name: prevProps.name, keys: prevProps.keys});
+        if (!prev) {
+            if (name === 'projectsPanel' || isProjectsPanelHotkey(keys)) {
+                profileHotkeyAltP('keyboardjs bind', {name, keys});
             }
-
-            keyboardjs.unbind(prevProps.keys, this.handlePress, this.handleRelease);
-
+            if (keys || emptyKeys) {
+                keyboardjs.bind(keys, handlePress, handleRelease);
+            }
+        } else if (prev.keys !== keys) {
+            if (prev.name === 'projectsPanel' || isProjectsPanelHotkey(prev.keys)) {
+                profileHotkeyAltP('keyboardjs unbind', {name: prev.name, keys: prev.keys});
+            }
+            keyboardjs.unbind(prev.keys, handlePress, handleRelease);
             if (keys || emptyKeys) {
                 if (name === 'projectsPanel' || isProjectsPanelHotkey(keys)) {
                     profileHotkeyAltP('keyboardjs bind', {name, keys});
                 }
-                keyboardjs.bind(keys, this.handlePress, this.handleRelease);
+                keyboardjs.bind(keys, handlePress, handleRelease);
             }
         }
-    }
 
-    componentWillUnmount() {
-        keyboardjs.unbind(this.props.keys, this.handlePress, this.handleRelease);
-    }
+        prevPropsRef.current = props;
+    });
 
-    render() {
-        return <></>;
-    }
-}
+    React.useEffect(() => () => {
+        keyboardjs.unbind(propsRef.current.keys, handlePress, handleRelease);
+    }, [handlePress, handleRelease]);
+
+    return null;
+});

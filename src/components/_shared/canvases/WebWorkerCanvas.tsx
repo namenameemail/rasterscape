@@ -27,9 +27,7 @@ export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWork
 
         const messageHandler = React.useCallback((ev: MessageEvent) => {
             if (!isRecord(ev.data)) return
-            const {imageData, error, log} = ev.data;
-
-            log && console.log(log);
+            const {imageData, error} = ev.data;
 
             if (error !== _error) {
                 setError(error);
@@ -80,8 +78,7 @@ export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWork
                         },
                         width, height
                     });
-                } catch (e) {
-                    console.log(22222);
+                } catch (_e) {
                 }
             };
             return !throttled ? _throttle(post, 100) : post;

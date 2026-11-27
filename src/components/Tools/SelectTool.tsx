@@ -37,11 +37,11 @@ export interface SelectToolProps extends SelectToolStateProps, SelectToolActionP
 
 }
 
-class SelectToolComponent extends React.PureComponent<SelectToolProps> {
+const SelectToolComponent: React.FunctionComponent<SelectToolProps> = React.memo((props) => {
+    const {setSelectToolParams, paramsValue, paramsConfigMap, t} = props;
 
-    handleParamChange = (data?: ButtonNumberEventData | SelectButtonsEventData) => {
+    const handleParamChange = (data?: ButtonNumberEventData | SelectButtonsEventData) => {
         if (!data) return
-        const {setSelectToolParams, paramsValue} = this.props;
         const {name, value} = data;
         if (name === 'mode' && isEnum(value, ESelectionMode)) {
             setSelectToolParams({...paramsValue, mode: value})
@@ -55,79 +55,77 @@ class SelectToolComponent extends React.PureComponent<SelectToolProps> {
             setSelectToolParams({...paramsValue, [name]: value})
         }
     };
-    handleBooleanParamChange = (data?: ButtonSelectEventData) => {
+    const handleBooleanParamChange = (data?: ButtonSelectEventData) => {
         if (!data || data.name !== 'autoReset') return
-        const {setSelectToolParams, paramsValue} = this.props;
         setSelectToolParams({
             ...paramsValue,
             autoReset: !data.selected
         })
     };
 
-    modeText = (item: any) => {
+    const modeText = (item: any) => {
         const {text} = item;
-        return this.props.t(`selectTypes.${text.toLowerCase()}`);
+        return t(`selectTypes.${text.toLowerCase()}`);
     };
-    curveTypeText = (item: any) => {
+    const curveTypeText = (item: any) => {
         const {value} = item;
-        return this.props.t(`select.curveType.${value}`);
+        return t(`select.curveType.${value}`);
     };
 
-    render() {
-        const {paramsValue, paramsConfigMap, t} = this.props;
-        const {mode, curveType, aut, ...otherParams} = paramsConfigMap;
-        return (
-            <div className='select-tool'>
+    const {mode, curveType, ...otherParams} = paramsConfigMap;
+    delete otherParams.aut;
+    return (
+        <div className='select-tool'>
 
-                <SelectButtons
-                    hkLabel={'select.hotkeysDescription.mode'}
-                    name="mode"
-                    path="select.mode"
-                    value={paramsValue.mode}
-                    getText={this.modeText}
-                    items={mode.props.items}
-                    onChange={this.handleParamChange}/>
+            <SelectButtons
+                hkLabel={'select.hotkeysDescription.mode'}
+                name="mode"
+                path="select.mode"
+                value={paramsValue.mode}
+                getText={modeText}
+                items={mode.props.items}
+                onChange={handleParamChange}/>
 
-                <div className={'flex-row'}>
-                    <ButtonHK
-                        path={`select.autoReset`}
-                        hkLabel={'select.hotkeysDescription.autoReset'}
-                        name="autoReset"
-                        selected={paramsValue.autoReset}
-                        onClick={this.handleBooleanParamChange}
-                    >
-                        {t('select.autoReset')}
-                    </ButtonHK>
-                    <div className={'select-tool-params'}>
-                        {paramsValue.mode === ESelectionMode.Points &&
-                        <SelectDrop
-                            hkLabel={'select.hotkeysDescription.curveType'}
-                            name="curveType"
-                            getText={this.curveTypeText}
-                            value={paramsValue.curveType}
-                            items={curveType.props.items}
-                            onChange={this.handleParamChange}/>}
+            <div className={'flex-row'}>
+                <ButtonHK
+                    path={`select.autoReset`}
+                    hkLabel={'select.hotkeysDescription.autoReset'}
+                    name="autoReset"
+                    selected={paramsValue.autoReset}
+                    onClick={handleBooleanParamChange}
+                >
+                    {t('select.autoReset')}
+                </ButtonHK>
+                <div className={'select-tool-params'}>
+                    {paramsValue.mode === ESelectionMode.Points &&
+                    <SelectDrop
+                        hkLabel={'select.hotkeysDescription.curveType'}
+                        name="curveType"
+                        getText={curveTypeText}
+                        value={paramsValue.curveType}
+                        items={curveType.props.items}
+                        onChange={handleParamChange}/>}
 
-                        {Object.values(otherParams).map(({name, props}) => (
-                            <ButtonNumberCF
-                                withoutCF
-                                value={name === 'beta' || name === 'tension' || name === 'alpha' ? paramsValue[name] : undefined}
-                                name={name}
-                                path={`selectTool.params.${name}`}
-                                hkLabel={'select.hotkeysDescription.curveParam.' + name}
-                                range={props.range}
-                                pres={2}
-                                valueD={50}
-                                onChange={this.handleParamChange}/>
-                        ))}
+                    {Object.values(otherParams).map(({name, props: paramProps}) => (
+                        <ButtonNumberCF
+                            key={name}
+                            withoutCF
+                            value={name === 'beta' || name === 'tension' || name === 'alpha' ? paramsValue[name] : undefined}
+                            name={name}
+                            path={`selectTool.params.${name}`}
+                            hkLabel={'select.hotkeysDescription.curveParam.' + name}
+                            range={paramProps.range}
+                            pres={2}
+                            valueD={50}
+                            onChange={handleParamChange}/>
+                    ))}
 
-                    </div>
                 </div>
-
             </div>
-        );
-    }
-}
+
+        </div>
+    );
+});
 
 
 const paramsConfigMapSelector = createSelector(

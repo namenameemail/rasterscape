@@ -10,7 +10,6 @@ import {
     crossSelectData,
     CrossSVGProps,
     dataNumber,
-    DragPointEvent,
     LineProps,
     lineSVG, RectCenterProps, rectCenterSVG,
     RectProps,
@@ -19,11 +18,22 @@ import {
 import {
     createVector,
     Vector,
-    vectorAdd,
-    vectorMul
 } from "../../../../utils/vector";
 import {RepeatsBezierGridParams} from "../../../../store/patterns/repeating/types";
 import {bezierGridNode, withBezierPoint} from "./bezierGridNode";
+import {BezierGridRepeatsGrid} from "./BezierGridRepeatsGrid";
+import {
+    CURVE_HELPER_LINE_WIDTH,
+    CURVE_LINE_WIDTH,
+    CURVE_POINT_LINE_MIN_WIDTH,
+    CURVE_POINT_LINE_WIDTH,
+    H,
+    HH,
+    SCALE_SPEED,
+    useDragPoint,
+    W,
+    WW,
+} from "./bezierGridRepeatsDrag";
 
 export interface CrossSelectData {
     xn0?: number;
@@ -55,96 +65,6 @@ export interface BezierCurveRepeatingProps {
 export interface BezierCurveRepeatingState {
     points: BezierPoints
 }
-
-const W = 210;
-const H = 140;
-const WW = 100;
-const HH = 100;
-const O = {x: 0, y: 0};
-
-
-type UseMoveHandler = (vec: Vector, e: MouseEvent) => void;
-
-const useMove = (
-    onMove: UseMoveHandler,
-    onUp?: UseMoveHandler,
-) => {
-    const [startPoint, setStartPoint] = React.useState<Vector | null>(null);
-
-    React.useEffect(() => {
-        if (startPoint) {
-
-            const moveHandler = (e: MouseEvent) => {
-                onMove(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
-            };
-
-            const upHandler = (e: MouseEvent) => {
-                onUp?.(createVector(e.pageX - startPoint.x, e.pageY - startPoint.y), e);
-                setStartPoint(null);
-                document.removeEventListener('mouseup', upHandler);
-            };
-
-            document.addEventListener('mousemove', moveHandler);
-            document.addEventListener('mouseup', upHandler);
-            return () => {
-                document.removeEventListener('mousemove', moveHandler);
-            };
-        }
-    }, [startPoint, onMove, onUp]);
-
-    const startMove = React.useCallback((e: DragPointEvent) => {
-        setStartPoint({x: e.pageX, y: e.pageY});
-    }, []);
-
-    return startMove;
-};
-
-type UseDragHandler = (vec: Vector, e: MouseEvent) => void;
-type UseDragUpHandler = (e: Vector) => void;
-
-
-const useDragPoint = (
-    onChange: UseDragHandler,
-    scale: number,
-    onUp?: UseDragUpHandler,
-) => {
-    const [startValue, setStartValue] = React.useState<Vector | null>(null);
-
-    const movePointHandler = React.useCallback((vec: Vector, e: MouseEvent) => {
-        if (!startValue) return
-        onChange(vectorAdd(startValue, vectorMul(vec, 1 / scale)), e);
-    }, [startValue, onChange, scale]);
-
-    const upPointHandler = React.useCallback((e: Vector) => {
-        console.log('up up ---drag point');
-        setStartValue(null);
-        onUp?.(e);
-    }, [onUp]);
-
-    const startMove = useMove(
-        movePointHandler,
-        upPointHandler,
-    );
-
-    const startDragPoint = React.useCallback((e: DragPointEvent, value: Vector) => {
-        console.log('start drag point');
-        startMove(e)
-
-        setStartValue(value);
-    }, [startMove]);
-
-    return startDragPoint;
-};
-
-const MIN_WIDTH_DOT = 0.8;
-
-const CURVE_LINE_WIDTH = 1;
-const CURVE_HELPER_LINE_WIDTH = 0.6;
-const CURVE_POINT_LINE_WIDTH = 0.8;
-const CURVE_POINT_LINE_MIN_WIDTH = 0.5;
-const GRID_DOT_LINE_WIDTH = 1;
-
-const SCALE_SPEED = 800;
 
 export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (props) => {
 
@@ -336,250 +256,22 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
         }
 
 
-
-        return (<>
-            {/*<Rect*/}
-            {/*    start={createVector(Math.min(i0, ilast), Math.min(j0, jlast))}*/}
-            {/*    size={createVector(Math.abs(ilast - i0), Math.abs(jlast - j0))}*/}
-            {/*    strokeWidth={0.4}*/}
-            {/*    minStrokeWidth={0.3}*/}
-            {/*    strokeDasharray={2}*/}
-            {/*    strokeDashoffset={2}*/}
-            {/*    stroke={'white'}*/}
-            {/*    fill={'transparent'}*/}
-            {/*    pointerEvents="none"*/}
-            {/*/>*/}
-            <CrossSVG
-                position={createVector(i0, j0)} size={300}
-                strokeWidth={0.3}
-                minStrokeWidth={0.2}
-                strokeDasharray={2}
-                strokeDashoffset={2}
-                stroke={'white'}
-                pointerEvents="none"
+        return (
+            <BezierGridRepeatsGrid
+                CrossSVG={CrossSVG}
+                Line={Line}
+                Rect={Rect}
+                RectCenterSVG={RectCenterSVG}
+                i0={i0}
+                j0={j0}
+                handleChangeXdStart={handleChangeXdStart}
+                handleChangeYdStart={handleChangeYdStart}
+                cords={cords}
+                value={value}
+                handleItemDown={handleItemDown}
+                handleItemEnter={handleItemEnter}
             />
-            {/*<CrossSVG*/}
-            {/*    position={createVector(ilast, jlast)} size={300}*/}
-            {/*    strokeWidth={0.5}*/}
-            {/*    minStrokeWidth={0.3}*/}
-            {/*    strokeDasharray={2}*/}
-            {/*    strokeDashoffset={2}*/}
-            {/*    stroke={'white'}*/}
-            {/*    pointerEvents="none"*/}
-            {/*/>*/}
-            <Line
-                start={createVector(i0, j0 -150)}
-                finish={createVector(i0, j0 + 150)}
-                strokeWidth={10}
-                stroke={'transparent'}
-                cursor={'col-resize'}
-                onMouseDown={handleChangeXdStart}
-            />
-            <Line
-                start={createVector(i0 -150, j0)}
-                finish={createVector(i0+ 150, j0 )}
-                strokeWidth={10}
-                stroke={'transparent'}
-                onMouseDown={handleChangeYdStart}
-                cursor={'row-resize'}
-            />
-            {/*<Line*/}
-            {/*    start={createVector(ilast, jlast -150)}*/}
-            {/*    finish={createVector(ilast, jlast + 150)}*/}
-            {/*    strokeWidth={10}*/}
-            {/*    stroke={'transparent'}*/}
-            {/*    cursor={'col-resize'}*/}
-            {/*    onMouseDown={handleChangeXdStart}*/}
-            {/*/>*/}
-            {/*<Line*/}
-            {/*    start={createVector(ilast -150, jlast)}*/}
-            {/*    finish={createVector(ilast+ 150, jlast )}*/}
-            {/*    strokeWidth={10}*/}
-            {/*    stroke={'transparent'}*/}
-            {/*    onMouseDown={handleChangeYdStart}*/}
-            {/*    cursor={'row-resize'}*/}
-            {/*/>*/}
-
-            {/*{linesx.map(x => (*/}
-            {/*    <Line*/}
-            {/*        start={createVector(*/}
-            {/*            x,*/}
-            {/*            -200*/}
-            {/*        )}*/}
-            {/*        finish={createVector(*/}
-            {/*            x,*/}
-            {/*            200*/}
-            {/*        )}*/}
-            {/*        strokeWidth={0.2}*/}
-            {/*        minStrokeWidth={0.1}*/}
-            {/*        stroke={'white'}*/}
-            {/*        pointerEvents="none"*/}
-            {/*    />*/}
-            {/*))}*/}
-            {/*{linesy.map(y => (*/}
-            {/*    <Line*/}
-            {/*        start={createVector(*/}
-            {/*            -200,*/}
-            {/*            y,*/}
-            {/*        )}*/}
-            {/*        finish={createVector(*/}
-            {/*            200,*/}
-            {/*            y*/}
-            {/*        )}*/}
-            {/*        strokeWidth={0.2}*/}
-            {/*        minStrokeWidth={0.1}*/}
-            {/*        stroke={'white'}*/}
-            {/*        pointerEvents="none"*/}
-            {/*    />*/}
-            {/*))}*/}
-
-            {cords.map(({origin, center, i, j, out, active}) => (<>
-                {/*{<CrossSVG*/}
-                {/*    opacity={out ? 0.1 : 0.1}*/}
-                {/*    position={corner}*/}
-                {/*    size={30}*/}
-                {/*    minSize={30}*/}
-                {/*    stroke={'white'}*/}
-                {/*    strokeWidth={out ? 0.8 : 0.5}*/}
-                {/*    minStrokeWidth={out ? 0.8 : 0.5}*/}
-                {/*    pointerEvents='none'*/}
-                {/*    data={`${i}-${j}`}*/}
-                {/*/>}*/}
-                {active ? (<>
-                    <CrossSVG
-                        opacity={out ? 0.4 : 1}
-                        position={center}
-                        size={8}
-                        minSize={6}
-                        stroke={'white'}
-                        strokeWidth={out ? 0.8 : 0.5}
-                        minStrokeWidth={out ? 0.8 : 0.5}
-                        pointerEvents='none'
-                        data={`${i}-${j}`}
-                    />
-
-
-               </> ) : (
-                   <>
-                    <RectCenterSVG
-                        opacity={out ? 0.3 : 1}
-                        fill={'white'}
-                        center={center}
-                        size={createVector(
-                            1.5,
-                            out ? 4 : 1.5
-                        )}
-                        minSize={createVector(
-                            0.8,
-                            out ? 4 : 0.8
-                        )}
-                        pointerEvents="none"
-                        strokeWidth={GRID_DOT_LINE_WIDTH}
-                        minStrokeWidth={MIN_WIDTH_DOT}
-                    />
-                    </>
-                )}
-                <Line
-                    start={origin}
-                    finish={center}
-                    strokeWidth={out ? 0.2 : 0.3}
-                    minStrokeWidth={out ? 0.1 : 0.2}
-                    stroke={'white'}
-                    pointerEvents="none"
-                />
-                <RectCenterSVG
-                    fill='transparent'
-                    center={center}
-                    size={createVector(10, 10)}
-                    minSize={createVector(2, 2)}
-                    data-id={`${i},${j}`}
-                    data-i={i}
-                    data-j={j}
-                    // cursor={out ? 'crosshair' : 'cell'}
-                    // cursor={out ? 'se-resize' : 'sw-resize'}
-                    cursor={'default'}
-                    onMouseDown={handleItemDown}
-                    onMouseEnter={handleItemEnter}
-                />
-            </>))}
-
-
-            {/* edges */}
-            <Line
-                start={createVector(
-                    Math.min(value[0].x, value[3].x),
-                    Math.min(value[0].y, value[3].y)
-                )}
-                finish={O}
-                strokeWidth={0.1}
-                minStrokeWidth={0.1}
-                stroke={'white'}
-                pointerEvents="none"
-            />
-            <Line
-                start={createVector(
-                    Math.max(value[0].x, value[3].x),
-                    Math.max(value[0].y, value[3].y)
-                )}
-                finish={createVector(
-                    WW,
-                    HH
-                )}
-                strokeWidth={0.1}
-                minStrokeWidth={0.1}
-                stroke={'white'}
-                pointerEvents="none"
-            />
-
-            <Line
-                start={createVector(
-                    Math.min(value[0].x, value[3].x),
-                    Math.max(value[0].y, value[3].y)
-                )}
-                finish={createVector(
-                    0,
-                    HH
-                )}
-                strokeWidth={0.1}
-                minStrokeWidth={0.1}
-                stroke={'white'}
-                pointerEvents="none"
-            />
-            <Line
-                start={createVector(
-                    Math.max(value[0].x, value[3].x),
-                    Math.min(value[0].y, value[3].y)
-                )}
-                finish={createVector(
-                    WW,
-                    0
-                )}
-                strokeWidth={0.1}
-                minStrokeWidth={0.1}
-                stroke={'white'}
-                pointerEvents="none"
-            />
-
-
-            <Rect
-                start={createVector(
-                    Math.min(value[0].x, value[3].x),
-                    Math.min(value[0].y, value[3].y)
-                )}
-                size={createVector(
-                    Math.max(value[0].x, value[3].x) - Math.min(value[0].x, value[3].x),
-                    Math.max(value[0].y, value[3].y) - Math.min(value[0].y, value[3].y)
-                )}
-                strokeWidth={0.1}
-                minStrokeWidth={0.1}
-                stroke={'white'}
-                fillOpacity={0}
-                pointerEvents="none"
-            />
-
-
-
-        </>);
+        );
     }, [Line, Rect, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleItemEnter, handleItemDown]);
 
     // BORDER OF CANVAS

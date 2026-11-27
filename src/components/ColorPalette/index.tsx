@@ -1,4 +1,3 @@
-import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store/index";
 import {Color} from "../_shared/Color";
@@ -20,18 +19,9 @@ export interface ColorProps extends ColorStateProps, ColorActionProps, ColorOwnP
 
 }
 
-export interface ColorState {
-
-}
-
-class ColorComponent extends React.PureComponent<ColorProps, ColorState> {
-    render() {
-        const {color, changeColor} = this.props;
-        return (
-            <Color color={color} onChange={changeColor} />
-        );
-    }
-}
+const ColorComponent = ({color, changeColor}: ColorProps) => (
+    <Color color={color} onChange={changeColor} />
+);
 
 const mapStateToProps: MapStateToProps<ColorStateProps, ColorOwnProps, AppState> = state => ({
     color: state.color.value

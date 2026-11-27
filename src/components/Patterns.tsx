@@ -58,77 +58,71 @@ export interface PatternsState {
 
 }
 
-class PatternsComponent extends React.PureComponent<PatternsProps, PatternsState> {
-
-    componentDidMount(): void {
-        this.ensureActivePattern(this.props);
+const ensureActivePattern = (
+    patternsIds: string[],
+    activePatternId: string | null,
+    setActive: PatternsActionProps['setActivePattern'],
+) => {
+    if (!patternsIds.length) {
+        if (activePatternId !== null) {
+            setActive(null);
+        }
+        return;
     }
 
-    componentDidUpdate(prevProps: Readonly<PatternsProps>): void {
-        if (
-            prevProps.patternsIds !== this.props.patternsIds ||
-            prevProps.activePatternId !== this.props.activePatternId
-        ) {
-            this.ensureActivePattern(this.props);
-        }
+    if (!activePatternId || !patternsIds.includes(activePatternId)) {
+        setActive(patternsIds[0]);
     }
+};
 
-    ensureActivePattern = ({patternsIds, activePatternId, setActivePattern}: PatternsProps) => {
-        if (!patternsIds.length) {
-            if (activePatternId !== null) {
-                setActivePattern(null);
-            }
-            return;
-        }
+const PatternsComponent: React.FunctionComponent<PatternsProps> = React.memo((props) => {
+    const {
+        patternsIds, removePattern,
+        updateSelection, setWidth,
+        setHeight,
+        save, load,
+        activePatternId,
+        currentProjectId,
+        setActivePattern: setActive,
+    } = props;
 
-        if (!activePatternId || !patternsIds.includes(activePatternId)) {
-            setActivePattern(patternsIds[0]);
-        }
-    };
+    React.useEffect(() => {
+        ensureActivePattern(patternsIds, activePatternId, setActive);
+    }, [patternsIds, activePatternId, setActive]);
 
-    render() {
-        const {
-            patternsIds, removePattern,
-            updateSelection, setWidth,
-            setHeight,
-            save, load,
-            activePatternId,
-            currentProjectId,
-        } = this.props;
-        const projectKey = currentProjectId ?? 'none';
-        return (
-            <div className="pattern-workspace" key={projectKey}>
-                <div className="pattern-stage">
-                    {patternsIds.map((id, index) => {
-                        return (
-                            <div
-                                key={id}
-                                className={cn('pattern-slot', {
-                                    'pattern-slot--active': id === activePatternId,
-                                })}
-                            >
-                                <Pattern
-                                    id={id}
-                                    index={index}
-                                    visible={id === activePatternId}
+    const projectKey = currentProjectId ?? 'none';
+    return (
+        <div className="pattern-workspace" key={projectKey}>
+            <div className="pattern-stage">
+                {patternsIds.map((id, index) => {
+                    return (
+                        <div
+                            key={id}
+                            className={cn('pattern-slot', {
+                                'pattern-slot--active': id === activePatternId,
+                            })}
+                        >
+                            <Pattern
+                                id={id}
+                                index={index}
+                                visible={id === activePatternId}
 
-                                    onSelectionChange={updateSelection}
-                                    onRemove={removePattern}
-                                    onSetWidth={setWidth}
-                                    onSetHeight={setHeight}
+                                onSelectionChange={updateSelection}
+                                onRemove={removePattern}
+                                onSetWidth={setWidth}
+                                onSetHeight={setHeight}
 
-                                    onSave={save}
-                                    onLoad={load}
-                                />
-                            </div>
-                        );
-                    })}
-                </div>
-                <PatternNavigationBar/>
+                                onSave={save}
+                                onLoad={load}
+                            />
+                        </div>
+                    );
+                })}
             </div>
-        );
-    }
-}
+            <PatternNavigationBar/>
+        </div>
+    );
+});
 
 
 const mapStateToProps: MapStateToProps<PatternsStateProps, {}, AppState> = state => ({

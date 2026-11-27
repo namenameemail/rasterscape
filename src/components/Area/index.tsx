@@ -60,119 +60,94 @@ export interface AreaState {
 
 const getAreaStyle = (rotation?: RotationValue, _width?: number, _height?: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${rotation.offset.xd}px) translateY(${-rotation.offset.yd}px)`,
-} : null;
+} : undefined;
 
 const getStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transformOrigin: `${width / 2 + rotation.offset?.xc}px ${height / 2 - rotation.offset?.yc}px`,
     transform: `rotate(${rotation.angle}deg)`,
-} : null;
+} : undefined;
 const getRotationCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2 + rotation.offset?.xc}px) translateY(${height / 2 - rotation.offset?.yc}px)`,
-} : null;
+} : undefined;
 const getOffsetCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2 - rotation.offset?.xd}px) translateY(${height / 2 + rotation.offset?.yd}px)`,
-} : null;
+} : undefined;
 const getCenterStyle = (rotation: RotationValue | undefined, width: number, height: number) => rotation?.rotateDrawAreaElement ? {
     transform: `translateX(${width / 2}px) translateY(${height / 2}px)`,
-} : null;
+} : undefined;
 
-class AreaComponent extends React.PureComponent<AreaProps, AreaState> {
+const AreaComponent: React.FunctionComponent<AreaProps> = React.memo((props) => {
+    const {
+        mask,
+        currentTool,
+        brushType,
+        name,
+        height,
+        width,
+        selectionValue,
+        selectionParams,
+        onSelectionChange,
+        rotation,
+        disabled,
+        selectUnable,
+        children,
+        onCanvasRef
+    } = props;
 
+    const areaStyle = getAreaStyle(rotation, width, height);
+    const style = getStyle(rotation, width, height);
+    const rotationCenterStyle = getRotationCenterStyle(rotation, width, height);
+    const offsetCenterStyle = getOffsetCenterStyle(rotation, width, height);
+    const centerStyle = getCenterStyle(rotation, width, height);
 
-    constructor(props: AreaProps) {
-        super(props);
-        this.state = {
-            style: getStyle(props.rotation, props.width, props.height),
-            areaStyle: getAreaStyle(props.rotation, props.width, props.height),
-            rotationCenterStyle: getRotationCenterStyle(props.rotation, props.width, props.height),
-            offsetCenterStyle: getOffsetCenterStyle(props.rotation, props.width, props.height),
-            centerStyle: getCenterStyle(props.rotation, props.width, props.height),
-            rotation: props.rotation
-        };
-    }
-
-
-    static getDerivedStateFromProps(props: AreaProps, _state: AreaState) {
-        // if (state.rotation !== props.rotation) {
-        return {
-            rotation: props.rotation,
-            style: getStyle(props.rotation, props.width, props.height),
-            areaStyle: getAreaStyle(props.rotation, props.width, props.height),
-            rotationCenterStyle: getRotationCenterStyle(props.rotation, props.width, props.height),
-            offsetCenterStyle: getOffsetCenterStyle(props.rotation, props.width, props.height),
-            centerStyle: getCenterStyle(props.rotation, props.width, props.height),
-        }
-        // }
-    }
-
-    render() {
-        const {
-            mask,
-            currentTool,
-            brushType,
-            name,
-            height,
-            width,
-            // imageValue,
-            selectionValue,
-            selectionParams,
-            onSelectionChange,
-            rotation,
-            disabled,
-            selectUnable,
-            children,
-            onCanvasRef
-        } = this.props;
-
-        const isSelectionTool = selectionTools.indexOf(currentTool) !== -1;
-        return (
-            <div
-                style={this.state.areaStyle}
-                className={cn("area", {
-                    'area-selection-on': isSelectionTool,
-                    mask,
-                    disabled,
-                })}
+    const isSelectionTool = selectionTools.indexOf(currentTool) !== -1;
+    return (
+        <div
+            style={areaStyle}
+            className={cn("area", {
+                'area-selection-on': isSelectionTool,
+                mask,
+                disabled,
+            })}
+        >
+            <CanvasLight
+                name={name}
+                disabled={disabled}
+                style={style}
+                onCanvasRef={onCanvasRef}
             >
-                <CanvasLight
+                <Selection
+                    isUnable={selectUnable}
+                    isActive={isSelectionTool}
                     name={name}
-                    disabled={disabled}
-                    style={this.state.style}
-                    onCanvasRef={onCanvasRef}
-                >
-                    <Selection
-                        isUnable={selectUnable}
-                        isActive={isSelectionTool}
-                        name={name}
-                        width={width}
-                        height={height}
-                        value={selectionValue}
-                        params={selectionParams}
-                        onChange={onSelectionChange}
-                        transparent={currentTool === EToolType.Brush && brushType === EBrushType.Select}
+                    width={width}
+                    height={height}
+                    value={selectionValue}
+                    params={selectionParams}
+                    onChange={onSelectionChange}
+                    transparent={currentTool === EToolType.Brush && brushType === EBrushType.Select}
+                />
+            </CanvasLight>
+            {rotation?.changing && (
+                <>
+                    <div
+                        className={'area-center'}
+                        style={rotationCenterStyle}
                     />
-                </CanvasLight>
-                {rotation?.changing && (
-                    <>
-                        <div
-                            className={'area-center'}
-                            style={this.state.rotationCenterStyle}
-                        />
-                        <div
-                            className={'area-center'}
-                            style={this.state.offsetCenterStyle}
-                        />
-                        <div
-                            className={'area-center'}
-                            style={this.state.centerStyle}
-                        />
-                    </>
-                )}
-                {children}
-            </div>
-        );
-    }
-}
+                    <div
+                        className={'area-center'}
+                        style={offsetCenterStyle}
+                    />
+                    <div
+                        className={'area-center'}
+                        style={centerStyle}
+                    />
+                </>
+            )}
+            {children}
+        </div>
+    );
+});
 
 const mapStateToProps: MapStateToProps<AreaStateProps, AreaOwnProps, AppState> = (state) => ({
     currentTool: state.tool.current,

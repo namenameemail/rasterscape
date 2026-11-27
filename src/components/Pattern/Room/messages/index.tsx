@@ -16,8 +16,6 @@ export const getMessageComponent = (data: MessageData): React.ComponentType<any>
         return MessageComponentByType[MessageType._StringDefault];
     }
 
-    console.log(MessageComponentByType, data.type);
-
     const type = data.type
     return (
         (type && MessageComponentByType[type]) || MessageComponentByType[MessageType.UserMessage]
