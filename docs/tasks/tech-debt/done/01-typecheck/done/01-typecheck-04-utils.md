@@ -2,7 +2,7 @@
 
 **Статус: закрыт** (2026-11-21).
 
-Группа из [оглавления typecheck](../01-typecheck/README.md). Цифры на 20 ноября 2026, команда `tsc -p tsconfig.app.json --noEmit`.
+Группа из [оглавления typecheck](../README.md). Цифры на 20 ноября 2026, команда `tsc -p tsconfig.app.json --noEmit`.
 
 ## Сейчас
 
