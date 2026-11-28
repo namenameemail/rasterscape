@@ -6,18 +6,16 @@ import {isEnum} from '../../Tools/isEnum'
 import {ButtonHK} from '../../_shared/buttons/hotkeyed/ButtonHK'
 import {Translations} from '../../../store/language/helpers'
 import {LabelFormatter} from '../../../store/hotkeys/label-formatters'
-import {InputNumber, InputNumberProps} from '../../_shared/inputs/InputNumber'
+import {BlurEnterNumberInput} from 'bbuutoonnss'
 import {ButtonNumberCF} from '../../_shared/buttons/hotkeyed/ButtonNumberCF'
 import {VideoControlsProps} from './types'
 
 const availableCFTypes = [ECFType.FXY, ECFType.DEPTH]
 
-const inputNumberProps: Pick<InputNumberProps, 'min' | 'max' | 'step' | 'delay' | 'notZero'> = {
+const inputNumberProps = {
     min: 0,
     max: Number.MAX_SAFE_INTEGER,
     step: 1,
-    delay: 1000,
-    notZero: true,
 }
 
 const volumeGhostRange: [number, number] = [0, 1]
@@ -81,7 +79,8 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
         setChangeFunction(patternId, data.value)
     }
 
-    const handleChangeStackSize = (value: number) => {
+    const handleChangeStackSize = (value: number | undefined) => {
+        if (typeof value !== 'number') return
         setStackSize(patternId, value)
     }
 
@@ -107,10 +106,12 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
 
     return (
         <div className={'video-controls-cube-params'}>
-            <InputNumber
-                autoblur={autoblur}
-                autofocus={autofocus}
-                className={'stack-size-input-number'}
+            <BlurEnterNumberInput
+                className={'input-number stack-size-input-number'}
+                changeOnBlur
+                changeOnEnter
+                onMouseEnter={(e) => { if (autofocus) e.currentTarget.focus() }}
+                onMouseLeave={(e) => { if (autoblur) e.currentTarget.blur() }}
                 onChange={handleChangeStackSize}
                 value={params.stackSize}
                 {...inputNumberProps}

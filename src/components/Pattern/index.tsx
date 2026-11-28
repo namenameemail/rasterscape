@@ -2,7 +2,7 @@ import * as React from "react";
 import "../../styles/pattern.scss";
 import {HistoryControls} from "./HistoryControls";
 import {Area} from "../Area";
-import {InputNumber} from "../_shared/inputs/InputNumber";
+import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 import {RotationControls} from "./Rotating/RotatingControls";
 import {RepeatingControls} from "./Repeating/RepeatingControls";
 import {SelectionControls} from "./SelectionControls";
@@ -28,8 +28,7 @@ import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
 import {setDemonstrationEnabled} from "../../store/patterns/demonstration/actions";
 import {MaskControls} from "./Mask/MaskControls";
 import {setDrawer} from "../../store/patterns/room/actions";
-import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
-import {DropFile, File, HiddenScroll, readImageFile, type ButtonSelectEventData} from "bbuutoonnss";
+import {DropFile, File, HiddenScroll, readImageFile, BlurEnterNumberInput, type ButtonSelectEventData} from "bbuutoonnss";
 import {PatternErrorBoundary} from "./PatternErrorBoundary";
 
 export interface PatternComponentStateProps {
@@ -102,7 +101,7 @@ export interface PatternComponentState {
     error?: Error
 }
 
-const inputNumberProps = {min: 0, max: null, step: 1, delay: 1000, notZero: true};
+const inputNumberProps = {min: 0, step: 1};
 
 export const PatternComponent = React.memo(function PatternComponent(props: PatternComponentProps) {
     const {
@@ -165,19 +164,22 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
 
     const handleDouble = () => doublePattern(id);
 
-    const handleSetWidth = (newWidth: number) => {
-        if (width !== newWidth) {
-            if (newWidth)
-                onSetWidth(id, newWidth)
-            else
-                onSetWidth(id, width)
-        }
+    const handleSetWidth = (newWidth: number | undefined) => {
+        if (typeof newWidth !== 'number' || width === newWidth) return
+        onSetWidth(id, newWidth || width)
     };
 
-    const handleSetHeight = (newHeight: number) => {
-        if (height !== newHeight) {
-            onSetHeight(id, newHeight)
-        }
+    const handleSetHeight = (newHeight: number | undefined) => {
+        if (typeof newHeight !== 'number' || height === newHeight) return
+        onSetHeight(id, newHeight)
+    };
+
+    const handleNumberMouseEnter = (e: React.MouseEvent<HTMLInputElement>) => {
+        if (autofocus) e.currentTarget.focus()
+    };
+
+    const handleNumberMouseLeave = (e: React.MouseEvent<HTMLInputElement>) => {
+        if (autoblur) e.currentTarget.blur()
     };
 
     const handleConfigToggle = (data?: ButtonSelectEventData) => {
@@ -310,17 +312,21 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
                             <HistoryControls patternId={id}/>}
                             <div className={'flex-col'}>
                                 <div className={'flex-row'}>
-                                    <InputNumber
-                                        autoblur={autoblur}
-                                        autofocus={autofocus}
-                                        className={"size-input-number"}
+                                    <BlurEnterNumberInput
+                                        className={"input-number size-input-number"}
+                                        changeOnBlur
+                                        changeOnEnter
+                                        onMouseEnter={handleNumberMouseEnter}
+                                        onMouseLeave={handleNumberMouseLeave}
                                         onChange={handleSetWidth}
                                         value={width}
                                         {...inputNumberProps}/>
-                                    <InputNumber
-                                        autoblur={autoblur}
-                                        autofocus={autofocus}
-                                        className={"size-input-number"}
+                                    <BlurEnterNumberInput
+                                        className={"input-number size-input-number"}
+                                        changeOnBlur
+                                        changeOnEnter
+                                        onMouseEnter={handleNumberMouseEnter}
+                                        onMouseLeave={handleNumberMouseLeave}
                                         onChange={handleSetHeight}
                                         value={height}
                                         {...inputNumberProps}/>
