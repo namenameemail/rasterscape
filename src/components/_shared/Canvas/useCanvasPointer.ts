@@ -1,6 +1,6 @@
 import React from 'react';
 import {canvasToImageData} from "../../../utils/canvas/helpers/imageData";
-import {coordHelper} from "../../Area/canvasPosition.servise";
+import {coordHelper} from "../../Area/canvasPosition.service";
 import {CanvasPoint, CanvasProps} from "./types";
 import {canvasPointFromPage, equalCanvasPoints, toCanvasEvent} from "./canvasPoint";
 

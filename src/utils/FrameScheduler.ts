@@ -1,4 +1,4 @@
-import { coordHelper, coordHelper2, coordHelper3 } from '../components/Area/canvasPosition.servise'
+import { coordHelper, coordHelper2, coordHelper3 } from '../components/Area/canvasPosition.service'
 import { profileLogger } from './profiling/ProfileLogger'
 import { profileDebug } from './profileDebug'
 

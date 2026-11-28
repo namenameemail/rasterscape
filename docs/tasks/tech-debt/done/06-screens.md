@@ -26,7 +26,7 @@
 | 316 | `src/components/Tools/Line.tsx` |
 | 301 | `src/components/Pattern/Platformer/PlatformerControls.tsx` |
 | 268 | `src/components/_shared/Canvas/CanvasLight.tsx` |
-| 245 | `src/components/ChangeF/Depth/DeepthCF.tsx` |
+| 245 | `src/components/ChangeF/Depth/DepthCF.tsx` |
 | 190 | `src/components/Pattern/Rotating/RotatingControls.tsx` |
 | 188 | `src/components/Area/index.tsx` |
 | 169 | `src/components/ChangeF/Fxy/index.tsx` |
@@ -64,7 +64,7 @@
 | 698 | `src/components/Pattern/Repeating/BezierGrid/BezierGridRepeatsSVGUI.tsx` |
 | 695 | `src/components/Pattern/VideoControls/VideoOffsetForm/index.tsx` |
 | 622 | `src/components/Pattern/Repeating/FlatGrid/FlatGridRepeatsSVGUI.tsx` |
-| 597 | `src/components/_shared/SVG/BezierCurveRepeating_v03.tsx` |
+| 597 | `src/components/_shared/SVG/BezierCurveRepeating.tsx` |
 
 Длинные классы из первой таблицы тоже резать, когда перевод на функцию всё ещё оставляет файл длиннее 500 строк: видео, холст, выделение, числовая кнопка.
 
@@ -76,7 +76,7 @@
 |------|-----------|
 | `Pattern/Repeating/FlatGrid/FlatGridRepeatsSVGUI.tsx` | `up up ---drag point`, `start drag point` |
 | `Pattern/Repeating/BezierGrid/BezierGridRepeatsSVGUI.tsx` | то же |
-| `_shared/SVG/BezierCurveRepeating_v03.tsx` | то же |
+| `_shared/SVG/BezierCurveRepeating.tsx` | то же |
 | `_shared/Canvas/index.tsx` | `enter` |
 | `_shared/Canvas/Demonstration.tsx` | `played` |
 | `_shared/canvases/WebWorkerCanvas.tsx` | переданный `log`, `22222` |

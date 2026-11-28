@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-28 19:26 — [9 имена с опечатками](tech-debt/done/01-findings.md)
 - 2026-11-28 00:54 — [06 экраны к современному виду](tech-debt/done/06-screens.md)
 - 2026-11-27 16:09 — [01 токены кнопки](done/button-styles/done/01-button-variables.md)
 - 2026-11-23 21:52 — [3.06 ширина и высота](tech-debt/done/03-store-boundary/done/06-size.md)

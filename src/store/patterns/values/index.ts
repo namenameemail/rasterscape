@@ -1,6 +1,6 @@
 import {createMaskedImageFromImageData} from "../../../utils/canvas/helpers/imageData";
 import {SelectionBBox} from "../selection/types";
-import {imageDebug} from "../../../components/Area/canvasPosition.servise";
+import {imageDebug} from "../../../components/Area/canvasPosition.service";
 
 export interface PatternItemValues {
     current?: HTMLCanvasElement;

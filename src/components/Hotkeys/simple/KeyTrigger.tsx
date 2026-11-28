@@ -1,7 +1,7 @@
 import * as React from "react";
 import keyboardjs from "keyboardjs";
 import {NodeType} from "../../../utils/consts";
-import {coordHelper} from "../../Area/canvasPosition.servise";
+import {coordHelper} from "../../Area/canvasPosition.service";
 
 export interface UserHotkeyTriggerProps {
     keyValue?: string

@@ -7,7 +7,7 @@ import {
     coordHelper4,
     coordHelper5,
     TextHelper,
-} from '../canvasPosition.servise'
+} from '../canvasPosition.service'
 import { profileLogger, ProfileSummary } from '../../../utils/profiling/ProfileLogger'
 import {
     getProfileSet,

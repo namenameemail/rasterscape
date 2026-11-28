@@ -8,7 +8,7 @@ import {withTranslation, WithTranslation} from "react-i18next";
 import {ChangeFunctionState, ECFType} from "../../store/changeFunctions/types";
 import {WaveCF} from "./Wave";
 import {FxyCF} from "./Fxy";
-import {DepthCF} from "./Depth/DeepthCF";
+import {DepthCF} from "./Depth/DepthCF";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 
 export interface ChangeFItemStateProps {

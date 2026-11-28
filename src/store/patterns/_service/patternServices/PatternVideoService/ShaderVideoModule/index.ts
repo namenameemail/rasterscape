@@ -1,6 +1,6 @@
 import fs from './shaders/frag.glsl'
 import vs from './shaders/vert.glsl'
-import {coordHelper4} from '../../../../../../components/Area/canvasPosition.servise'
+import {coordHelper4} from '../../../../../../components/Area/canvasPosition.service'
 import {initShaders} from './utils/cuon-utils'
 import {Matrix4} from './utils/cuon-matrix'
 import {getGlContext} from '../../../../../../gl/GlContext'
