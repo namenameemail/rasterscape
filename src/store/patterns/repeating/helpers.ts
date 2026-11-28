@@ -1,5 +1,5 @@
 
-import {Bezier} from "bezier-js";
+import {bezierCurve} from "../../../components/_shared/SVG/_utils";
 import {ERepeatsType, RepeatsBezierGridParams, RepeatsFlatGridParams, RepeatsParams, RepeatsValue} from "./types";
 import {getFunctionState} from "../../../utils/patterns/function";
 import {EToolType} from "../../tool/types";
@@ -74,15 +74,14 @@ export const getRepeatingCoords = (options: GetRepeatsCoordsOptions): RepeatingC
 export const repeatsCoordsByType = {
     [ERepeatsType.BezierGrid]: (x: number, y: number, width: number, height: number, params: RepeatsBezierGridParams) => {
         const {xd: xn, yd: yn, bezierPoints, xn0, yn0, xn1, yn1} = params;
-        if (!bezierPoints) return [{x, y, id: canvasItemId(0, 0)}]
+        const curve = bezierPoints ? bezierCurve(bezierPoints) : null
+        if (!curve) return [{x, y, id: canvasItemId(0, 0)}]
 
         const xd = width / xn;
         const yd = height / yn;
 
 
         const array = [];
-
-        const curve = new Bezier(bezierPoints);
 
         let i, j;
         for (let inorm = 0; inorm < 1 + xn0 + xn1; inorm++) {
