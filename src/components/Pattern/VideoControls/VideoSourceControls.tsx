@@ -3,6 +3,7 @@ import {VideoSourceType} from '../../../store/patterns/video/types'
 import {SelectDrop} from '../../_shared/buttons/complex/SelectDrop'
 import {patternsService} from '../../../store'
 import {SelectButtonsEventData} from '../../_shared/buttons/complex/SelectButtons'
+import {isEnum} from '../../Tools/isEnum'
 import {ButtonHK} from '../../_shared/buttons/hotkeyed/ButtonHK'
 import {SelectVideoDevice} from 'bbuutoonnss'
 import {HoverPatternSelect} from '../HoverPatternSelect'
@@ -40,6 +41,7 @@ export const VideoSourceControls = (props: VideoControlsProps) => {
     }
 
     const handleChangeSourceType = (data: SelectButtonsEventData) => {
+        if (!isEnum(data.value, VideoSourceType)) return
         setVideoSourceType(patternId, data.value)
     }
 

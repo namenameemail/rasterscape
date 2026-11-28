@@ -95,8 +95,8 @@ const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKP
         click: (e) => buttonRef.current?.click(e),
     }), [buttonRef]);
 
-    const handleHotkeyTrigger = React.useCallback((e: keyboardjs.KeyEvent, _hotkey?: unknown, _data?: unknown, isRelease?: boolean) => {
-        buttonRef.current?.click(e);
+    const handleHotkeyTrigger = React.useCallback((_e: keyboardjs.KeyEvent, _hotkey?: unknown, _data?: unknown, isRelease?: boolean) => {
+        buttonRef.current?.click();
         !isRelease && setTimeout(setPressed, 200, false);
     }, [setPressed, buttonRef]);
 

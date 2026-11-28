@@ -1,10 +1,14 @@
 import {type ButtonSelectEventData, type ButtonSelectProps} from "bbuutoonnss";
 import {ChangeFunctionState, ECFType} from "../../../../../store/changeFunctions/types";
+import {DragPoint} from "./valueD";
 
-export interface ButtonNumberEventData extends ButtonSelectEventData {
+export interface ButtonNumberEventData extends Omit<ButtonSelectEventData, 'e' | 'value'> {
+    value?: number
+    e?: DragPoint | React.KeyboardEvent | KeyboardEvent | null
 }
 
-export interface ButtonNumberProps extends ButtonSelectProps {
+export interface ButtonNumberProps extends Omit<ButtonSelectProps, 'onChange' | 'onMouseDown' | 'onMouseUp' | 'onClick' | 'value'> {
+    value?: number
 
     integer?: boolean
 

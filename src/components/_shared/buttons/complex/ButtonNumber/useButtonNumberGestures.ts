@@ -4,6 +4,23 @@ import {ButtonNumberProps} from "./buttonNumberTypes";
 import {DragPoint} from "./valueD";
 import {buttonNumberStep, calcButtonNumberValue} from "./calcButtonNumberValue";
 
+const dragPointFromEvent = (e: object): DragPoint | null => {
+    if (
+        !('clientX' in e) || typeof e.clientX !== 'number'
+        || !('clientY' in e) || typeof e.clientY !== 'number'
+        || !('pageX' in e) || typeof e.pageX !== 'number'
+        || !('pageY' in e) || typeof e.pageY !== 'number'
+    ) return null;
+    return {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        pageX: e.pageX,
+        pageY: e.pageY,
+        movementX: 'movementX' in e && typeof e.movementX === 'number' ? e.movementX : 0,
+        movementY: 'movementY' in e && typeof e.movementY === 'number' ? e.movementY : 0,
+    };
+};
+
 interface ButtonNumberHandle {
     focus(): void
     handlePress(e?: any, priority?: boolean): void
@@ -159,25 +176,38 @@ export const useButtonNumberGestures = (args: {
             return;
         }
 
-        const {e} = data;
-        e.persist();
-        eRef.current = e;
-
-        // redPoint1.set(e.clientX, e.clientY);
+        const event = data.e;
+        if (!event) return;
+        const point = dragPointFromEvent(event);
+        if (!point) return;
+        event.persist();
+        eRef.current = point;
 
         const {onMouseDown, name, selected} = propsRef.current;
         const {current: value} = valueRef;
 
-        onMouseDown && onMouseDown({e, value, name, selected});
+        onMouseDown && onMouseDown({e: point, value, name, selected});
 
         setStartValue(value);
-        setStartPoint([e.clientX, e.clientY]);
+        setStartPoint([point.clientX, point.clientY]);
         setClicked(true);
 
         // coordHelper2.writeln('start', e.clientX, e.clientY);
     };
 
-    const handleLeave = (_e?: React.MouseEvent) => {
+    const handleClick = (data?: ButtonSelectEventData) => {
+        const {onClick, name, selected} = propsRef.current;
+        if (!onClick) return;
+        onClick({
+            name: data?.name ?? name,
+            selected: data?.selected ?? selected,
+            data: data?.data,
+            value: typeof data?.value === 'number' ? data.value : undefined,
+            e: data?.e ? dragPointFromEvent(data.e) : null,
+        });
+    };
+
+    const handleLeave = () => {
     };
 
     const handlePress = (e?: any, priority?: boolean) => {
@@ -258,7 +288,8 @@ export const useButtonNumberGestures = (args: {
         i *= e.shiftKey ? 10 : 1;
 
         const {onChange, name, value: oldValue, selected, pres} = propsRef.current;
-        const value = oldValue + i * buttonNumberStep(pres ?? 0);
+        const base = typeof oldValue === 'number' ? oldValue : 0;
+        const value = base + i * buttonNumberStep(pres ?? 0);
         onChange?.({e, value, name, selected});
     };
 
@@ -307,5 +338,5 @@ export const useButtonNumberGestures = (args: {
         handleRelease: (e?: any) => releaseHandlerRef.current(e),
     }), [buttonRef]);
 
-    return {handleDown, handleLeave, handleKeyDown, handleKeyUp};
+    return {handleDown, handleClick, handleLeave, handleKeyDown, handleKeyUp};
 };

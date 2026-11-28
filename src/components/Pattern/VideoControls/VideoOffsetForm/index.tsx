@@ -12,6 +12,7 @@ import './styles.scss';
 import {ButtonNumberCF} from "../../../_shared/buttons/hotkeyed/ButtonNumberCF";
 import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumber";
 import {SelectButtonsEventData} from "../../../_shared/buttons/complex/SelectButtons";
+import {isEnum} from "../../../Tools/isEnum";
 import {VideoParams} from "../../../../store/patterns/video/types";
 import cn from 'classnames'
 import {VideoOffsetCube} from './VideoOffsetCube'
@@ -184,7 +185,7 @@ export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
     const handlerDownZ1 = useMemo(() => handlerDownZ('z1'), [handlerDownZ])
 
     const handleChangeCameraAxis = useCallback((data?: SelectButtonsEventData) => {
-        if (data?.value == null) return
+        if (!data || !isEnum(data.value, CameraAxis)) return
         onCameraAxisChange(data.value)
     }, [onCameraAxisChange])
 

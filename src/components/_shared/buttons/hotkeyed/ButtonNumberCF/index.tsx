@@ -192,13 +192,13 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
     const handleCFChange = React.useCallback((data?: SelectButtonsEventData) => {
         const changeFunctionId = data?.value;
         const bounds = range ?? (from != null && to != null ? [from, to] as [number, number] : undefined);
-        if (typeof changeFunctionId !== 'string' || !bounds) return;
+        if (typeof changeFunctionId !== 'string' || !bounds || typeof value !== 'number') return;
         setValueInChangingList(path, changeFunctionId, bounds, value);
     }, [setValueInChangingList, path, range, from, to, value]);
 
     const handleChange = React.useCallback((data?: ButtonNumberEventData) => {
         onChange?.(data);
-        setStartValue(path, value);
+        if (typeof value === 'number') setStartValue(path, value);
     }, [onChange, setStartValue, path, value]);
 
     const handleMouseDown = React.useCallback((e?: ButtonNumberEventData) => {
@@ -226,7 +226,9 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
     }, [activateValueChanging, path, onRelease]);
 
     const handleCFMouseEnter = React.useCallback((data: SelectButtonsEventData) => {
-        setCFHighlights(data?.value?.id);
+        const item = data?.value;
+        if (!item || typeof item !== 'object' || !('id' in item) || typeof item.id !== 'string') return;
+        setCFHighlights(item.id);
     }, [setCFHighlights]);
     const handleCFMouseLeave = React.useCallback((_data: SelectButtonsEventData) => {
         setCFHighlights(undefined);

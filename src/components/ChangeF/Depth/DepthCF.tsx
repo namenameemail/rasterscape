@@ -56,7 +56,7 @@ const componentsSelectItems = [
 
 export const DepthCFComponent: React.FunctionComponent<DepthCFProps> = React.memo((props) => {
     const {params, t, functionParams, name, changeCFParams, removeDepthCfPattern, addDepthCfPattern} = props;
-    const patternButtonRef = React.useRef<HTMLButtonElement>(null);
+    const patternButtonRef = React.useRef<React.ElementRef<typeof ButtonHK>>(null);
 
     const handleParamChange = (index: number, paramName: string, value: unknown) => {
         const current = params.items[index]

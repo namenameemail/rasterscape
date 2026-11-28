@@ -2,6 +2,7 @@ import {VideoSourceType, VolumeBackground} from '../../../store/patterns/video/t
 import {SelectDrop} from '../../_shared/buttons/complex/SelectDrop'
 import {ChangeFunctionConstants, ECFType} from '../../../store/changeFunctions/types'
 import {SelectButtonsEventData} from '../../_shared/buttons/complex/SelectButtons'
+import {isEnum} from '../../Tools/isEnum'
 import {ButtonHK} from '../../_shared/buttons/hotkeyed/ButtonHK'
 import {Translations} from '../../../store/language/helpers'
 import {LabelFormatter} from '../../../store/hotkeys/label-formatters'
@@ -68,6 +69,7 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
     }
 
     const handleChangeVolumeBackground = (data: SelectButtonsEventData) => {
+        if (!isEnum(data.value, VolumeBackground)) return
         setVideoVolumeBackground(patternId, data.value)
     }
 
@@ -75,6 +77,7 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
     const volumeBackgroundGetText = (id: VolumeBackground) => t('pattern.video.volumeBackground.' + id)
 
     const handleChangeChangeFunction = (data: SelectButtonsEventData) => {
+        if (typeof data.value !== 'string') return
         setChangeFunction(patternId, data.value)
     }
 
@@ -91,7 +94,9 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
     }
 
     const handleCFMouseEnter = (data: SelectButtonsEventData) => {
-        setCFHighlights(data?.value?.id)
+        const item = data?.value
+        if (!item || typeof item !== 'object' || !('id' in item) || typeof item.id !== 'string') return
+        setCFHighlights(item.id)
     }
     const handleCFMouseLeave = () => {
         setCFHighlights()

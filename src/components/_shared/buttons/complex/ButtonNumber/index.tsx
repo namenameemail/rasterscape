@@ -47,7 +47,7 @@ const ButtonNumberComponent = React.forwardRef<ButtonNumber, ButtonNumberProps>(
     const elementRef = React.useRef<React.ReactElement | null>(null);
     const snapRef = React.useRef<ButtonNumberSnap | null>(null);
 
-    const {handleDown, handleLeave, handleKeyDown, handleKeyUp} = useButtonNumberGestures({
+    const {handleDown, handleClick, handleLeave, handleKeyDown, handleKeyUp} = useButtonNumberGestures({
         ref,
         buttonRef,
         canvasRef,
@@ -75,14 +75,11 @@ const ButtonNumberComponent = React.forwardRef<ButtonNumber, ButtonNumberProps>(
         className,
         text,
         valueD: _valueD,
-        setValueInChangingList: _setValueInChangingList,
-        deactivateValueChanging: _deactivateValueChanging,
-        activateValueChanging: _activateValueChanging,
-        toStartValue: _toStartValue,
-        setStartValue: _setStartValue,
+        onClick: _onClick,
+        onChange: _onChange,
+        onMouseUp: _onMouseUp,
         onPress: _onPress,
         onRelease: _onRelease,
-        addHotkey: _addHotkey,
         precisionGain: _precisionGain,
         getText,
         hotkeyDisabled,
@@ -144,6 +141,7 @@ const ButtonNumberComponent = React.forwardRef<ButtonNumber, ButtonNumberProps>(
             ref={buttonRef}
             onMouseLeave={handleLeave}
             onMouseDown={handleDown}
+            onClick={handleClick}
             onKeyDown={handleKeyDown}
             onKeyUp={handleKeyUp}
         >
