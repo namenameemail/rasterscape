@@ -1,14 +1,13 @@
 import {PatternAction} from "../pattern/types";
-import {createRoomSocket, roomSockets} from "./service";
+import {roomSockets} from "./registry";
 import {base64ToImageData, imageDataToBase64} from "../../../utils/canvas/helpers/imageData";
 import {ThunkResult} from "../../../utils/actions/types";
 import {AppDispatch, AppState, patternsService} from "../../index";
 import {updateImage} from "../pattern/actions";
 import {stop} from "../video/actions";
-import _throttle from 'lodash/throttle';
+import {base64Size, throttle} from "../../../utils/utils";
 import {isMeDrawer, parseMessage} from "./helpers";
 import {MessageData, MessageType} from "./types";
-import {base64Size} from "../../../utils/utils";
 import {ERoomAction} from "./consts";
 import {syncPatternCook} from "../cook/syncCook";
 
@@ -43,8 +42,9 @@ export interface ReceiveTokenAction extends PatternAction {
     token: string
 }
 
-export const createRoom = (id: string, roomName: string): ThunkResult<CreateRoomAction, AppState> =>
-    dispatch => {
+export const createRoom = (id: string, roomName: string): ThunkResult<Promise<CreateRoomAction>, AppState> =>
+    async dispatch => {
+        const {createRoomSocket} = await import("./service");
         const roomSocket = createRoomSocket(roomName, {
             onImage: base64 => {
                 base64ToImageData(base64).then(imageData => {
@@ -94,7 +94,7 @@ export const leaveRoom = (id: string): ThunkResult<PatternAction | undefined, Ap
         return action;
     };
 
-const sendImageThrottled = _throttle((id: string, dispatch: AppDispatch, _getState: () => AppState) => {
+const sendImageThrottled = throttle((id: string, dispatch: AppDispatch, _getState: () => AppState) => {
     const imageData = patternsService.pattern[id]?.canvasService.getImageData();
     const roomSocket = roomSockets.get(id);
     if (!roomSocket || !imageData) return;

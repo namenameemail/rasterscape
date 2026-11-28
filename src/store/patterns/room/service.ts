@@ -76,24 +76,3 @@ export class RoomSocket {
         this.socket.emit("drawer", drawer);
     };
 }
-
-export class RoomSockets {
-
-    sockets: {
-        [patternId: string]: RoomSocket | undefined
-    } = {};
-
-    add = (id: string, socket: RoomSocket) => {
-        this.sockets[id] = socket;
-    };
-
-    leave = (id: string) => {
-        this.sockets[id]?.leave();
-        this.sockets[id] = undefined;
-    };
-
-    get = (id: string): RoomSocket | undefined => this.sockets[id];
-
-}
-
-export const roomSockets = new RoomSockets();

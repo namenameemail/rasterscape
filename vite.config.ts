@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, searchForWorkspaceRoot, type Alias } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path';
 import rawPlugin from 'vite-raw-plugin'
+import { visualizer } from 'rollup-plugin-visualizer'
 import { profilingSavePlugin } from './scripts/viteProfilingPlugin'
 import { typecheckWatchPlugin } from './scripts/viteTypecheckPlugin'
 
@@ -25,6 +26,10 @@ export default defineConfig(({ command, mode }) => {
       }),
       profilingSavePlugin(),
       typecheckWatchPlugin(),
+      ...(process.env.ANALYZE === '1' ? [
+        visualizer({filename: 'dist/stats.html', gzipSize: true, brotliSize: true}),
+        visualizer({filename: 'dist/stats.json', template: 'raw-data', gzipSize: true}),
+      ] : []),
     ],
     resolve: {
       dedupe: ['react', 'react-dom'],

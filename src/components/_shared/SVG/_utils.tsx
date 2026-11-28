@@ -1,6 +1,4 @@
 import * as React from "react";
-import Bezier from "bezier-js";
-import {type Bezier as BezierCurve} from "bezier-js";
 import {createVector, Vector, vectorAdd, vectorMul} from "../../../utils/vector";
 
 export type DragPointEvent = {
@@ -43,12 +41,39 @@ export const crossSelectData = (i: number, j: number): CrossSelectData => {
     return data
 }
 
-const isBezierCtor = (value: unknown): value is new (points: Vector[]) => BezierCurve =>
-    typeof value === 'function'
+export type CubicCurve = {
+    points: [Vector, Vector, Vector, Vector]
+    get(t: number): Vector
+}
 
-export const bezierCurve = (points: Vector[]): BezierCurve | null => {
-    if (!isBezierCtor(Bezier)) return null
-    return new Bezier(points)
+const cubicPoint = (points: CubicCurve['points'], t: number): Vector => {
+    if (t === 0) return points[0]
+    if (t === 1) return points[3]
+    const mt = 1 - t
+    const mt2 = mt * mt
+    const t2 = t * t
+    const a = mt2 * mt
+    const b = mt2 * t * 3
+    const c = mt * t2 * 3
+    const d = t * t2
+    const [p0, p1, p2, p3] = points
+    return {
+        x: a * p0.x + b * p1.x + c * p2.x + d * p3.x,
+        y: a * p0.y + b * p1.y + c * p2.y + d * p3.y,
+    }
+}
+
+export const bezierCurve = (points: Vector[]): CubicCurve | null => {
+    const p0 = points[0]
+    const p1 = points[1]
+    const p2 = points[2]
+    const p3 = points[3]
+    if (!p0 || !p1 || !p2 || !p3) return null
+    const curvePoints: CubicCurve['points'] = [p0, p1, p2, p3]
+    return {
+        points: curvePoints,
+        get: (t) => cubicPoint(curvePoints, t),
+    }
 }
 
 const scaledStroke = (strokeWidth: string | number | undefined, minStrokeWidth: number, scale: number) =>

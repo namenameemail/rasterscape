@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import _throttle from 'lodash/throttle';
+import {throttle} from "../../../utils/utils";
 import {resizeImageData} from "../../../utils/canvas/helpers/imageData";
 import {DemonstrationSubApp} from "./Demonstration";
 import {canvasStream} from "./canvasStream";
@@ -14,7 +14,7 @@ export const useCanvasSurface = (
 ) => {
     const modalWindowRef = React.useRef<Window | null>(null);
     const receiveRef = React.useRef<() => void>(() => {});
-    const throttledRef = React.useRef(_throttle(() => receiveRef.current(), 300));
+    const throttledRef = React.useRef(throttle(() => receiveRef.current(), 300));
     const openRef = React.useRef<() => void>(() => {});
     const closeRef = React.useRef<() => void>(() => {});
     const prevRef = React.useRef({

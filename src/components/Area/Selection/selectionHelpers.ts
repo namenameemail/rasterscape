@@ -1,4 +1,17 @@
-import * as d3 from "d3";
+import {
+    curveBasis,
+    curveBundle,
+    curveCardinal,
+    curveCatmullRom,
+    curveLinear,
+    curveMonotoneX,
+    curveMonotoneY,
+    curveNatural,
+    curveStep,
+    curveStepAfter,
+    curveStepBefore,
+    line,
+} from "d3-shape";
 import {
     EPathModeType,
     ESegType,
@@ -11,8 +24,7 @@ import {arrayToSelectItems} from "../../../utils/utils";
 import {ECurveType, ESelectionMode, SelectToolParams} from "../../../store/selectTool/types";
 import {Segments} from "../../../store/patterns/selection/types";
 
-const lineFunction = d3
-    .line<Segment>()
+const lineFunction = line<Segment>()
     .x(({values}) => values ? values[0] : 0)
     .y(({values}) => values ? values[1] : 0)
     .defined(({values}) => !!values);
@@ -38,17 +50,17 @@ export const firstPoint = (path: Segments): [number, number] | undefined =>
 
 export const curveFactory = (params: SelectToolParams) => {
     const type = params.curveType
-    if (type === ECurveType.CurveBundle) return d3.curveBundle.beta(params.beta)
-    if (type === ECurveType.CurveCardinal) return d3.curveCardinal.tension(params.tension)
-    if (type === ECurveType.CurveCatmullRom) return d3.curveCatmullRom.alpha(params.alpha)
-    if (type === ECurveType.CurveBasis) return d3.curveBasis
-    if (type === ECurveType.CurveMonotoneX) return d3.curveMonotoneX
-    if (type === ECurveType.CurveMonotoneY) return d3.curveMonotoneY
-    if (type === ECurveType.CurveNatural) return d3.curveNatural
-    if (type === ECurveType.CurveStep) return d3.curveStep
-    if (type === ECurveType.CurveStepBefore) return d3.curveStepBefore
-    if (type === ECurveType.CurveStepAfter) return d3.curveStepAfter
-    return d3.curveLinear
+    if (type === ECurveType.CurveBundle) return curveBundle.beta(params.beta)
+    if (type === ECurveType.CurveCardinal) return curveCardinal.tension(params.tension)
+    if (type === ECurveType.CurveCatmullRom) return curveCatmullRom.alpha(params.alpha)
+    if (type === ECurveType.CurveBasis) return curveBasis
+    if (type === ECurveType.CurveMonotoneX) return curveMonotoneX
+    if (type === ECurveType.CurveMonotoneY) return curveMonotoneY
+    if (type === ECurveType.CurveNatural) return curveNatural
+    if (type === ECurveType.CurveStep) return curveStep
+    if (type === ECurveType.CurveStepBefore) return curveStepBefore
+    if (type === ECurveType.CurveStepAfter) return curveStepAfter
+    return curveLinear
 }
 
 export const applyCurveLine = (

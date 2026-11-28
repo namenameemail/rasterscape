@@ -2,7 +2,7 @@ import * as React from "react";
 import {useRef, useEffect, useMemo} from "react";
 import {imageDataToCanvas} from "../../../utils/canvas/helpers/imageData";
 import '../../../styles/canvasImageData.scss';
-import _throttle from 'lodash/throttle';
+import {throttle} from "../../../utils/utils";
 
 export interface WebWorkerCanvasProps  {
     throttled?: boolean
@@ -80,7 +80,7 @@ export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWork
                 } catch (_e) {
                 }
             };
-            return !throttled ? _throttle(post, 100) : post;
+            return !throttled ? throttle(post, 100) : post;
         }, [throttled]);
 
 
