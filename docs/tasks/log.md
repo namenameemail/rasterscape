@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-29 01:47 — [10 старая кнопка](bbuutoonnss/done/10-dead-button.md)
 - 2026-11-29 01:35 — [06 поле числа](bbuutoonnss/done/06-number-input.md)
 - 2026-11-29 01:20 — [05 файл и бросание файла](bbuutoonnss/done/05-file-drop.md)
 - 2026-11-29 00:54 — [04 спрятанная прокрутка](bbuutoonnss/done/04-hidden-scroll.md)
