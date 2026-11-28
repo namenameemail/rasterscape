@@ -3,14 +3,12 @@ import {ButtonSelect} from "bbuutoonnss";
 import {ButtonNumber} from "./buttons/complex/ButtonNumber";
 import {SelectButtons} from "./buttons/complex/SelectButtons";
 import {EventData} from "../../utils/types";
-import {File} from "./File/File";
 import {EParamType, ParamConfig} from "./Params.types";
 
 const ParamComponents = {
     [EParamType.Boolean]: ButtonSelect,
     [EParamType.Select]: SelectButtons,
     [EParamType.Number]: ButtonNumber,
-    [EParamType.ImageData]: File,
 };
 
 export interface ParamsProps {

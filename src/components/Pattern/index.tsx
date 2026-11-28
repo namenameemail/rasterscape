@@ -29,11 +29,7 @@ import {setDemonstrationEnabled} from "../../store/patterns/demonstration/action
 import {MaskControls} from "./Mask/MaskControls";
 import {setDrawer} from "../../store/patterns/room/actions";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
-import {HiddenScroll} from "bbuutoonnss";
-import {type ButtonSelectEventData} from "bbuutoonnss";
-import {File} from "../_shared/File/File";
-import {DragAndDrop} from "../_shared/File/DragAndDrop/DragAndDrop";
-import {readImageFile} from "../_shared/File/helpers";
+import {DropFile, File, HiddenScroll, readImageFile, type ButtonSelectEventData} from "bbuutoonnss";
 import {PatternErrorBoundary} from "./PatternErrorBoundary";
 
 export interface PatternComponentStateProps {
@@ -198,8 +194,10 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
         })
     };
 
-    const handleLoad = (image: HTMLImageElement) => {
-        onLoad(id, image)
+    const handleLoad = async (files: FileList | null) => {
+        const file = files?.[0]
+        if (!file) return
+        onLoad(id, await readImageFile(file))
     };
     const handleSave = () => {
         onSave(id)
@@ -216,16 +214,11 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
         setDemonstrationEnabled?.(id, false);
     };
 
-    const handleDropFiles = async (files: FileList) => {
-        const image = await readImageFile(files?.[0]);
-        onLoad?.(id, image)
-    };
-
     if (error) return 'error';
 
     return (
         <PatternErrorBoundary>
-            <DragAndDrop onDrop={handleDropFiles}>
+            <DropFile onDrop={handleLoad}>
                 <div className="pattern-canvas-scroll-content">
                 <div
                     className="pattern"
@@ -424,7 +417,7 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
 
                 </div>
                 </div>
-            </DragAndDrop>
+            </DropFile>
         </PatternErrorBoundary>
     );
 });

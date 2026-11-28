@@ -2,14 +2,12 @@ import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../store";
 import {ButtonHK} from "./_shared/buttons/hotkeyed/ButtonHK";
-import {DragAndDrop} from "./_shared/File/DragAndDrop/DragAndDrop";
 import {PatternSelectItem} from "./PatternsSelect";
 import {getPatternsSelectItems, patternHasBackgroundActivity} from "../store/patterns/selectors";
 import {setActivePattern, PATTERN_DELETE_HOLD_MS} from "../store/activePattern";
 import {addPattern} from "../store/patterns/actions";
 import {PatternConfig} from "../store/patterns/pattern/types";
-import {HiddenScroll} from "bbuutoonnss";
-import {readImageFile} from "./_shared/File/helpers";
+import {DropFile, HiddenScroll, readImageFile} from "bbuutoonnss";
 import {imageToImageData} from "../utils/canvas/helpers/imageData";
 import {withTranslation, WithTranslation} from "react-i18next";
 import '../styles/patternNavigationBar.scss';
@@ -55,7 +53,9 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
     }, [addPattern]);
 
     const handleCreatePatternFromFile = React.useCallback(async (files: FileList) => {
-        const image = await readImageFile(files?.[0]);
+        const file = files?.[0]
+        if (!file) return
+        const image = await readImageFile(file);
         addPattern?.({
             startImage: imageToImageData(image),
             history: true,
@@ -121,7 +121,7 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
     return (
         <div className="pattern-nav-bar">
             <HiddenScroll ref={scrollRef} direction="vertical" className="pattern-nav-scroll">
-                <DragAndDrop
+                <DropFile
                     onDrop={handleCreatePatternFromFile}
                     className="pattern-nav-thumbnails"
                 >
@@ -150,7 +150,7 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
                             </div>
                         </div>
                     ))}
-                </DragAndDrop>
+                </DropFile>
             </HiddenScroll>
             <div className="pattern-nav-add">
                 {showOverflowCount ? (

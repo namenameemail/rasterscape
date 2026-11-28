@@ -27,7 +27,6 @@ import {
 } from '../../../store/patterns/video/actions'
 import {getChangeFunctionsSelectItemsVideo} from '../../../store/changeFunctions/selectors'
 import './videoControls.scss'
-import '../../_shared/File/inputFile.scss'
 import {setCFHighlights, setCFTypeHighlights} from '../../../store/changeFunctionsHighlights'
 import {withTranslation} from 'react-i18next'
 import {VideoOffsetForm} from './VideoOffsetForm'

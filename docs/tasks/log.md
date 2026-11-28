@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-29 01:20 — [05 файл и бросание файла](bbuutoonnss/done/05-file-drop.md)
 - 2026-11-29 00:54 — [04 спрятанная прокрутка](bbuutoonnss/done/04-hidden-scroll.md)
 - 2026-11-29 00:37 — [03 выпадающий список](bbuutoonnss/done/03-select-drop.md)
 - 2026-11-29 00:29 — [02 ряд кнопок](bbuutoonnss/done/02-select-buttons.md)

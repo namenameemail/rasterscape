@@ -21,7 +21,7 @@ import {
 import {ProjectMeta} from '../../storage/projectTypes';
 import {PATTERN_DELETE_HOLD_MS} from '../../store/activePattern';
 import {KeyTrigger} from '../Hotkeys/simple/KeyTrigger';
-import {DragAndDrop} from '../_shared/File/DragAndDrop/DragAndDrop';
+import {DropFile} from 'bbuutoonnss';
 import {ProjectPatternPreviews} from './ProjectPatternPreviews';
 import {PROJECT_FILE_EXTENSION} from '../../storage/projectTypes';
 import {profileMark} from '../../utils/projectProfile';
@@ -201,7 +201,7 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
         <div className="projects-modal-root">
             <div className="projects-modal-backdrop" onClick={handleClose}/>
             <div className="projects-modal" onClick={handleClose}>
-                <DragAndDrop className="projects-panel-drop" onDrop={handleImportDrop}>
+                <DropFile className="projects-panel-drop" onDrop={handleImportDrop}>
                     <div className="projects-panel">
                         <div className="projects-panel-header">
                             <div className="projects-panel-header-actions">
@@ -350,7 +350,7 @@ const ProjectsPanelComponent: React.FC<ProjectsPanelProps> = (props) => {
                             withInputs
                         />
                     </div>
-                </DragAndDrop>
+                </DropFile>
             </div>
         </div>,
         document.body,

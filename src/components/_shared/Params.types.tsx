@@ -8,5 +8,4 @@ export enum EParamType {
     Boolean = "boolean",
     Number = "number",
     Select = "select",
-    ImageData = "imageData",
 }
