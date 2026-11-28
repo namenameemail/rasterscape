@@ -17,7 +17,7 @@
   }
 
   .volume-background {
-    .select-drop .select-drop-items .select-buttons-items {
+    .select-drop .select-drop-items .select-bbuutoonnss__items {
       border: 1px solid #ebebeb;
       background: lightgrey;
 
@@ -163,7 +163,7 @@
     --bb-button-bg: lightgrey;
   }
 
-  .select-drop .select-drop-items .select-buttons-items {
+  .select-drop .select-drop-items .select-bbuutoonnss__items {
     border: 1px solid #ebebeb;
     background: lightgrey;
 
@@ -178,7 +178,7 @@
 }
 
 .button-number-cf-portal-host--video {
-  .select-drop > .select-drop-items > .select-buttons-items {
+  .select-drop > .select-drop-items > .select-bbuutoonnss__items {
     border: 1px solid #ebebeb;
     background: lightgrey;
 
@@ -261,7 +261,7 @@
   --bb-button-bg: #ebebeb;
 }
 
-.video-controls .select-buttons-items .bbuutoonn-select {
+.video-controls .select-bbuutoonnss__items .bbuutoonn-select {
   --bb-button-bg: #ebebeb;
 
   &.bbuutoonn-select_selected {
@@ -277,7 +277,7 @@
     --bb-button-bg: lightgrey;
   }
 
-  .select-drop .select-drop-items .select-buttons-items {
+  .select-drop .select-drop-items .select-bbuutoonnss__items {
     border: 1px solid #ebebeb;
 
     .bbuutoonn-select {
@@ -530,7 +530,7 @@
 }
 
 .cut-function, .camera-axis {
-  &.select-drop > .select-drop-items > .select-buttons-items {
+  &.select-drop > .select-drop-items > .select-bbuutoonnss__items {
     border: 1px solid #ebebeb;
     background: transparent;
     pointer-events: none;
@@ -561,7 +561,7 @@
 }
 
 .camera-axis {
-  &.select-drop > .select-drop-items > .select-buttons-items {
+  &.select-drop > .select-drop-items > .select-bbuutoonnss__items {
     grid-template-rows: min-content;
     grid-auto-flow: row;
   }

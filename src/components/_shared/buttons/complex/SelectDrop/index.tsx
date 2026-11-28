@@ -4,7 +4,7 @@ import {
     SelectButtonsImperativeHandlers,
     SelectButtonsProps
 } from "../SelectButtons";
-import {defaultGetText, defaultGetValue} from "../SelectButtons/selectButtonItems";
+import {defaultGetText, defaultGetValue} from "bbuutoonnss";
 import classNames from "classnames";
 import "./styles.scss";
 import {Button, ButtonImperativeHandlers} from "../../simple/Button";
