@@ -29,8 +29,7 @@ const xyParaboloid = (centerX, centerY, kx, ky) => (x, y) =>
     Math.pow(x - centerX, 2) * kx
     + Math.pow(y - centerY, 2) * ky;
 
-// eslint-disable-next-line no-restricted-globals
- const ctxParaboloid = self;
+const ctxParaboloid = self;
 
 ctxParaboloid.onmessage = (ev) => {
     const {imageData, width, height, params} = ev.data;

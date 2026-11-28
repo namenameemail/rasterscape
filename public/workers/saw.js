@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-restricted-globals
 const ctxSaw = self;
 
 ctxSaw.onmessage = (ev) => {

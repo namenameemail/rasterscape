@@ -51,7 +51,6 @@ const xySis2 = ({cosA, h, xN, yN, xD, yD, XA, xdd, ydd}) =>
         return r;
     };
 
-// eslint-disable-next-line no-restricted-globals
 const ctxSis2 = self;
 
 ctxSis2.onmessage = (ev) => {

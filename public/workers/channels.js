@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-restricted-globals
 const ctxChannels = self;
 
 ctxChannels.onmessage = (ev) => {

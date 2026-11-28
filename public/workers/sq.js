@@ -53,7 +53,6 @@ const xySq = ({a, b, c, h}) =>
         return r;
     };
 
-// eslint-disable-next-line no-restricted-globals
 const ctxSq = self;
 
 ctxSq.onmessage = (ev) => {
