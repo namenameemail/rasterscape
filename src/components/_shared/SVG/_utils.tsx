@@ -94,7 +94,7 @@ export const cross = (zero: Vector, scale: number, offset: Vector): React.FC<Cro
     const _strokeWidth = scaledStroke(strokeWidth, minStrokeWidth, scale);
     const _position = React.useMemo(() => {
         return vectorAdd(offset, vectorMul(vectorAdd(position, zero), scale));
-    }, [offset, zero, scale, position]);
+    }, [position]);
 
 
     const {x, y} = _position;
@@ -169,7 +169,7 @@ export const rectSVG = (zero: Vector, scale: number, offset: Vector): React.FC<R
 
         const _start = React.useMemo(() => {
             return vectorAdd(offset, vectorMul(vectorAdd(start, zero), scale));
-        }, [offset, zero, scale, start]);
+        }, [start]);
 
         const _size = vectorMul(size, scale);
         return (
@@ -208,7 +208,7 @@ export const squareCenterSVG = (zero: Vector, scale: number, offset: Vector): Re
 
         const _start = React.useMemo(() => {
             return vectorAdd(vectorAdd(offset, vectorMul(vectorAdd(center, zero), scale)), -_size/2);
-        }, [offset, zero, scale, center, _size]);
+        }, [center, _size]);
         return (
             <rect
                 {...otherProps}
@@ -250,7 +250,7 @@ export const rectCenterSVG = (zero: Vector, scale: number, offset: Vector): Reac
 
         const _start = React.useMemo(() => {
             return vectorAdd(vectorAdd(offset, vectorMul(vectorAdd(center, zero), scale)), vectorMul(_size, -1/2));
-        }, [offset, zero, scale, center, _size]);
+        }, [center, _size]);
         return (
             <rect
                 {...otherProps}
@@ -282,10 +282,10 @@ export const lineSVG = (zero: Vector, scale: number, offset: Vector): React.FC<L
 
         const _start = React.useMemo(() => {
             return vectorAdd(offset, vectorMul(vectorAdd(start, zero), scale));
-        }, [offset, zero, scale, start]);
+        }, [start]);
         const _finish = React.useMemo(() => {
             return vectorAdd(offset, vectorMul(vectorAdd(finish, zero), scale));
-        }, [offset, zero, scale, finish]);
+        }, [finish]);
 
 
         return (
@@ -319,7 +319,7 @@ export const bezierSVG = (zero: Vector, scale: number, offset: Vector): React.FC
             return points.map(point => {
                 return vectorAdd(offset, vectorMul(vectorAdd(point, zero), scale));
             });
-        }, [zero, scale, offset, points]);
+        }, [points]);
 
         const mainStrokeWidth = Math.max(1 * scale, 0.7);
         const secondaryStrokeWidth = Math.max(0.7 * scale, 0.3);

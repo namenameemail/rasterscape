@@ -83,7 +83,7 @@ export const BezierGridPrimaryComponent: React.FC<BezierGridPrimaryProps> = (pro
 
         setStartValue(`${paramsPath}.bezierPoints.${point}.${coordinate}`, value);
 
-    }, [setRepeatsParams, params, patternId, paramsPath]);
+    }, [setRepeatsParams, setStartValue, params, patternId, paramsPath]);
 
     const handleBezierPointCoordinateChange = React.useCallback((data: ButtonNumberEventData) => {
         const {name, value} = data;

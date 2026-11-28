@@ -2,17 +2,12 @@ import React, {useMemo} from 'react'
 import {Vector, vectorMul, vectorsAdd} from '../../../../utils/vector'
 import {Vector3D, vector3DMul} from '../../../../utils/vector3d'
 import {CameraAxis} from '../../../../store/patterns/_service/patternServices/PatternVideoService/ShaderVideoModule/types'
+import {i, j, k, scale, tColorByCamAxis, xColorByCamAxis, yColorByCamAxis} from './videoOffsetAxes'
 
 const width = 210
 const height = width + 4
 
 const o: Vector = {x: width / 2, y: height - 2}
-
-export const i: Vector = {x: 1, y: -0.5}
-export const j: Vector = {x: 0, y: -1}
-export const k: Vector = {x: -1, y: -0.5}
-
-export const scale = (width - 4) / 2
 
 
 const toSvgCoord = (v: Vector3D): Vector => {
@@ -74,25 +69,10 @@ const g7 = {x: 1, y: 1, z: 1}
 const THIN = 0.1
 const ONE = 1
 const TRANSP_GREY = 'rgba(0,0,0,0.07)'
-const GREEN = 'green'//'rgb(256,255,0)'//'rgb(0,255, 0)'
+const GREEN = 'green'
 
 const HANDLR_OFFSET = 0.02
 const TEXT_SIZE = width / 10
-export const xColorByCamAxis = {
-    [CameraAxis.T]: 'red',
-    [CameraAxis.X]: 'blue',
-    [CameraAxis.Y]: 'red',
-}
-export const yColorByCamAxis = {
-    [CameraAxis.T]: GREEN,
-    [CameraAxis.X]: GREEN,
-    [CameraAxis.Y]: 'blue',
-}
-export const tColorByCamAxis = {
-    [CameraAxis.T]: 'blue',
-    [CameraAxis.X]: 'red',
-    [CameraAxis.Y]: GREEN,
-}
 
 type MouseDown = (e: React.MouseEvent) => void
 

@@ -6,7 +6,7 @@ import {EventData} from "../../utils/types";
 import {File} from "./File/File";
 import {EParamType, ParamConfig} from "./Params.types";
 
-export const ParamComponents = {
+const ParamComponents = {
     [EParamType.Boolean]: ButtonSelect,
     [EParamType.Select]: SelectButtons,
     [EParamType.Number]: ButtonNumber,

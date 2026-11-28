@@ -188,7 +188,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         return () => {
             document.removeEventListener('paste', receiveImageFromClipboard);
         };
-    }, [activePatternId]);
+    }, [receiveImageFromClipboard]);
 
     const copyImageToClipboard = React.useCallback((_e: ClipboardEvent) => {
         const selection = window.getSelection()
@@ -203,7 +203,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         return () => {
             document.removeEventListener('copy', copyImageToClipboard);
         };
-    }, [activePatternId]);
+    }, [copyImageToClipboard]);
 
     const cutImageToClipboard = React.useCallback((_e: ClipboardEvent) => {
         const selection = window.getSelection()
@@ -218,7 +218,7 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
         return () => {
             document.removeEventListener('cut', cutImageToClipboard);
         };
-    }, [activePatternId]);
+    }, [cutImageToClipboard]);
 
     const handleUndo = React.useCallback((e: keyboardjs.KeyEvent, _keys?: string | string[]) => {
         e.preventDefault();

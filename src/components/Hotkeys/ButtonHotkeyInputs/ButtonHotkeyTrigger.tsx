@@ -27,8 +27,6 @@ export interface UserHotkeyTriggerProps {
     debug?: boolean;
 }
 
-export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
-
 export const ButtonHotkeyTrigger: React.FC<UserHotkeyTriggerProps> = memo((props) => {
 
     const {path, onPress, onEveryPress, onEveryRelease, onRelease, onTrigger, data, debug} = props;

@@ -114,15 +114,6 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
         ...buttonNumberProps
     } = props;
 
-    const hkLabelProps: HKLabelProps = {
-        hkLabel,
-        hkLabelFormatter,
-        hkData0,
-        hkData1,
-        hkData2,
-        hkData3,
-    };
-
     const rootRef = React.useRef<HTMLDivElement>(null);
     const selectDropRef = React.useRef<SelectDropImperativeHandlers>(null);
     const closeTimerRef = React.useRef<number>();
@@ -269,54 +260,88 @@ const ButtonNumberCFComponent: React.FunctionComponent<ButtonNumberCFProps> = Re
         buttonNumberRef.current?.handleRelease(e);
     }, [buttonNumberRef]);
 
-    const button = (
-        <>
-            <ButtonNumber
-                ref={buttonNumberRef}
-                {...buttonNumberProps}
-                value={value}
-                range={range}
-                from={from}
-                to={to}
-                hotkeyDisabled={settingMode}
-                className={buttonClassName}
-                changeFunction={changeFunction}
-                changeFunctionId={changeFunctionId}
-                changeFunctionType={changingType}
-                changingStartValue={changingStartValue}
-                changeFunctionParams={changingParams}
-                onChange={handleChange}
-                onMouseDown={handleMouseDown}
-                onMouseUp={handleMouseUp}
-                onPress={handlePress}
-                onRelease={handleRelease}
-            />
-            {path && (
-                <>
-                    <ButtonHotkeyInputs
-                        path={path}
-                        type={HotkeyControlType.Number}
-                        autoblur={autoblur}
-                        autofocus={autofocus}
-                        {...hkLabelProps}
-                    />
-                    {isHotkeyed && (
-                        <ButtonHotkeyTrigger
+    const buttonElement = React.useMemo(() => {
+        const button = (
+            <>
+                <ButtonNumber
+                    ref={buttonNumberRef}
+                    {...buttonNumberProps}
+                    value={value}
+                    range={range}
+                    from={from}
+                    to={to}
+                    hotkeyDisabled={settingMode}
+                    className={buttonClassName}
+                    changeFunction={changeFunction}
+                    changeFunctionId={changeFunctionId}
+                    changeFunctionType={changingType}
+                    changingStartValue={changingStartValue}
+                    changeFunctionParams={changingParams}
+                    onChange={handleChange}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                    onPress={handlePress}
+                    onRelease={handleRelease}
+                />
+                {path && (
+                    <>
+                        <ButtonHotkeyInputs
                             path={path}
-                            onPress={handlePressHotkey}
-                            onRelease={handleReleaseHotkey}/>
-                    )}
-                </>
-            )}
-        </>
-    );
-
-    const buttonElement = React.useMemo(() =>
-            ButtonWrapper
-                ? <ButtonWrapper button={button}/>
-                : button,
-        [ButtonWrapper, button]
-    );
+                            type={HotkeyControlType.Number}
+                            autoblur={autoblur}
+                            autofocus={autofocus}
+                            hkLabel={hkLabel}
+                        hkLabelFormatter={hkLabelFormatter}
+                        hkData0={hkData0}
+                        hkData1={hkData1}
+                        hkData2={hkData2}
+                        hkData3={hkData3}
+                        />
+                        {isHotkeyed && (
+                            <ButtonHotkeyTrigger
+                                path={path}
+                                onPress={handlePressHotkey}
+                                onRelease={handleReleaseHotkey}/>
+                        )}
+                    </>
+                )}
+            </>
+        );
+        return ButtonWrapper
+            ? <ButtonWrapper button={button}/>
+            : button;
+    }, [
+        ButtonWrapper,
+        buttonNumberProps,
+        value,
+        range,
+        from,
+        to,
+        settingMode,
+        buttonClassName,
+        changeFunction,
+        changeFunctionId,
+        changingType,
+        changingStartValue,
+        changingParams,
+        handleChange,
+        handleMouseDown,
+        handleMouseUp,
+        handlePress,
+        handleRelease,
+        path,
+        autoblur,
+        autofocus,
+        hkLabel,
+        hkLabelFormatter,
+        hkData0,
+        hkData1,
+        hkData2,
+        hkData3,
+        isHotkeyed,
+        handlePressHotkey,
+        handleReleaseHotkey,
+    ]);
 
     const handleKeyPress = React.useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {

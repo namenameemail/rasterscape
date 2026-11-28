@@ -94,7 +94,7 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
         return () => {
             container?.removeEventListener('wheel', handleScaleChange);
         };
-    }, [containerRef.current, handleScaleChange]);
+    }, [handleScaleChange]);
 
 
     const [offset] = React.useState(createVector(W / 2, H / 2));
@@ -118,7 +118,7 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
         if (!next) return
         onChange?.(next);
         onPointChange?.(draggedPoint, newValue);
-    }, [draggedPoint, onPointChange]);
+    }, [curve, draggedPoint, onChange, onPointChange]);
 
     const startPointChange = useDragPoint(handlePointChange, scale);
 
@@ -272,7 +272,7 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
                 handleItemEnter={handleItemEnter}
             />
         );
-    }, [Line, Rect, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleItemEnter, handleItemDown]);
+    }, [Line, Rect, CrossSVG, RectCenterSVG, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleChangeXdStart, handleChangeYdStart, handleItemEnter, handleItemDown]);
 
     // BORDER OF CANVAS
     const border = React.useMemo(() => {
@@ -325,7 +325,7 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
                 fill="black"
             />
         );
-    }, [Rect, value, scale]);
+    }, [SquareSVG, value, handleStartChangePoint]);
 
     const handleOffsetChange = React.useCallback((v: Vector) => {
         setStart(v)
@@ -341,7 +341,7 @@ export const BezierGridRepeatsSVGUI: React.FC<BezierCurveRepeatingProps> = (prop
     const handleOffsetHandlerDown = React.useCallback((e: React.MouseEvent) => {
         startOffsetChange(e, start);
         setOffsetChanging(true);
-    }, [start]);
+    }, [start, startOffsetChange]);
 
     const resetOffsetAndScale = React.useCallback(() => {
         setScale(1);

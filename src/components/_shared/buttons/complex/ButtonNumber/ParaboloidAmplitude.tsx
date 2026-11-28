@@ -9,7 +9,7 @@ export interface ParaboloidAmplitudeProps extends AmplitudeComponentProps, WithT
 
 }
 
-export const xyAmplitude = (_type: string): React.FC<ParaboloidAmplitudeProps> => (props) => {
+const xyAmplitude = (_type: string): React.FC<ParaboloidAmplitudeProps> => (props) => {
     const {range, params, changingStartValue = 0, changeFunction, changing, t} = props;
 
 

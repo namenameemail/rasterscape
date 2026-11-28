@@ -48,13 +48,14 @@ const CanvasComponent = React.forwardRef<Canvas, CanvasProps>(function CanvasCom
 
     React.useEffect(() => {
         const canvas = canvasRef.current;
+        const modalWindow = modalWindowRef.current;
         if (!canvas) return;
         ctxRef.current = canvas.getContext("2d");
         const detach = attachRef.current(canvas);
         receiveRef.current();
         return () => {
             detach();
-            modalWindowRef.current?.close();
+            modalWindow?.close();
         };
     }, [attachRef, canvasRef, ctxRef, modalWindowRef, receiveRef]);
 

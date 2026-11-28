@@ -85,7 +85,7 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
         setMessage('');
         setTimeout(setMessage, 0, leftPersistent);
 
-    }, [patternId, message, leftHistory]);
+    }, [sendMessage, patternId, message, leftHistory]);
 
     const handleKeyPress = React.useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
@@ -118,7 +118,7 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
                 setHistoryN(historyN - 1)
             }
         }
-    }, [historyN, leftHistory, message, persistentMessagePart]);
+    }, [historyN, leftHistory, persistentMessagePart]);
 
     const handleSetDrawer = React.useCallback(() => {
 
@@ -127,7 +127,7 @@ const ChatComponent: React.FC<ChatProps> = (props) => {
         // }
 
         setDrawer(patternId, true);
-    }, [setDrawer, patternId, meDrawer, inputRef]);
+    }, [setDrawer, patternId]);
 
     const handleMouseEnter = React.useCallback(() => {
         unreaded && resetUnreaded(patternId);

@@ -56,7 +56,7 @@ export const  ButtonSelect = React.forwardRef<ButtonSelectImperativeHandlers, Bu
         click: (e) => {
             !disabled && buttonRef.current?.click(e);
         }
-    }), [buttonRef, disabled, value]);
+    }), [buttonRef, disabled]);
 
 
     const handleClick = React.useCallback((data?: ButtonEventData) => {

@@ -57,17 +57,17 @@ export const ButtonHotkeyKeyInputComponent: React.FC<ButtonHotkeyKeyInputProps> 
 
     const handleChange = useCallback((index: number, key: string | null, code: string | null) => {
         dispatch(setHotkeyKey(path, index, key, code));
-    }, [path]);
+    }, [dispatch, path]);
 
     const handleIsOnReleaseChange = useCallback((index: number, isOnRelease: boolean) => {
         dispatch(setHotkeyOnRelease(path, index, isOnRelease));
-    }, [path]);
+    }, [dispatch, path]);
 
     const handleFocus = useCallback((_e: React.FocusEvent | undefined, index: number, _value: string | null | undefined) => {
         dispatch(highlightHotkey(path, index));
 
         onFocus?.(value);
-    }, [path, onFocus, value]);
+    }, [dispatch, path, onFocus, value]);
 
     const handleBlur = useCallback((_e: React.FocusEvent | undefined, index: number) => {
 
@@ -83,7 +83,7 @@ export const ButtonHotkeyKeyInputComponent: React.FC<ButtonHotkeyKeyInputProps> 
         }
 
         onBlur?.(value);
-    }, [handleChange, onBlur, path, keys, value]);
+    }, [dispatch, onBlur, path, keys, value]);
 
     return (
         <KeyInput

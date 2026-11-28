@@ -1,11 +1,10 @@
 import * as React from "react";
 import {
-    defaultGetText,
-    defaultGetValue,
     SelectButtons, SelectButtonsEventData,
     SelectButtonsImperativeHandlers,
     SelectButtonsProps
 } from "../SelectButtons";
+import {defaultGetText, defaultGetValue} from "../SelectButtons/selectButtonItems";
 import classNames from "classnames";
 import "./styles.scss";
 import {Button, ButtonImperativeHandlers} from "../../simple/Button";
@@ -96,7 +95,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
     const handleValueButtonFocus = React.useCallback(() => {
         timer.current && clearTimeout(timer.current);
         onFocus?.();
-    }, [setOpen, onFocus]);
+    }, [onFocus]);
 
     const handleValueButtonBlur = React.useCallback(() => {
         timer.current = setTimeout(() => {
@@ -130,7 +129,7 @@ export const SelectDrop = React.forwardRef<SelectDropImperativeHandlers, SelectD
 
     const handleSelectButtonFocus = React.useCallback(() => {
         timer.current && clearTimeout(timer.current);
-    }, [setOpen]);
+    }, []);
 
 
     const handleKeyDown = React.useCallback((e: React.KeyboardEvent) => {

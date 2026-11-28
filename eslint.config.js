@@ -19,7 +19,7 @@ export default tseslint.config(
     rules: {
       'react-hooks/rules-of-hooks': 'warn',
       'react-hooks/exhaustive-deps': 'warn',
-      'react-refresh/only-export-components': 'warn',
+      'react-refresh/only-export-components': ['warn', {extraHOCs: ['connect', 'withTranslation']}],
     },
   },
 )

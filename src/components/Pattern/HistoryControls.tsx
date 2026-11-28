@@ -47,11 +47,11 @@ export const HistoryControlsComponent: React.FC<HistoryControlsProps> = (props) 
 
     const onUndo = React.useCallback(() => {
         undo(patternId);
-    }, [patternId]);
+    }, [undo, patternId]);
 
     const onRedo = React.useCallback(() => {
         redo(patternId);
-    }, [patternId]);
+    }, [redo, patternId]);
 
     const {t} = useTranslation("common");
     return (

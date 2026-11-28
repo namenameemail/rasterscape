@@ -134,7 +134,7 @@ export const DepthCFPatternItem = withTranslation("common")((props: DepthCFPatte
 
     const handleDelete = React.useCallback(() => {
         onDelete(index);
-    }, [index, onDelete, previewId, item.patternId]);
+    }, [index, onDelete]);
 
     const handleParamChange = React.useCallback((data?: ButtonNumberEventData | CycledToggleEventData) => {
         if (!data?.name) return
@@ -151,11 +151,11 @@ export const DepthCFPatternItem = withTranslation("common")((props: DepthCFPatte
         if (canvas && item.patternId && previewId) {
             dispatch(bindChannelPreview(item.patternId, previewId, canvas));
         }
-    }, [item.patternId, previewId]);
+    }, [item.patternId, previewId, dispatch]);
 
     useEffect(() => () => {
         dispatch(unbindPreview(item.patternId, previewId));
-    }, [previewId, item.patternId])
+    }, [previewId, item.patternId, dispatch])
 
     return (
         <div className={'depth-item'}>

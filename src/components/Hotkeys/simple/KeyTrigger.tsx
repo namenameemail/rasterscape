@@ -18,8 +18,6 @@ export interface UserHotkeyTriggerProps {
     withInputs?: boolean
 }
 
-export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
-
 const getCodes = (props: UserHotkeyTriggerProps): string[] => {
     const code = props.codeValue;
     if (!code) {

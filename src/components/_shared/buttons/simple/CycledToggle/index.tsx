@@ -2,8 +2,8 @@ import * as React from "react";
 import {Button, ButtonEventData, ButtonProps} from '../Button';
 import classNames from "classnames";
 
-export const defaultGetValue = (item: any) => item?.value;
-export const defaultGetText = (item: any) => item?.text;
+const defaultGetValue = (item: any) => item?.value;
+const defaultGetText = (item: any) => item?.text;
 
 export interface CycledToggleEventData extends ButtonEventData {
 
@@ -51,36 +51,8 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
     } = props;
 
     const [valueMap, setValueMap] = React.useState<Record<string, any>>({});
-
-    React.useImperativeHandle(ref, () => ({
-        click: (e) => {
-            handleClick({value, e});
-        }
-    }), [value]);
-
-    React.useEffect(() => {
-        const {name, items, onChange, getValue = defaultGetValue, nullAble} = props;
-
-        setValueMap(items.reduce((res: Record<string, any>, item) => {
-            res[getValue(item)] = item;
-            return res;
-        }, {}));
-
-        if (!value && !nullAble) {
-            onChange({
-                value: getValue(items[0]),
-                item: items[0],
-                items, name
-            });
-        }
-    }, []);
-
-    React.useEffect(() => {
-        setValueMap(items.reduce((res: Record<string, any>, item) => {
-            res[getValue(item)] = item;
-            return res;
-        }, {}))
-    }, [items, getValue]);
+    const propsRef = React.useRef(props);
+    propsRef.current = props;
 
     const handleClick = React.useCallback(({value, e}: {value?: any, e?: any}) => {
         const {name, items, onChange, getValue = defaultGetValue, nullAble} = props;
@@ -106,7 +78,38 @@ export const CycledToggle = React.forwardRef<CycledToggleImperativeHandlers, Cyc
             item: newItem,
             e, items, name
         });
-    }, [getValue]);
+    }, [props]);
+
+    React.useImperativeHandle(ref, () => ({
+        click: (e) => {
+            handleClick({value, e});
+        }
+    }), [handleClick, value]);
+
+    React.useEffect(() => {
+        const {name, items, onChange, getValue = defaultGetValue, nullAble, value} = propsRef.current;
+
+        setValueMap(items.reduce((res: Record<string, any>, item) => {
+            res[getValue(item)] = item;
+            return res;
+        }, {}));
+
+        if (!value && !nullAble) {
+            onChange({
+                value: getValue(items[0]),
+                item: items[0],
+                items, name
+            });
+        }
+    }, []);
+
+    React.useEffect(() => {
+        setValueMap(items.reduce((res: Record<string, any>, item) => {
+            res[getValue(item)] = item;
+            return res;
+        }, {}))
+    }, [items, getValue]);
+
 
     const valueItem = valueMap[value];
 

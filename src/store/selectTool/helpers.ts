@@ -1,7 +1,7 @@
 import {
     curveTypesSelectItems,
     selectionModesSelectItems
-} from "../../components/Area/Selection";
+} from "../../components/Area/Selection/selectionHelpers";
 import {
     CurveValueName,
     ECurveType,

@@ -18,7 +18,7 @@ import {svgYAxisMarks, WaveTranslate} from "./axisMarks";
 const width = 208;
 const height = 138;
 
-export const svgTimeAxis = (width: number, height: number, y: number, period: number, t: WaveTranslate) => {
+const svgTimeAxis = (width: number, height: number, y: number, period: number, t: WaveTranslate) => {
     let step = 0;
     if (period < 10) {
         step = 2.5;
@@ -64,7 +64,7 @@ export const svgTimeAxis = (width: number, height: number, y: number, period: nu
 };
 
 
-export const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: WaveTranslate) => {
+const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: WaveTranslate) => {
 
 
     const marks = [];
@@ -103,7 +103,7 @@ export const StretchDrawWave: DrawTypeComponentType<DrawStretchParams> = withTra
 
     const handleChangeCutShape = React.useCallback((_name: string, value: Int32Array) => {
         onChange({...params, valuesArray: value}, functionParams)
-    }, [params, functionParams]);
+    }, [params, functionParams, onChange]);
 
     const handleParamChange = useCallback((data?: ButtonNumberEventData) => {
         if (!data?.name || typeof data.value !== 'number') return

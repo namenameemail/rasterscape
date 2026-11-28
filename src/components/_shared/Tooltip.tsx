@@ -19,33 +19,33 @@ export interface TooltipProps {
 export const Tooltip: React.FC<TooltipProps> = ({secondaryMessage, getX, getY, className, children, message, offsetY = 10, offsetX = 0, component: Component, componentProps}) => {
     const tooltip = React.useRef<HTMLDivElement>(null);
 
-    React.useEffect(() => {
-        // tooltip.current.style.display = 'none';
-        return () => {
-            window.removeEventListener('mousemove', listener);
-        }
-    }, []);
+    const listener = React.useCallback((e: MouseEvent) => {
+        if (!tooltip.current) return;
 
-    const listener = (e: MouseEvent) => {
-        if (!tooltip?.current) return;
-
-        var x = e.clientX,
+        const x = e.clientX,
             y = e.clientY;
         tooltip.current.style.top = (getY ? getY(x, y) : (y + offsetY)) + 'px';
         tooltip.current.style.left = (getX ? getX(x, y) : (x + offsetX)) + 'px';
-    };
+    }, [getX, getY, offsetX, offsetY]);
+
+    React.useEffect(() => {
+        return () => {
+            window.removeEventListener('mousemove', listener);
+        }
+    }, [listener]);
+
     const enter = React.useCallback(() => {
         window.addEventListener('mousemove', listener);
 
-        if (!tooltip?.current) return;
+        if (!tooltip.current) return;
         tooltip.current.style.display = 'flex';
-    }, [tooltip]);
+    }, [listener]);
     const leave = React.useCallback(() => {
         window.removeEventListener('mousemove', listener);
 
-        if (!tooltip?.current) return;
+        if (!tooltip.current) return;
         tooltip.current.style.display = 'none';
-    }, [tooltip]);
+    }, [listener]);
 
     return (
         <div

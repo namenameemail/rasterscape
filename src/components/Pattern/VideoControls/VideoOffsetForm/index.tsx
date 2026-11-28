@@ -14,8 +14,8 @@ import {ButtonNumberEventData} from "../../../_shared/buttons/complex/ButtonNumb
 import {SelectButtonsEventData} from "../../../_shared/buttons/complex/SelectButtons";
 import {VideoParams} from "../../../../store/patterns/video/types";
 import cn from 'classnames'
+import {VideoOffsetCube} from './VideoOffsetCube'
 import {
-    VideoOffsetCube,
     i,
     j,
     k,
@@ -23,7 +23,7 @@ import {
     tColorByCamAxis,
     xColorByCamAxis,
     yColorByCamAxis,
-} from './VideoOffsetCube'
+} from './videoOffsetAxes'
 
 export interface VideoOffsetFormProps {
     patternId: string
@@ -41,91 +41,82 @@ const percentRange = [0, 1] as [number, number]
 export const VideoOffsetForm = (props: VideoOffsetFormProps) => {
 
     const {value, onChange, cameraAxis, onCameraAxisChange, patternId} = props
-    const {x0, x1, y0, y1, z0, z1} = value
-    const x0m = Math.min(value.x0, value.x1)
-    const x1m = Math.max(value.x0, value.x1)
-
-    const y0m = Math.min(value.y0, value.y1)
-    const y1m = Math.max(value.y0, value.y1)
-
-    const z0m = Math.min(value.z0, value.z1)
-    const z1m = Math.max(value.z0, value.z1)
-
-
-    // const x0m = value.x0
-    // const x1m = value.x1
-    //
-    // const y0m = value.y0
-    // const y1m = value.y1
-    //
-    // const z0m = value.z0
-    // const z1m = value.z1
-
-    const c0m = useMemo(() => createVector3D(x0m, y0m, z0m), [value])
-    const c1m = useMemo(() => createVector3D(x0m, y0m, z1m), [value])
-    const c2m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
-    const c3m = useMemo(() => createVector3D(x0m, y1m, z1m), [value])
-    const c4m = useMemo(() => createVector3D(x1m, y0m, z0m), [value])
-    const c6m = useMemo(() => createVector3D(x1m, y1m, z0m), [value])
-    const c7m = useMemo(() => createVector3D(x1m, y1m, z1m), [value])
-
-    const c0 = useMemo(() => createVector3D(x0, y0, z0), [value])
-    const c1 = useMemo(() => createVector3D(x0, y0, z1), [value])
-    const c2 = useMemo(() => createVector3D(x0, y1, z0), [value])
-    const c3 = useMemo(() => createVector3D(x0, y1, z1), [value])
-    const c4 = useMemo(() => createVector3D(x1, y0, z0), [value])
-    const c5 = useMemo(() => createVector3D(x1, y0, z1), [value])
-    const c6 = useMemo(() => createVector3D(x1, y1, z0), [value])
-    const c7 = useMemo(() => createVector3D(x1, y1, z1), [value])
-
-    const x0mY0Z0 = useMemo(() => createVector3D(x0m, 0, 0), [value])
-    const x0mY1Z1 = useMemo(() => createVector3D(x0m, 1, 1), [value])
-    const x1mY0Z0 = useMemo(() => createVector3D(x1m, 0, 0), [value])
-    const x1mY1Z1 = useMemo(() => createVector3D(x1m, 1, 1), [value])
-
-    const y0mX0Z0 = useMemo(() => createVector3D(0, y0m, 0), [value])
-    const y0X0Z1 = useMemo(() => createVector3D(0, y0, 1), [value])
-    const y0mX0Z1 = useMemo(() => createVector3D(0, y0m, 1), [value])
-    const y0X1Z0 = useMemo(() => createVector3D(1, y0, 0), [value])
-    const y0mX1Z0 = useMemo(() => createVector3D(1, y0m, 0), [value])
-    const y0X1Z1 = useMemo(() => createVector3D(1, y0, 1), [value])
-    const y0mX1Z1 = useMemo(() => createVector3D(1, y0m, 1), [value])
-    const y1X0Z1 = useMemo(() => createVector3D(0, y1, 1), [value])
-    const y1X1Z0 = useMemo(() => createVector3D(1, y1, 0), [value])
-    const y1X1Z1 = useMemo(() => createVector3D(1, y1, 1), [value])
-
-    const z0mX0Y0 = useMemo(() => createVector3D(0, 0, z0m), [value])
-    const z0mX1Y1 = useMemo(() => createVector3D(1, 1, z0m), [value])
-    const z1mX0Y0 = useMemo(() => createVector3D(0, 0, z1m), [value])
-    const z1mX1Y1 = useMemo(() => createVector3D(1, 1, z1m), [value])
-
-
-    const x0my1mz0m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
-    const x1my1mz0m = useMemo(() => createVector3D(x1m, y1m, z0m), [value])
-
-    const x0my0mZ0 = useMemo(() => createVector3D(x0m, y0m, 0), [value])
-    const x1my0mZ0 = useMemo(() => createVector3D(x1m, y0m, 0), [value])
-
-    const x0my0mZ1 = useMemo(() => createVector3D(x0m, y0m, 1), [value])
-    const x1my0mZ1 = useMemo(() => createVector3D(x1m, y0m, 1), [value])
-    const y0mz0mX1 = useMemo(() => createVector3D(1, y0m, z0m), [value])
-    const y0mz1mX1 = useMemo(() => createVector3D(1, y0m, z1m), [value])
-
-    const z0my1mx0m = useMemo(() => createVector3D(x0m, y1m, z0m), [value])
-    const z1my1mx0m = useMemo(() => createVector3D(x0m, y1m, z1m), [value])
-
-    const z0my0mX0 = useMemo(() => createVector3D(0, y0m, z0m), [value])
-    const z1my0mX0 = useMemo(() => createVector3D(0, y0m, z1m), [value])
-
-    const z0my0mX1 = useMemo(() => createVector3D(1, y0m, z0m), [value])
-    const z1my0mX1 = useMemo(() => createVector3D(1, y0m, z1m), [value])
-
-
-    const x0my1mZ1 = useMemo(() => createVector3D(x0m, y1m, 1), [value])
-    const x1my1mZ1 = useMemo(() => createVector3D(x1m, y1m, 1), [value])
-
-    const z0my1mX1 = useMemo(() => createVector3D(1, y1m, z0m), [value])
-    const z1my1mX1 = useMemo(() => createVector3D(1, y1m, z1m), [value])
+    const {
+        c0m, c1m, c2m, c3m, c4m, c6m, c7m,
+        c0, c1, c2, c3, c4, c5, c6, c7,
+        x0mY0Z0, x0mY1Z1, x1mY0Z0, x1mY1Z1,
+        y0mX0Z0, y0X0Z1, y0mX0Z1, y0X1Z0, y0mX1Z0, y0X1Z1, y0mX1Z1,
+        y1X0Z1, y1X1Z0, y1X1Z1,
+        z0mX0Y0, z0mX1Y1, z1mX0Y0, z1mX1Y1,
+        x0my1mz0m, x1my1mz0m,
+        x0my0mZ0, x1my0mZ0, x0my0mZ1, x1my0mZ1,
+        y0mz0mX1, y0mz1mX1,
+        z0my1mx0m, z1my1mx0m,
+        z0my0mX0, z1my0mX0, z0my0mX1, z1my0mX1,
+        x0my1mZ1, x1my1mZ1,
+        z0my1mX1, z1my1mX1,
+    } = useMemo(() => {
+        const {x0, x1, y0, y1, z0, z1} = value
+        const x0m = Math.min(x0, x1)
+        const x1m = Math.max(x0, x1)
+        const y0m = Math.min(y0, y1)
+        const y1m = Math.max(y0, y1)
+        const z0m = Math.min(z0, z1)
+        const z1m = Math.max(z0, z1)
+        return {
+            c0m: createVector3D(x0m, y0m, z0m),
+            c1m: createVector3D(x0m, y0m, z1m),
+            c2m: createVector3D(x0m, y1m, z0m),
+            c3m: createVector3D(x0m, y1m, z1m),
+            c4m: createVector3D(x1m, y0m, z0m),
+            c6m: createVector3D(x1m, y1m, z0m),
+            c7m: createVector3D(x1m, y1m, z1m),
+            c0: createVector3D(x0, y0, z0),
+            c1: createVector3D(x0, y0, z1),
+            c2: createVector3D(x0, y1, z0),
+            c3: createVector3D(x0, y1, z1),
+            c4: createVector3D(x1, y0, z0),
+            c5: createVector3D(x1, y0, z1),
+            c6: createVector3D(x1, y1, z0),
+            c7: createVector3D(x1, y1, z1),
+            x0mY0Z0: createVector3D(x0m, 0, 0),
+            x0mY1Z1: createVector3D(x0m, 1, 1),
+            x1mY0Z0: createVector3D(x1m, 0, 0),
+            x1mY1Z1: createVector3D(x1m, 1, 1),
+            y0mX0Z0: createVector3D(0, y0m, 0),
+            y0X0Z1: createVector3D(0, y0, 1),
+            y0mX0Z1: createVector3D(0, y0m, 1),
+            y0X1Z0: createVector3D(1, y0, 0),
+            y0mX1Z0: createVector3D(1, y0m, 0),
+            y0X1Z1: createVector3D(1, y0, 1),
+            y0mX1Z1: createVector3D(1, y0m, 1),
+            y1X0Z1: createVector3D(0, y1, 1),
+            y1X1Z0: createVector3D(1, y1, 0),
+            y1X1Z1: createVector3D(1, y1, 1),
+            z0mX0Y0: createVector3D(0, 0, z0m),
+            z0mX1Y1: createVector3D(1, 1, z0m),
+            z1mX0Y0: createVector3D(0, 0, z1m),
+            z1mX1Y1: createVector3D(1, 1, z1m),
+            x0my1mz0m: createVector3D(x0m, y1m, z0m),
+            x1my1mz0m: createVector3D(x1m, y1m, z0m),
+            x0my0mZ0: createVector3D(x0m, y0m, 0),
+            x1my0mZ0: createVector3D(x1m, y0m, 0),
+            x0my0mZ1: createVector3D(x0m, y0m, 1),
+            x1my0mZ1: createVector3D(x1m, y0m, 1),
+            y0mz0mX1: createVector3D(1, y0m, z0m),
+            y0mz1mX1: createVector3D(1, y0m, z1m),
+            z0my1mx0m: createVector3D(x0m, y1m, z0m),
+            z1my1mx0m: createVector3D(x0m, y1m, z1m),
+            z0my0mX0: createVector3D(0, y0m, z0m),
+            z1my0mX0: createVector3D(0, y0m, z1m),
+            z0my0mX1: createVector3D(1, y0m, z0m),
+            z1my0mX1: createVector3D(1, y0m, z1m),
+            x0my1mZ1: createVector3D(x0m, y1m, 1),
+            x1my1mZ1: createVector3D(x1m, y1m, 1),
+            z0my1mX1: createVector3D(1, y1m, z0m),
+            z1my1mX1: createVector3D(1, y1m, z1m),
+        }
+    }, [value])
 
 
 

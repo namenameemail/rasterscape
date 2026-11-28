@@ -114,20 +114,20 @@ export const KeyInput: React.FC<KeyInputProps> = (props) => {
             dispatchIsOnReleaseChange();
         }
 
-    }, [inputRef, dispatchChange, dispatchIsOnReleaseChange]);
+    }, [inputRef, dispatchChange, dispatchIsOnReleaseChange, controlType]);
 
 
     const handleFocus = useCallback((e?: React.FocusEvent) => {
         onFocus?.(e, name, inputValue);
 
         setBinded(true);
-    }, [name, onFocus, handleChange, inputValue]);
+    }, [name, onFocus, inputValue]);
 
     const handleBlur = useCallback((e?: React.FocusEvent) => {
         onBlur?.(e, name, inputValue);
 
         setBinded(false)
-    }, [handleChange, name, onBlur, inputValue]);
+    }, [name, onBlur, inputValue]);
 
     useEffect(() => {
         if (binded) {

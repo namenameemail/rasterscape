@@ -28,7 +28,7 @@ export interface KeyProps {
 export interface KeyState {
 }
 
-export const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
+const INPUT_WITH_HOTKEYS_DATA_ATTRIBUTE = 'data-hotkeys';
 
 const blocksInput = (activeElement: Element, keys: KeyProps['keys']) =>
     activeElement.nodeName === NodeType.Input

@@ -96,7 +96,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
         return () => {
             container?.removeEventListener('wheel', handleScaleChange);
         };
-    }, [containerRef.current, handleScaleChange]);
+    }, [handleScaleChange]);
 
 
     const [offset] = React.useState(createVector(W / 2, H / 2));
@@ -120,7 +120,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
         if (!next) return
         onChange?.(next);
         onPointChange?.(draggedPoint, newValue);
-    }, [draggedPoint, onPointChange]);
+    }, [curve, draggedPoint, onChange, onPointChange]);
 
     const startPointChange = useDragPoint(handlePointChange, scale);
 
@@ -266,7 +266,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
                 handleItemEnter={handleItemEnter}
             />
         );
-    }, [Line, Rect, disabled, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleItemEnter, handleItemDown]);
+    }, [Line, Rect, CrossSVG, RectCenterSVG, disabled, xd, yd, xn0, yn0, xn1, yn1, curve, i0, j0, value, handleChangeXdStart, handleChangeYdStart, handleItemEnter, handleItemDown]);
 
     // BORDER OF CANVAS
     const border = React.useMemo(() => {
@@ -294,7 +294,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
                 helperWidth={CURVE_HELPER_LINE_WIDTH}
             />
         )
-    }, [BezierSVG, value]);
+    }, [BezierSVG, disabled, value]);
 
     const points = React.useMemo(() => {
         const point_w = 5;
@@ -316,7 +316,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
                 fill="black"
             />
         );
-    }, [Rect, value, scale]);
+    }, [SquareSVG, value, handleStartChangePoint]);
 
     const handleOffsetChange = React.useCallback((v: Vector) => {
         setStart(v)
@@ -332,7 +332,7 @@ export const BezierCurveRepeating: React.FC<BezierCurveRepeatingProps> = (props)
     const handleOffsetHandlerDown = React.useCallback((e: React.MouseEvent) => {
         startOffsetChange(e, start);
         setOffsetChanging(true);
-    }, [start]);
+    }, [start, startOffsetChange]);
 
     const resetOffsetAndScale = React.useCallback(() => {
         setScale(1);

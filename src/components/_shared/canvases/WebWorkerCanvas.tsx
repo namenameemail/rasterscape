@@ -44,14 +44,13 @@ export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWork
             context.clearRect(0, 0, width, height);
 
             context.drawImage(imageDataToCanvas(imageData), 0, 0, width, height);
-        }, [_error]);
+        }, [_error, width, height]);
 
-        const worker = useMemo(() => {
-            const worker = new Worker(workerPath);
+        const worker = useMemo(() => new Worker(workerPath), []);
+
+        useEffect(() => {
             worker.onmessage = messageHandler;
-
-            return worker;
-        }, []);
+        }, [worker, messageHandler]);
 
         const post = React.useMemo(() => {
             const post = (
@@ -88,7 +87,7 @@ export const webWorkerCanvas = (workerPath: string): React.ComponentType<WebWork
         useEffect(() => {
             // coordHelper3.setText(+new Date() + ' ef');
             post(canvasRef, width, height, params, otherProps, imageData, worker);
-        }, [params, width, height, throttled, imageData]);
+        }, [post, worker, params, width, height, throttled, imageData, otherProps]);
 
         const errorText = typeof _error === 'string' || typeof _error === 'number' ? _error : ''
         return !_error ? (

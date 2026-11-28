@@ -2,8 +2,6 @@ import * as React from "react";
 import "../styles.scss";
 import {SVG} from "../../../_shared/SVG";
 import {
-    crossSelectData,
-    dataNumber,
     LineProps,
     lineSVG,
     RectProps,
@@ -48,7 +46,6 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
 
     const {
         onParamChange,
-        onCrossSelect,
         float,
     } = props;
 
@@ -69,7 +66,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
         return () => {
             container?.removeEventListener('wheel', handleScaleChange);
         };
-    }, [containerRef.current, handleScaleChange]);
+    }, [handleScaleChange]);
 
 
     const [offset] = React.useState(createVector(W / 2, H / 2));
@@ -85,38 +82,6 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
     }, [scale, offset, start]);
 
     const {xd, yd, xOut, yOut} = props;
-
-    const [changingCrosses, setChangingCrosses] = React.useState<Vector | null>(null);
-
-    const handleChangeCross = React.useCallback((v: Vector) => {
-        onCrossSelect(crossSelectData(v.x, v.y));
-    }, [onCrossSelect]);
-
-    const handleItemEnter = React.useCallback((e: React.MouseEvent) => {
-        if (!changingCrosses) return
-        const i = dataNumber(e.target, 'i')
-        const j = dataNumber(e.target, 'j')
-        if (i == null || j == null) return
-        handleChangeCross(createVector(i, j));
-    }, [changingCrosses, handleChangeCross]);
-
-    const handleItemDown = React.useCallback((e: React.MouseEvent) => {
-        const i = dataNumber(e.target, 'i')
-        const j = dataNumber(e.target, 'j')
-        if (i == null || j == null) return
-        const startCross = createVector(i, j);
-        setChangingCrosses(startCross);
-
-        handleChangeCross(startCross);
-        const handleMouseUp = () => {
-            setChangingCrosses(null);
-            document.removeEventListener('mouseup', handleMouseUp)
-        };
-        document.addEventListener('mouseup', handleMouseUp);
-    }, [handleChangeCross]);
-
-    const i0 = WW / xd / 2;
-    const j0 = HH / yd / 2;
 
     const handleXdChange = React.useCallback((v: Vector) => {
         onParamChange('xd', float ? v.x : Math.max(1, Math.round(v.x)));
@@ -268,7 +233,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
                 cords={cords}
             />
         );
-    }, [Line, Rect, xd, yd, xOut, yOut, i0, j0, handleItemEnter, handleItemDown]);
+    }, [Line, xd, yd, xOut, yOut, handleChangeXOutStart, handleChangeXdStart, handleChangeYOutStart, handleChangeYdStart]);
 
     // BORDER OF CANVAS
     const border = React.useMemo(() => {
@@ -304,7 +269,7 @@ export const FlatGridRepeatsSVGUI: React.FC<FlatCurveRepeatingProps> = (props) =
     const handleOffsetHandlerDown = React.useCallback((e: React.MouseEvent) => {
         startOffsetChange(e, start);
         setOffsetChanging(true);
-    }, [start]);
+    }, [start, startOffsetChange]);
 
     const resetOffsetAndScale = React.useCallback(() => {
         setScale(1);

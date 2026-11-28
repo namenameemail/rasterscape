@@ -5,6 +5,7 @@ import {ButtonEventData} from "../../simple/Button";
 import '../../../../../styles/selectButtonsStyles.scss';
 import {ButtonHK} from "../../hotkeyed/ButtonHK";
 import {LabelFormatter} from "../../../../../store/hotkeys/label-formatters";
+import {defaultGetText, defaultGetValue} from "./selectButtonItems";
 
 export interface SelectButtonsEventData extends ButtonEventData {
     item: any
@@ -51,9 +52,6 @@ export interface SelectButtonsProps {
     hkData2?: any
     hkData3?: any
 }
-
-export const defaultGetValue = (item: any) => item?.value;
-export const defaultGetText = (item: any) => item?.text;
 
 export interface SelectButtonsImperativeHandlers {
     focus(e?: any): boolean
@@ -137,13 +135,13 @@ export const SelectButtons = React.forwardRef<SelectButtonsImperativeHandlers, S
         timer.current && clearTimeout(timer.current);
 
         onFocus?.();
-    }, [onFocus, timer.current]);
+    }, [onFocus]);
 
     const handleBlur = React.useCallback(() => {
         timer.current = setTimeout(() => {
             onBlur?.();
         }, 100);
-    }, [onBlur, timer.current]);
+    }, [onBlur]);
 
 
     React.useImperativeHandle(ref, () => ({
@@ -239,7 +237,7 @@ export const SelectButtons = React.forwardRef<SelectButtonsImperativeHandlers, S
                 });
             }
         }
-    }), [value, handleFocus, items, nullAble, elRefs]);
+    }), [value, items, nullAble, elRefs, getValue, name, onChange]);
 
     const ButtonComponent = HK ? ButtonHK : ButtonSelect;
 

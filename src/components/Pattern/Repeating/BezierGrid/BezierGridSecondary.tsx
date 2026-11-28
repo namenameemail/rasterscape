@@ -48,7 +48,7 @@ export const BezierGridSecondaryComponent: React.FC<BezierGridSecondaryProps> = 
         if (!next) return
         setRepeatsParams(patternId, type, next);
         setStartValue(`${paramsPath}.${param}`, value);
-    }, [setRepeatsParams, params, patternId, paramsPath]);
+    }, [setRepeatsParams, setStartValue, params, patternId, paramsPath]);
 
     const changeBezierPoint = React.useCallback((point: number, value: Vector) => {
         const points = params?.bezierPoints

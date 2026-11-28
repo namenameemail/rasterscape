@@ -117,11 +117,11 @@ export const PatternSelectItem: FC<PatternSelectItemProps> = (props) => {
     const handleCanvasRef = React.useCallback((canvas: HTMLCanvasElement) => {
         canvasRef.current = canvas;
         if (canvas) dispatch(bindPreview(id, previewId, canvas));
-    }, [previewId]);
+    }, [dispatch, id, previewId]);
 
     useEffect(() => () => {
         dispatch(unbindPreview(id, previewId));
-    }, [previewId])
+    }, [dispatch, id, previewId])
 
     const handleClick = React.useCallback((data?: ButtonSelectEventData) => {
         if (!data || typeof data.value !== 'string') return

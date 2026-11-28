@@ -37,7 +37,7 @@ export const LayoutComponent: React.FC<LayoutProps> = ({full, setFullScreen}) =>
                 }
             }
 
-    }, [full])
+    }, [full, handle])
 
     return (
         <FullScreen handle={handle} onChange={setFullScreen}>

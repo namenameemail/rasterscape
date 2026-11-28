@@ -14,7 +14,7 @@ import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
 import {ButtonEventData} from "../_shared/buttons/simple/Button";
 import {isEnum} from "./isEnum";
 
-export const ToolsParams = {
+const ToolsParams = {
     [EToolType.Brush]: {component: Brush, type: EToolType.Brush},
     [EToolType.Line]: {component: Line, type: EToolType.Line},
     [EToolType.Select]: {component: SelectTool, type: EToolType.Select},

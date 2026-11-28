@@ -16,8 +16,6 @@ import {
 } from "./selectionTypes";
 import {createSelectionHandlers, SelectionHandlerApi, SelectionHandlers} from "./selectionHandlers";
 
-export {selectionModesSelectItems, curveTypesSelectItems} from "./selectionHelpers"
-export {SelectionCursorType} from "./selectionTypes"
 export type {
     CanvasSelectionStateProps,
     CanvasSelectionActionProps,

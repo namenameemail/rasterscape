@@ -15,7 +15,7 @@ const width = 208;
 const height = 138;
 
 
-export const svgCoordinateAxis = (width: number, height: number, coordinate: string) => {
+const svgCoordinateAxis = (width: number, height: number, coordinate: string) => {
     let step = 0.25;
 
     const res = [];
@@ -61,7 +61,7 @@ export const svgCoordinateAxis = (width: number, height: number, coordinate: str
 };
 
 
-export const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: unknown) => {
+const svgAmplitudeAxis = (_width: number, height: number, from: number, to: number, _t: unknown) => {
     const marks = [];
     marks.push(
         <text
@@ -104,7 +104,7 @@ export const FxyArrayCoordinates = (coordinate: 'x' | 'y'): FxyArrayTypeComponen
 
         const handleChangeCutShape = useCallback((_name: string, value: Int32Array) => {
             onChange({...params, valuesArray: value}, functionParams)
-        }, [params, functionParams]);
+        }, [params, functionParams, onChange]);
 
         const handleParamChange = useCallback((data?: ButtonNumberEventData) => {
             if (!data?.name || typeof data.value !== 'number') return
@@ -124,7 +124,7 @@ export const FxyArrayCoordinates = (coordinate: 'x' | 'y'): FxyArrayTypeComponen
                 {svgCoordinateAxis(width, height, coordinate)}
                 {svgAmplitudeAxis(width, height, params.from, params.to, t)}
             </SVG>
-        }, [params.from, params.to]);
+        }, [params.from, params.to, t]);
         return (
             <div className={'fxy-array-coord-form'}>
                 <div className={'cut-shape-container'}>

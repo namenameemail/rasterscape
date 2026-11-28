@@ -71,21 +71,21 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
             labelFormatter: hkLabelFormatter,
             labelData: [hkData0, hkData1, hkData2, hkData3],
         }))
-    }, [path, type, maxKeysCount, hkData0, hkData1, hkData2, hkData3, hkLabelFormatter, hkLabel]);
+    }, [dispatch, path, type, maxKeysCount, hkData0, hkData1, hkData2, hkData3, hkLabelFormatter, hkLabel]);
 
     const handleChange = useCallback((index: number, key: string | null, code: string | null) => {
         dispatch(setHotkeyKey(path, index, key, code))
-    }, [path]);
+    }, [dispatch, path]);
 
     const handleIsOnReleaseChange = useCallback((index: number, isOnRelease: boolean) => {
         dispatch(setHotkeyOnRelease(path, index, isOnRelease));
-    }, [path]);
+    }, [dispatch, path]);
 
     const handleFocus = useCallback((_e: React.FocusEvent | undefined, index: number, value: string | null | undefined) => {
         dispatch(highlightHotkey(path, index));
 
         onFocus?.(value, hotkey);
-    }, [path, onFocus, hotkey]);
+    }, [dispatch, path, onFocus, hotkey]);
 
     const handleBlur = useCallback((_e: React.FocusEvent | undefined, index: number, value: string | null | undefined) => {
 
@@ -102,7 +102,7 @@ export const ButtonHotkeyInputsComponent: React.FC<UserHotkeyInputProps> = memo(
         }
 
         onBlur?.(value, hotkey);
-    }, [handleChange, onBlur, path, hotkey]);
+    }, [dispatch, onBlur, path, hotkey]);
 
     // console.log(highlightedPath, highlightedIndex)
     return isSettingMode ? (
