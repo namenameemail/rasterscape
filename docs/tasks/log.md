@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-29 00:37 — [03 выпадающий список](bbuutoonnss/done/03-select-drop.md)
 - 2026-11-29 00:29 — [02 ряд кнопок](bbuutoonnss/done/02-select-buttons.md)
 - 2026-11-29 00:17 — [01 кнопка выбора](bbuutoonnss/done/01-button-select.md)
 - 2026-11-28 19:26 — [9 имена с опечатками](tech-debt/done/01-findings.md)
