@@ -33,7 +33,7 @@ import {readImageFile} from "../_shared/File/helpers";
 import {setDrawer} from "../../store/patterns/room/actions";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
 import {HiddenScroll} from "../_shared/HiddenScroll";
-import {ButtonSelectEventData} from "../_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 import {PatternErrorBoundary} from "./PatternErrorBoundary";
 
 export interface PatternComponentStateProps {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import {ButtonSelectEventData, ButtonSelectImperativeHandlers} from "../../simple/ButtonSelect";
+import {ButtonSelect, type ButtonSelectEventData} from "bbuutoonnss";
 import {ButtonNumberProps} from "./buttonNumberTypes";
 import {DragPoint} from "./valueD";
 import {buttonNumberStep, calcButtonNumberValue} from "./calcButtonNumberValue";
@@ -12,7 +12,7 @@ interface ButtonNumberHandle {
 
 export const useButtonNumberGestures = (args: {
     ref: React.ForwardedRef<ButtonNumberHandle>
-    buttonRef: React.RefObject<ButtonSelectImperativeHandlers>
+    buttonRef: React.RefObject<React.ElementRef<typeof ButtonSelect>>
     canvasRef: React.RefObject<HTMLCanvasElement>
     propsRef: React.MutableRefObject<ButtonNumberProps>
     valueRef: React.MutableRefObject<any>

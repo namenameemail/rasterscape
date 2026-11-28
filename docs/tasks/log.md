@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-29 00:17 — [01 кнопка выбора](bbuutoonnss/done/01-button-select.md)
 - 2026-11-28 19:26 — [9 имена с опечатками](tech-debt/done/01-findings.md)
 - 2026-11-28 00:54 — [06 экраны к современному виду](tech-debt/done/06-screens.md)
 - 2026-11-27 16:09 — [01 токены кнопки](done/button-styles/done/01-button-variables.md)

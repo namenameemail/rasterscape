@@ -1,6 +1,6 @@
 import * as React from "react";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelect, ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
+import {ButtonSelect, type ButtonSelectEventData} from "bbuutoonnss";
 import {ButtonEventData} from "../../_shared/buttons/simple/Button";
 import {clearHotkeys, setAutoblur, setAutofocus} from "../../../store/hotkeys/actions";
 

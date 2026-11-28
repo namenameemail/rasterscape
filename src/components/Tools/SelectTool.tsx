@@ -11,7 +11,7 @@ import {SelectButtons} from "../_shared/buttons/complex/SelectButtons";
 import {withTranslation, WithTranslation} from "react-i18next";
 import '../../styles/selectTool.scss';
 import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelectEventData} from "../_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 import {ButtonNumberEventData} from "../_shared/buttons/complex/ButtonNumber";
 import {SelectButtonsEventData} from "../_shared/buttons/complex/SelectButtons";
 import {ParamConfig} from "../_shared/Params.types";

@@ -2,12 +2,7 @@ import * as React from "react";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../../../store";
 import {highlightHotkey} from "../../../../../store/hotkeys/actions";
-import {
-    ButtonSelect,
-    ButtonSelectEventData,
-    ButtonSelectImperativeHandlers,
-    ButtonSelectProps
-} from "../../simple/ButtonSelect";
+import {ButtonSelect, type ButtonSelectEventData, type ButtonSelectProps} from "bbuutoonnss";
 import classNames from "classnames";
 import {ButtonHotkeyTrigger} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyTrigger";
 import './styles.scss';
@@ -52,9 +47,7 @@ export interface ButtonHKOwnProps extends ButtonSelectProps, HKLabelProps {
 export interface ButtonHKProps extends ButtonHKStateProps, ButtonHKActionProps, ButtonHKOwnProps {
 
 }
-export interface ButtonHKImperativeHandlers extends ButtonSelectImperativeHandlers {
-
-}
+export type ButtonHKImperativeHandlers = React.ElementRef<typeof ButtonSelect>
 
 const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKProps>((props, ref) => {
 
@@ -93,7 +86,7 @@ const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKP
 
     const [pressed, setPressed] = React.useState(false);
 
-    const buttonRef = useRef<ButtonSelectImperativeHandlers>(null);
+    const buttonRef = useRef<ButtonHKImperativeHandlers>(null);
 
     React.useImperativeHandle(ref, () => ({
         focus: () => buttonRef.current?.focus(),
@@ -115,25 +108,31 @@ const ButtonHKComponent = React.forwardRef<ButtonHKImperativeHandlers, ButtonHKP
         setPressed(false);
     }, [setPressed]);
 
+    const withPath = React.useCallback((data?: ButtonSelectEventData): ButtonSelectEventData => {
+        const next: ButtonSelectEventData = {...(data ?? {}), value: data?.value}
+        if (path !== undefined) Object.assign(next, {path})
+        return next
+    }, [path]);
+
     const handleClick = React.useCallback((data?: ButtonSelectEventData) => {
-        onClick?.({...data, value: data?.value, path})
-    }, [path, onClick]);
+        onClick?.(withPath(data))
+    }, [onClick, withPath]);
 
     const handleMouseDown = React.useCallback((data?: ButtonSelectEventData) => {
-        onMouseDown?.({...data, value: data?.value, path})
-    }, [path, onMouseDown]);
+        onMouseDown?.(withPath(data))
+    }, [onMouseDown, withPath]);
 
     const handleMouseUp = React.useCallback((data?: ButtonSelectEventData) => {
-        onMouseUp?.({...data, value: data?.value, path})
-    }, [path, onMouseUp]);
+        onMouseUp?.(withPath(data))
+    }, [onMouseUp, withPath]);
 
     const handleMouseEnter = React.useCallback((data?: ButtonSelectEventData) => {
-        onMouseEnter?.({...data, value: data?.value, path});
-    }, [path, onMouseEnter]);
+        onMouseEnter?.(withPath(data))
+    }, [onMouseEnter, withPath]);
 
     const handleMouseLeave = React.useCallback((data?: ButtonSelectEventData) => {
-        onMouseLeave?.({...data, value: data?.value, path})
-    }, [path, onMouseLeave]);
+        onMouseLeave?.(withPath(data))
+    }, [onMouseLeave, withPath]);
 
     return (
         <div className={classNames('hotkey-button', containerClassName)}>

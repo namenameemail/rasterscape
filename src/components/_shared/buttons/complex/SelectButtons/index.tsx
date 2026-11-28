@@ -1,6 +1,6 @@
 import * as React from "react";
 import classNames from "classnames";
-import {ButtonSelect} from "../../simple/ButtonSelect";
+import {ButtonSelect} from "bbuutoonnss";
 import {ButtonEventData} from "../../simple/Button";
 import '../../../../../styles/selectButtonsStyles.scss';
 import {ButtonHK} from "../../hotkeyed/ButtonHK";
@@ -146,7 +146,7 @@ export const SelectButtons = React.forwardRef<SelectButtonsImperativeHandlers, S
 
     React.useImperativeHandle(ref, () => ({
         focus: () => {
-            const selectedButton = divRef.current?.getElementsByClassName('button-select-selected')[0] as HTMLElement | undefined;
+            const selectedButton = divRef.current?.getElementsByClassName('bbuutoonn-select_selected')[0] as HTMLElement | undefined;
 
             if (selectedButton) {
                 selectedButton.focus();

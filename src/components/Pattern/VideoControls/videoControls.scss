@@ -21,11 +21,11 @@
       border: 1px solid #ebebeb;
       background: lightgrey;
 
-      .button-select {
+      .bbuutoonn-select {
         --bb-button-bg: lightgrey;
       }
 
-      .button-select-selected {
+      .bbuutoonn-select_selected {
         --bb-button-bg: #ebebeb;
       }
     }
@@ -83,7 +83,7 @@
       cursor: default;
     }
 
-    &.button-select-selected {
+    &.bbuutoonn-select_selected {
       --bb-button-color: red;
 
       .video-file-play-icon {
@@ -134,7 +134,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  &.button-select-selected {
+  &.bbuutoonn-select_selected {
     --bb-button-color: red;
   }
 }
@@ -167,11 +167,11 @@
     border: 1px solid #ebebeb;
     background: lightgrey;
 
-    .button-select {
+    .bbuutoonn-select {
       --bb-button-bg: lightgrey;
     }
 
-    .button-select-selected {
+    .bbuutoonn-select_selected {
       --bb-button-bg: #ebebeb;
     }
   }
@@ -182,11 +182,11 @@
     border: 1px solid #ebebeb;
     background: lightgrey;
 
-    .button-select {
+    .bbuutoonn-select {
       --bb-button-bg: lightgrey;
     }
 
-    .button-select-selected {
+    .bbuutoonn-select_selected {
       --bb-button-bg: #ebebeb;
     }
   }
@@ -220,7 +220,7 @@
   justify-content: center;
   //border-bottom: none;
 
-  &.button-select-selected {
+  &.bbuutoonn-select_selected {
     --bb-button-color: red;
   }
 }
@@ -248,7 +248,7 @@
   --bb-button-bg: #ebebeb; //lightgrey; //#ebebeb;
   //border-right: none;
 
-  &.button-select-selected span {
+  &.bbuutoonn-select_selected span {
     transform: scaleX(-1);
     display: block;
   }
@@ -261,10 +261,10 @@
   --bb-button-bg: #ebebeb;
 }
 
-.video-controls .select-buttons-items .button-select {
+.video-controls .select-buttons-items .bbuutoonn-select {
   --bb-button-bg: #ebebeb;
 
-  &.button-select-selected {
+  &.bbuutoonn-select_selected {
     --bb-button-bg: #ebebeb;
     //color: red;
     //border-width: 2px !important;
@@ -280,11 +280,11 @@
   .select-drop .select-drop-items .select-buttons-items {
     border: 1px solid #ebebeb;
 
-    .button-select {
+    .bbuutoonn-select {
       --bb-button-bg: lightgrey;
     }
 
-    .button-select-selected {
+    .bbuutoonn-select_selected {
       --bb-button-bg: #ebebeb;
       --bb-button-border-color: #ababab #dedede #dedede #ababab;
     }
@@ -535,7 +535,7 @@
     background: transparent;
     pointer-events: none;
 
-    .button-select {
+    .bbuutoonn-select {
 
 
       //border-top-color: #ebebeb;
@@ -547,7 +547,7 @@
     }
 
 
-    .button-select-selected {
+    .bbuutoonn-select_selected {
 
       //color: yellow;
       --bb-button-bg: #ebebeb; //floralwhite;

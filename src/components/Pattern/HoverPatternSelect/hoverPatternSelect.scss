@@ -8,7 +8,7 @@
       pointer-events: none;
       background-color: #ebebeb;
 
-      &.button-select-selected {
+      &.bbuutoonn-select_selected {
         border: 1px solid #b8b8b8 !important;
       }
     }
@@ -58,7 +58,7 @@
     }
   }
 
-  .pattern-select-button:not(.button-select-selected) {
+  .pattern-select-button:not(.bbuutoonn-select_selected) {
     background-color: #ebebeb;
   }
 }

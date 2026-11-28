@@ -1,6 +1,10 @@
 body {
 }
 
+.bbuutoonn.bbuutoonn-select.bbuutoonn-select_selected {
+  background: var(--bb-button-bg, lightpink);
+}
+
 #v1, #v2, #svg1 {
   display: none;
 }

@@ -4,7 +4,7 @@ import {AppState, useDispatch} from "../store";
 import {getPatternsSelectItems} from "../store/patterns/selectors";
 import '../styles/patternSelect.scss';
 import {ButtonHK, ButtonHKImperativeHandlers} from "./_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelectEventData} from "./_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 import {KeyTrigger, UserHotkeyTriggerProps} from "./Hotkeys/simple/KeyTrigger";
 import {bindPreview, unbindPreview} from "../store/patterns/pattern/actions";
 import {FC, useEffect} from "react";

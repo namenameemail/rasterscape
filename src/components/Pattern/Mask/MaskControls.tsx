@@ -5,7 +5,7 @@ import {AppState} from "../../../store";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
 import {setMaskParams} from "../../../store/patterns/mask/actions";
 import {MaskParams} from "../../../store/patterns/mask/types";
-import {ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 
 export interface MaskControlsStateProps {
     params: MaskParams

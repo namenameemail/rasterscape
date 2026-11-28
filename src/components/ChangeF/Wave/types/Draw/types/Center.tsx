@@ -8,7 +8,7 @@ import {useCallback} from "react";
 import {DrawTypeComponentPropsWithTranslation, DrawTypeComponentType} from "./types";
 import {SVG} from "../../../../../_shared/SVG";
 import {ButtonHK} from "../../../../../_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelectEventData} from "../../../../../_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 import {ButtonNumberEventData} from "../../../../../_shared/buttons/complex/ButtonNumber";
 import {svgYAxisMarks, WaveTranslate} from "./axisMarks";
 

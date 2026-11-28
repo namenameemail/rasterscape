@@ -1,4 +1,4 @@
-import {ButtonSelectEventData, ButtonSelectProps} from "../../simple/ButtonSelect";
+import {type ButtonSelectEventData, type ButtonSelectProps} from "bbuutoonnss";
 import {ChangeFunctionState, ECFType} from "../../../../../store/changeFunctions/types";
 
 export interface ButtonNumberEventData extends ButtonSelectEventData {

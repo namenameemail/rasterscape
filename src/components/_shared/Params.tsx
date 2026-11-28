@@ -1,5 +1,5 @@
 import * as React from "react";
-import {ButtonSelect} from "./buttons/simple/ButtonSelect";
+import {ButtonSelect} from "bbuutoonnss";
 import {ButtonNumber} from "./buttons/complex/ButtonNumber";
 import {SelectButtons} from "./buttons/complex/SelectButtons";
 import {EventData} from "../../utils/types";

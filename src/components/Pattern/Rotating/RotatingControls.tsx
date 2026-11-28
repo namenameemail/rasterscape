@@ -8,7 +8,7 @@ import {setRotation} from "../../../store/patterns/rotating/actions";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../../store";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";
-import {ButtonSelectEventData} from "../../_shared/buttons/simple/ButtonSelect";
+import {type ButtonSelectEventData} from "bbuutoonnss";
 
 export interface RotationControlsStateProps {
     rotation: RotationValue | undefined

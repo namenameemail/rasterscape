@@ -4,7 +4,7 @@
   .button {
     border: none;
     background: lightgrey;
-    &.button-select-selected {
+    &.bbuutoonn-select_selected {
       background: black;
       color: lightgray;
 
@@ -16,7 +16,7 @@
     &:focus {
       border: 1px dotted black;
     }
-    &.button-select-selected:focus {
+    &.bbuutoonn-select_selected:focus {
       border: 1px dotted lightgrey;
     }
   }

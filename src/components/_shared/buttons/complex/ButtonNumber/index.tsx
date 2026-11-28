@@ -1,6 +1,6 @@
 import * as React from "react";
 import classNames from "classnames";
-import {ButtonSelect, ButtonSelectImperativeHandlers} from "../../simple/ButtonSelect";
+import {ButtonSelect} from "bbuutoonnss";
 import './styles.scss';
 import {amplitudeComponent} from "./amplitudeComponents";
 import {ButtonNumberSnap, shouldUpdateButtonNumber} from "./buttonNumberUpdate";
@@ -19,7 +19,7 @@ export interface ButtonNumber {
 const DEFAULT_WIDTH = 70;
 
 const ButtonNumberComponent = React.forwardRef<ButtonNumber, ButtonNumberProps>(function ButtonNumberComponent(props, ref) {
-    const buttonRef = React.useRef<ButtonSelectImperativeHandlers>(null);
+    const buttonRef = React.useRef<React.ElementRef<typeof ButtonSelect>>(null);
     const canvasRef = React.useRef<HTMLCanvasElement>(null);
     const propsRef = React.useRef(props);
     propsRef.current = props;
