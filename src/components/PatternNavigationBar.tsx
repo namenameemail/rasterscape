@@ -8,7 +8,7 @@ import {getPatternsSelectItems, patternHasBackgroundActivity} from "../store/pat
 import {setActivePattern, PATTERN_DELETE_HOLD_MS} from "../store/activePattern";
 import {addPattern} from "../store/patterns/actions";
 import {PatternConfig} from "../store/patterns/pattern/types";
-import {HiddenScroll} from "./_shared/HiddenScroll";
+import {HiddenScroll} from "bbuutoonnss";
 import {readImageFile} from "./_shared/File/helpers";
 import {imageToImageData} from "../utils/canvas/helpers/imageData";
 import {withTranslation, WithTranslation} from "react-i18next";
@@ -120,7 +120,7 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
 
     return (
         <div className="pattern-nav-bar">
-            <HiddenScroll ref={scrollRef} className="pattern-nav-scroll">
+            <HiddenScroll ref={scrollRef} direction="vertical" className="pattern-nav-scroll">
                 <DragAndDrop
                     onDrop={handleCreatePatternFromFile}
                     className="pattern-nav-thumbnails"

@@ -18,6 +18,7 @@
 }
 
 .pattern-slot {
+  --pattern-scrollbar-height: 8px;
   position: absolute;
   inset: 0;
   visibility: hidden;
@@ -27,9 +28,8 @@
     visibility: visible;
     pointer-events: auto;
     z-index: 1;
-    overflow: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow-x: scroll;
+    overflow-y: auto;
     padding-top: 56px;
     padding-right: 11px;
     padding-bottom: 8px;
@@ -37,10 +37,21 @@
     box-sizing: border-box;
     background: transparent;
 
-    &::-webkit-scrollbar {
+    &::-webkit-scrollbar:vertical {
       display: none;
-      width: 0;
-      height: 0;
+    }
+
+    &::-webkit-scrollbar {
+      height: var(--pattern-scrollbar-height);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: calc(var(--pattern-scrollbar-height) / 2);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
     }
 
     &:has(.pattern:hover) {

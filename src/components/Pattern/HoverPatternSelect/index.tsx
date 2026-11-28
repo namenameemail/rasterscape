@@ -86,7 +86,7 @@ const HoverPatternSelectComponent: React.FC<HoverPatternSelectProps> = ({
 
         updatePanelPosition()
 
-        const scrollEl = rootRef.current?.closest('.hidden-scroll')
+        const scrollEl = rootRef.current?.closest('.bb-hidden-scroll')
 
         window.addEventListener('resize', updatePanelPosition)
         scrollEl?.addEventListener('scroll', updatePanelPosition, {passive: true})

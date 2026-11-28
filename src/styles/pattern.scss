@@ -99,7 +99,7 @@
     position: fixed;
     left: 11px;
     top: 7px;
-    bottom: 8px;
+    bottom: calc(8px + var(--pattern-scrollbar-height));
     z-index: 2;
     width: 210px;
     height: auto;
@@ -115,10 +115,10 @@
 
   .pattern-left-inner {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     justify-content: flex-end;
     padding-top: 56px;
-    min-height: 100%;
     box-sizing: border-box;
     pointer-events: none;
 

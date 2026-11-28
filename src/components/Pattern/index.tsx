@@ -14,7 +14,6 @@ import {Segments, SelectionState} from "../../store/patterns/selection/types";
 import {getSelectionState} from "../../store/patterns/selection/helpers";
 import {VideoControls} from "./VideoControls";
 import {withTranslation, WithTranslation} from "react-i18next";
-import {File} from "../_shared/File/File";
 import {connect, MapDispatchToProps, MapStateToProps} from "react-redux";
 import {AppState} from "../../store";
 import {bindMaskCanvas} from "../../store/patterns/mask/actions";
@@ -28,12 +27,13 @@ import {createPatternFromSelection, cutPatternBySelection} from "../../store/pat
 import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
 import {setDemonstrationEnabled} from "../../store/patterns/demonstration/actions";
 import {MaskControls} from "./Mask/MaskControls";
-import {DragAndDrop} from "../_shared/File/DragAndDrop/DragAndDrop";
-import {readImageFile} from "../_shared/File/helpers";
 import {setDrawer} from "../../store/patterns/room/actions";
 import {DeleteButton} from "../_shared/buttons/complex/DeleteButton/DeleteButton";
-import {HiddenScroll} from "../_shared/HiddenScroll";
+import {HiddenScroll} from "bbuutoonnss";
 import {type ButtonSelectEventData} from "bbuutoonnss";
+import {File} from "../_shared/File/File";
+import {DragAndDrop} from "../_shared/File/DragAndDrop/DragAndDrop";
+import {readImageFile} from "../_shared/File/helpers";
 import {PatternErrorBoundary} from "./PatternErrorBoundary";
 
 export interface PatternComponentStateProps {
@@ -231,7 +231,7 @@ export const PatternComponent = React.memo(function PatternComponent(props: Patt
                     className="pattern"
                     id={'pattern' + id}
                 >
-                    <HiddenScroll className="pattern-left">
+                    <HiddenScroll direction="vertical" className="pattern-left">
                     <div className="pattern-left-inner">
 
                         <div className="flex-col">
