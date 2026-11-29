@@ -11,7 +11,7 @@ import {SelectDrop} from "../../_shared/buttons/complex/SelectDrop";
 import {compositeOperationSelectItems} from "../../../store/compositeOperations";
 import {ButtonNumberEventData} from "../../_shared/buttons/complex/ButtonNumber";
 import {SelectButtonsEventData} from "../../_shared/buttons/complex/SelectButtons";
-import {CycledToggleEventData} from "../../_shared/buttons/simple/CycledToggle";
+import {type CycledToggleEventData} from "bbuutoonnss";
 import {WithTranslation, withTranslation} from "react-i18next";
 
 export interface ShapeBrushStateProps {

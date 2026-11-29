@@ -6,7 +6,7 @@ import {AppState, useDispatch} from "../../../store";
 import {addDepthCfPattern, changeCFParams, removeDepthCfPattern} from "../../../store/changeFunctions/actions";
 import {PatternsSelect} from "../../PatternsSelect";
 import {CycledToggleHK} from "../../_shared/buttons/hotkeyed/CycledToggleHK";
-import {CycledToggleEventData} from "../../_shared/buttons/simple/CycledToggle";
+import {type CycledToggleEventData} from "bbuutoonnss";
 import {withTranslation, WithTranslation} from "react-i18next";
 import {ChangeFunctionState, ECFType} from "../../../store/changeFunctions/types";
 import {ButtonHK} from "../../_shared/buttons/hotkeyed/ButtonHK";

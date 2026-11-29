@@ -19,7 +19,7 @@ import {ButtonHK} from "../_shared/buttons/hotkeyed/ButtonHK";
 import {ButtonEventData} from "../_shared/buttons/simple/Button";
 import {ButtonNumberEventData} from "../_shared/buttons/complex/ButtonNumber";
 import {SelectButtonsEventData} from "../_shared/buttons/complex/SelectButtons";
-import {CycledToggleEventData} from "../_shared/buttons/simple/CycledToggle";
+import {type CycledToggleEventData} from "bbuutoonnss";
 import {ParamConfig} from "../_shared/Params.types";
 
 export interface LineStateProps {

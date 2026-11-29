@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@types/keyboardjs": "^2.5.3",
-    "bbuutoonnss": "github:namenameemail/bbuutoonnss#v1.2.1",
+    "bbuutoonnss": "github:namenameemail/bbuutoonnss#v1.2.2",
     "classnames": "^2.5.1",
     "d3-shape": "^3.2.1",
     "i18next": "19.3.3",

@@ -1,6 +1,11 @@
-import {defaultGetValue} from "bbuutoonnss";
+import * as React from "react";
+import {ButtonSelect, defaultGetValue, type ButtonSelectProps} from "bbuutoonnss";
 import {ButtonHK} from "../../hotkeyed/ButtonHK";
 import {LabelFormatter} from "../../../../../store/hotkeys/label-formatters";
+
+const HotkeyButton = React.forwardRef<React.ElementRef<typeof ButtonSelect>, ButtonSelectProps>(function HotkeyButton(props, ref) {
+    return React.createElement(ButtonHK, {...props, ref});
+});
 
 export interface HotkeyButtonProps {
     HK?: boolean
@@ -30,7 +35,7 @@ export const hotkeyButtonSlot = ({
     if (!HK) return {};
     const hotkeyPath = path || name;
     return {
-        component: ButtonHK,
+        component: HotkeyButton,
         getComponentProps: (item: any) => {
             const itemValue = getValue(item);
             return {

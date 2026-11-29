@@ -5,7 +5,7 @@ import classNames from "classnames";
 import {WithTranslation, withTranslation} from "react-i18next";
 import {ButtonHotkeyTrigger} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyTrigger";
 import './styles.scss';
-import {CycledToggle, CycledToggleImperativeHandlers, CycledToggleProps} from "../../simple/CycledToggle";
+import {CycledToggle, type CycledToggleImperativeHandlers, type CycledToggleProps} from "bbuutoonnss";
 import {HKLabelProps} from "../types";
 import {ButtonHotkeyInputs} from "../../../../Hotkeys/ButtonHotkeyInputs/ButtonHotkeyInputs";
 import {HotkeyControlType} from "../../../../../store/hotkeys/types";
@@ -39,7 +39,8 @@ const CycledToggleHKComponent: React.FC<CycledToggleHKProps> = (props) => {
         hkData1,
         hkData2,
         hkData3,
-        highlightedPath: _highlightedPath,
+        i18n: _i18n,
+        tReady: _tReady,
         ...buttonProps
     } = props;
 
@@ -54,7 +55,7 @@ const CycledToggleHKComponent: React.FC<CycledToggleHKProps> = (props) => {
 
     const [pressed, setPressed] = React.useState(false);
 
-    const buttonRef = React.useRef<CycledToggleImperativeHandlers>();
+    const buttonRef = React.useRef<CycledToggleImperativeHandlers>(null);
 
     const handleHotkeyTrigger = React.useCallback((e?: any, _hotkey?: unknown, _data?: unknown, isRelease?: boolean) => {
         buttonRef.current?.click(e);
