@@ -8,7 +8,7 @@ rasterscape — браузерный графический редактор (Ty
 - манипуляции кубической текстурой, накапливаемой из видеопотока
 - настройка горячих клавиш
 
-[Видеодемо](https://youtu.be/CW2_F9cKBQs?si=7RQZaN8DQoQxmYP3)
+[Редактор](https://namenameemail.github.io/rasterscape/) · [видеодемо](https://youtu.be/CW2_F9cKBQs?si=7RQZaN8DQoQxmYP3)
 
 ![rasterscape](docs/screenshot.jpg)
 
