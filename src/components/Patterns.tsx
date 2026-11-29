@@ -14,6 +14,7 @@ import {setHeight, setWidth} from "../store/patterns/pattern/actions";
 import {MaskParams} from "../store/patterns/mask/types";
 import {Segments} from "../store/patterns/selection/types";
 import {setActivePattern} from "../store/activePattern";
+import {shallowArrayEqual, stableResult} from "../utils/stableResult";
 import {PatternNavigationBar} from "./PatternNavigationBar";
 import cn from "classnames";
 import '../styles/patternWorkspace.scss';
@@ -125,8 +126,10 @@ const PatternsComponent: React.FunctionComponent<PatternsProps> = React.memo((pr
 });
 
 
+const keepPatternIds = stableResult(shallowArrayEqual<string>)
+
 const mapStateToProps: MapStateToProps<PatternsStateProps, {}, AppState> = state => ({
-    patternsIds: Object.keys(state.patterns),
+    patternsIds: keepPatternIds(Object.keys(state.patterns)),
     activePatternId: state.activePattern.patternId,
     currentProjectId: state.projects.currentProjectId,
 });

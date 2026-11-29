@@ -17,7 +17,7 @@ const toSvgCoord = (v: Vector3D): Vector => {
         vectorMul(k, scale * v.z))
 }
 
-const Line = (props: { v1: Vector3D, v2: Vector3D } & React.SVGProps<SVGLineElement>) => {
+const Line = React.memo((props: { v1: Vector3D, v2: Vector3D } & React.SVGProps<SVGLineElement>) => {
     const {v1, v2, ...rest} = props
     const V1: Vector = toSvgCoord(v1)
     const V2: Vector = toSvgCoord(v2)
@@ -33,9 +33,9 @@ const Line = (props: { v1: Vector3D, v2: Vector3D } & React.SVGProps<SVGLineElem
             {...rest}
         />
     )
-}
+})
 
-const Shape = (props: { vs: Vector3D[] } & React.SVGProps<SVGPathElement>) => {
+const Shape = React.memo((props: { vs: Vector3D[] } & React.SVGProps<SVGPathElement>) => {
     const {vs, ...rest} = props
     const d = useMemo(() => {
         return vs.reduce((res: string, v: Vector3D, index: number) => {
@@ -56,7 +56,7 @@ const Shape = (props: { vs: Vector3D[] } & React.SVGProps<SVGPathElement>) => {
             {...rest}
         />
     )
-}
+})
 
 const g0 = {x: 0, y: 0, z: 0}
 const g1 = {x: 0, y: 0, z: 1}
@@ -76,7 +76,7 @@ const TEXT_SIZE = width / 10
 
 type MouseDown = (e: React.MouseEvent) => void
 
-export const VideoOffsetCube = (props: {
+export const VideoOffsetCube = React.memo((props: {
     cameraAxis: CameraAxis
     xChanging: boolean
     zChanging: boolean
@@ -421,5 +421,5 @@ export const VideoOffsetCube = (props: {
                 {/*      cursor={'ew-resize'} onMouseDown={props.handlerDownZ1}/>*/}
             </svg>
     )
-}
+})
 

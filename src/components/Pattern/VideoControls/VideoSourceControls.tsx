@@ -11,8 +11,9 @@ import {VideoTimeline} from './VideoTimeline'
 import {VideoControlsProps} from './types'
 
 const sourceTypeItems = Object.values(VideoSourceType)
+const sourceTypeGetValue = (id: VideoSourceType) => id
 
-export const VideoSourceControls = (props: VideoControlsProps) => {
+export const VideoSourceControls = React.memo(function VideoSourceControls(props: VideoControlsProps) {
     const {
         videoParams: params,
         patternId,
@@ -32,35 +33,34 @@ export const VideoSourceControls = (props: VideoControlsProps) => {
     const isPatternSource = sourceType === VideoSourceType.Pattern
     const isFileSource = sourceType === VideoSourceType.File
 
-    const handleChangeCameraOnParam = () => {
+    const handleChangeCameraOnParam = React.useCallback(() => {
         cameraOn ? stopCamera(patternId) : startCamera(patternId)
-    }
+    }, [cameraOn, stopCamera, patternId, startCamera])
 
-    const handleChangeFilePlaying = () => {
+    const handleChangeFilePlaying = React.useCallback(() => {
         filePlaying ? stopFilePlaying(patternId) : startFilePlaying(patternId)
-    }
+    }, [filePlaying, stopFilePlaying, patternId, startFilePlaying])
 
-    const handleChangeSourceType = (data: SelectButtonsEventData) => {
+    const handleChangeSourceType = React.useCallback((data: SelectButtonsEventData) => {
         if (!isEnum(data.value, VideoSourceType)) return
         setVideoSourceType(patternId, data.value)
-    }
+    }, [setVideoSourceType, patternId])
 
-    const handleSelectSourcePattern = (value: string | null) => {
+    const handleSelectSourcePattern = React.useCallback((value: string | null) => {
         setVideoSourcePattern(patternId, value)
-    }
+    }, [setVideoSourcePattern, patternId])
 
-    const handleSelectSourceFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleSelectSourceFile = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null
         setVideoSourceFile(patternId, file)
         e.target.value = ''
-    }
+    }, [setVideoSourceFile, patternId])
 
-    const handleDeviceSelect = (device: MediaDeviceInfo) => {
+    const handleDeviceSelect = React.useCallback((device: MediaDeviceInfo) => {
         setDevice(patternId, device)
-    }
+    }, [setDevice, patternId])
 
-    const sourceTypeGetValue = (id: VideoSourceType) => id
-    const sourceTypeGetText = (id: VideoSourceType) => t('pattern.video.sourceType.' + id)
+    const sourceTypeGetText = React.useCallback((id: VideoSourceType) => t('pattern.video.sourceType.' + id), [t])
 
     return (
         <>
@@ -145,4 +145,4 @@ export const VideoSourceControls = (props: VideoControlsProps) => {
             )}
         </>
     )
-}
+})

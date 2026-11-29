@@ -4,6 +4,7 @@ import {AppState} from "../store";
 import {ButtonHK} from "./_shared/buttons/hotkeyed/ButtonHK";
 import {PatternSelectItem} from "./PatternsSelect";
 import {getPatternsSelectItems, patternHasBackgroundActivity} from "../store/patterns/selectors";
+import {shallowRecordEqual, stableResult} from "../utils/stableResult";
 import {setActivePattern, PATTERN_DELETE_HOLD_MS} from "../store/activePattern";
 import {addPattern} from "../store/patterns/actions";
 import {PatternConfig} from "../store/patterns/pattern/types";
@@ -170,20 +171,23 @@ const PatternNavigationBarComponent: React.FC<PatternNavigationBarProps> = (prop
     );
 };
 
-const mapStateToProps: MapStateToProps<PatternNavigationBarStateProps, PatternNavigationBarOwnProps, AppState> = state => {
-    const patternsSelectItems = getPatternsSelectItems(state);
-    const backgroundActivityById: Record<string, boolean> = {};
+const makeMapStateToProps = (): MapStateToProps<PatternNavigationBarStateProps, PatternNavigationBarOwnProps, AppState> => {
+    const keepActivity = stableResult(shallowRecordEqual<boolean>)
+    return state => {
+        const patternsSelectItems = getPatternsSelectItems(state);
+        const backgroundActivityById: Record<string, boolean> = {};
 
-    patternsSelectItems.forEach(({id}) => {
-        backgroundActivityById[id] = patternHasBackgroundActivity(state, id);
-    });
+        patternsSelectItems.forEach(({id}) => {
+            backgroundActivityById[id] = patternHasBackgroundActivity(state, id);
+        });
 
-    return {
-        patternsSelectItems,
-        activePatternId: state.activePattern.patternId,
-        deleteHoldPatternId: state.activePattern.deleteHoldPatternId,
-        backgroundActivityById,
-    };
+        return {
+            patternsSelectItems,
+            activePatternId: state.activePattern.patternId,
+            deleteHoldPatternId: state.activePattern.deleteHoldPatternId,
+            backgroundActivityById: keepActivity(backgroundActivityById),
+        };
+    }
 };
 
 const mapDispatchToProps: MapDispatchToProps<PatternNavigationBarActionProps, PatternNavigationBarOwnProps> = {
@@ -192,6 +196,6 @@ const mapDispatchToProps: MapDispatchToProps<PatternNavigationBarActionProps, Pa
 };
 
 export const PatternNavigationBar = connect<PatternNavigationBarStateProps, PatternNavigationBarActionProps, PatternNavigationBarOwnProps, AppState>(
-    mapStateToProps,
+    makeMapStateToProps,
     mapDispatchToProps
 )(withTranslation("common")(PatternNavigationBarComponent));

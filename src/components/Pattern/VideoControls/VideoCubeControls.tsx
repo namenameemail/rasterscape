@@ -1,3 +1,4 @@
+import {memo, useCallback, type MouseEvent} from 'react'
 import {VideoSourceType, VolumeBackground} from '../../../store/patterns/video/types'
 import {SelectDrop} from '../../_shared/buttons/complex/SelectDrop'
 import {ChangeFunctionConstants, ECFType} from '../../../store/changeFunctions/types'
@@ -21,8 +22,10 @@ const inputNumberProps = {
 const volumeGhostRange: [number, number] = [0, 1]
 const volumeGhostValueText = (value: number) => value.toFixed(3)
 const volumeBackgroundItems = Object.values(VolumeBackground)
+const volumeBackgroundGetValue = (id: VolumeBackground) => id
+const cfGetValue = (item: ChangeFunctionConstants) => item.id
 
-export const VideoCubeControls = (props: VideoControlsProps) => {
+export const VideoCubeControls = memo(function VideoCubeControls(props: VideoControlsProps) {
     const {
         changeFunctionsSelectItems,
         videoParams: params,
@@ -50,59 +53,64 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
         || (isPatternSource && !sourcePatternId)
         || (isFileSource && !sourceFileName)
 
-    const handleChangeUpdatingOnParam = () => {
+    const handleChangeUpdatingOnParam = useCallback(() => {
         updatingOn ? stop(patternId) : start(patternId)
-    }
+    }, [updatingOn, stop, patternId, start])
 
-    const handleChangeReceivingOnParam = () => {
+    const handleChangeReceivingOnParam = useCallback(() => {
         receivingOn ? stopReceiving(patternId) : startReceiving(patternId)
-    }
+    }, [receivingOn, stopReceiving, patternId, startReceiving])
 
-    const handleChangeVolumeView = () => {
+    const handleChangeVolumeView = useCallback(() => {
         setVideoVolumeView(patternId, !params.volumeViewOn)
-    }
+    }, [setVideoVolumeView, patternId, params.volumeViewOn])
 
-    const handleChangeVolumeGhost = ({value}: {value: number}) => {
+    const handleChangeVolumeGhost = useCallback(({value}: {value: number}) => {
         setVideoVolumeGhost(patternId, value)
-    }
+    }, [setVideoVolumeGhost, patternId])
 
-    const handleChangeVolumeBackground = (data: SelectButtonsEventData) => {
+    const handleChangeVolumeBackground = useCallback((data: SelectButtonsEventData) => {
         if (!isEnum(data.value, VolumeBackground)) return
         setVideoVolumeBackground(patternId, data.value)
-    }
+    }, [setVideoVolumeBackground, patternId])
 
-    const volumeBackgroundGetValue = (id: VolumeBackground) => id
-    const volumeBackgroundGetText = (id: VolumeBackground) => t('pattern.video.volumeBackground.' + id)
+    const volumeBackgroundGetText = useCallback((id: VolumeBackground) => t('pattern.video.volumeBackground.' + id), [t])
 
-    const handleChangeChangeFunction = (data: SelectButtonsEventData) => {
+    const handleChangeChangeFunction = useCallback((data: SelectButtonsEventData) => {
         if (typeof data.value !== 'string') return
         setChangeFunction(patternId, data.value)
-    }
+    }, [setChangeFunction, patternId])
 
-    const handleChangeStackSize = (value: number | undefined) => {
+    const handleChangeStackSize = useCallback((value: number | undefined) => {
         if (typeof value !== 'number') return
         setStackSize(patternId, value)
-    }
+    }, [setStackSize, patternId])
 
-    const handleCFValueMouseEnter = () => {
+    const handleCFValueMouseEnter = useCallback(() => {
         if (!changeFunctionsSelectItems.length)
             setCFTypeHighlights(availableCFTypes)
-    }
-    const handleCFValueMouseLeave = () => {
+    }, [changeFunctionsSelectItems.length, setCFTypeHighlights])
+    const handleCFValueMouseLeave = useCallback(() => {
         setCFTypeHighlights()
-    }
+    }, [setCFTypeHighlights])
 
-    const handleCFMouseEnter = (data: SelectButtonsEventData) => {
+    const handleCFMouseEnter = useCallback((data: SelectButtonsEventData) => {
         const item = data?.value
         if (!item || typeof item !== 'object' || !('id' in item) || typeof item.id !== 'string') return
         setCFHighlights(item.id)
-    }
-    const handleCFMouseLeave = () => {
+    }, [setCFHighlights])
+    const handleCFMouseLeave = useCallback(() => {
         setCFHighlights()
-    }
+    }, [setCFHighlights])
 
-    const cfGetValue = (item: ChangeFunctionConstants) => item.id
-    const cfGetText = (item: ChangeFunctionConstants) => Translations.cfName(t)(item)
+    const cfGetText = useCallback((item: ChangeFunctionConstants) => Translations.cfName(t)(item), [t])
+
+    const handleStackSizeMouseEnter = useCallback((e: MouseEvent<HTMLInputElement>) => {
+        if (autofocus) e.currentTarget.focus()
+    }, [autofocus])
+    const handleStackSizeMouseLeave = useCallback((e: MouseEvent<HTMLInputElement>) => {
+        if (autoblur) e.currentTarget.blur()
+    }, [autoblur])
 
     return (
         <div className={'video-controls-cube-params'}>
@@ -110,8 +118,8 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
                 className={'input-number stack-size-input-number'}
                 changeOnBlur
                 changeOnEnter
-                onMouseEnter={(e) => { if (autofocus) e.currentTarget.focus() }}
-                onMouseLeave={(e) => { if (autoblur) e.currentTarget.blur() }}
+                onMouseEnter={handleStackSizeMouseEnter}
+                onMouseLeave={handleStackSizeMouseLeave}
                 onChange={handleChangeStackSize}
                 value={params.stackSize}
                 {...inputNumberProps}
@@ -202,4 +210,4 @@ export const VideoCubeControls = (props: VideoControlsProps) => {
             />
         </div>
     )
-}
+})

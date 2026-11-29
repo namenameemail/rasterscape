@@ -18,6 +18,7 @@ import {
 } from "../../../store/patterns/selection/actions";
 import { PatternConfig } from "../../../store/patterns/pattern/types";
 import { addPattern, removePattern } from "../../../store/patterns/actions";
+import { shallowArrayEqual, stableResult } from "../../../utils/stableResult";
 import {
     setActivePattern,
     startPatternDeleteHold,
@@ -402,9 +403,11 @@ const GlobalHotkeysComponent: React.FC<GlobalHotkeysProps> = (props) => {
     );
 };
 
+const keepPatternIds = stableResult(shallowArrayEqual<string>)
+
 const mapStateToProps: MapStateToProps<GlobalHotkeysStateProps, GlobalHotkeysOwnProps, AppState> = state => ({
     activePatternId: state.activePattern.patternId,
-    patternIds: Object.keys(state.patterns),
+    patternIds: keepPatternIds(Object.keys(state.patterns)),
     isSettingMode: state.hotkeys.setting,
     full: state.fullScreen,
     optimization: state.optimization.on,

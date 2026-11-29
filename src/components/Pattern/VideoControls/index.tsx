@@ -1,5 +1,6 @@
 import * as React from 'react'
 import {connect, MapDispatchToProps, MapStateToProps} from 'react-redux'
+import {createSelector} from 'reselect'
 import {AppState} from '../../../store'
 import {
     setChangeFunction,
@@ -47,13 +48,13 @@ export type {
 export const VideoControlsComponent = React.memo(function VideoControlsComponent(props: VideoControlsProps) {
     const {videoParams: params, patternId, setCameraAxis, setVideoOffset} = props
 
-    const handleChangeSlitModeParam = (axis: CameraAxis) => {
+    const handleChangeSlitModeParam = React.useCallback((axis: CameraAxis) => {
         setCameraAxis(patternId, axis)
-    }
+    }, [setCameraAxis, patternId])
 
-    const handleChangeOffsetForm = (name: string, value: number) => {
+    const handleChangeOffsetForm = React.useCallback((name: string, value: number) => {
         setVideoOffset(patternId, name, value)
-    }
+    }, [setVideoOffset, patternId])
 
     return (
         <div className={'video-controls'}>
@@ -71,25 +72,32 @@ export const VideoControlsComponent = React.memo(function VideoControlsComponent
     )
 })
 
-const mapStateToProps: MapStateToProps<VideoControlsStateProps, VideoControlsOwnProps, AppState> = (state, {patternId}) => {
-    const changeFunctionId = state.patterns[patternId]?.video?.params?.changeFunctionId
-    const defaults = getVideoState().params
-    const videoParams = {
-        ...defaults,
-        ...(state.patterns[patternId]?.video?.params ?? {}),
+const makeMapStateToProps = () => {
+    const selectVideoParams = createSelector(
+        (state: AppState, patternId: string) => state.patterns[patternId]?.video?.params,
+        params => ({
+            ...getVideoState().params,
+            ...params,
+        }),
+    )
+
+    const mapStateToProps: MapStateToProps<VideoControlsStateProps, VideoControlsOwnProps, AppState> = (state, {patternId}) => {
+        const params = state.patterns[patternId]?.video?.params
+        const changeFunctionId = params?.changeFunctionId
+        return {
+            changeFunctionsSelectItems: getChangeFunctionsSelectItemsVideo(state),
+            videoParams: selectVideoParams(state, patternId),
+            changeFunctionParams: changeFunctionId
+                ? state.changeFunctions.functions[changeFunctionId]?.params || null
+                : null,
+            videoDisabled:
+                !!state.patterns[patternId]?.room?.value?.connected && !state.patterns[patternId]?.room?.value?.meDrawer,
+            autoblur: state.hotkeys.autoblur,
+            autofocus: state.hotkeys.autofocus,
+        }
     }
 
-    return {
-        changeFunctionsSelectItems: getChangeFunctionsSelectItemsVideo(state),
-        videoParams,
-        changeFunctionParams: changeFunctionId
-            ? state.changeFunctions.functions[changeFunctionId]?.params || null
-            : null,
-        videoDisabled:
-            !!state.patterns[patternId]?.room?.value?.connected && !state.patterns[patternId]?.room?.value?.meDrawer,
-        autoblur: state.hotkeys.autoblur,
-        autofocus: state.hotkeys.autofocus,
-    }
+    return mapStateToProps
 }
 
 const mapDispatchToProps: MapDispatchToProps<VideoControlsActionProps, VideoControlsOwnProps> = {
@@ -120,6 +128,6 @@ const mapDispatchToProps: MapDispatchToProps<VideoControlsActionProps, VideoCont
 }
 
 export const VideoControls = connect<VideoControlsStateProps, VideoControlsActionProps, VideoControlsOwnProps, AppState>(
-    mapStateToProps,
+    makeMapStateToProps,
     mapDispatchToProps,
 )(withTranslation('common')(VideoControlsComponent))
