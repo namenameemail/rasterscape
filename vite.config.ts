@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import path from 'path';
 import rawPlugin from 'vite-raw-plugin'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { profilingSavePlugin } from './scripts/viteProfilingPlugin'
+import { profilingSavePlugin } from 'vite-dev-profiler/vite'
 import { typecheckWatchPlugin } from './scripts/viteTypecheckPlugin'
 
 const localBbuutoonnss = (dir: string): Alias[] => [
@@ -42,7 +42,11 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       fs: {
-        allow: [searchForWorkspaceRoot(__dirname), ...(bbuutoonnssDir ? [bbuutoonnssDir] : [])],
+        allow: [
+          searchForWorkspaceRoot(__dirname),
+          path.resolve(__dirname, '../vite-dev-profiler'),
+          ...(bbuutoonnssDir ? [bbuutoonnssDir] : []),
+        ],
       },
     },
     define: {global: 'globalThis'},

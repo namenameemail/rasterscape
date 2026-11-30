@@ -6,8 +6,12 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "vite": ["node_modules/vite"]
+    },
     "strict": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts", "scripts/viteProfilingPlugin.ts", "scripts/viteTypecheckPlugin.ts"]
+  "include": ["vite.config.ts", "scripts/viteTypecheckPlugin.ts"]
 }

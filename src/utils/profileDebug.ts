@@ -1,20 +1,12 @@
-import {profileLogger} from './profiling/ProfileLogger';
-
-type ProfileMeta = Record<string, unknown>;
+import {createProfileDebug} from 'vite-dev-profiler'
+import {profileLogger} from './profiling/ProfileLogger'
 
 export function isProfileDebugEnabled(): boolean {
     try {
-        return localStorage.getItem('rs:profile') === '1';
+        return localStorage.getItem('rs:profile') === '1'
     } catch {
-        return false;
+        return false
     }
 }
 
-export function profileDebug(scope: string, label: string, meta?: ProfileMeta): void {
-    if (!profileLogger.isRecording) {
-        return;
-    }
-
-    profileLogger.log(`${scope}.${label}`, meta);
-    profileLogger.flushLatest(scope);
-}
+export const profileDebug = createProfileDebug(profileLogger)

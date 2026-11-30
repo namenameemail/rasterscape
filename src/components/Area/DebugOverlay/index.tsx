@@ -10,8 +10,7 @@ import {
 } from '../canvasPosition.service'
 import { profileLogger, ProfileSummary } from '../../../utils/profiling/ProfileLogger'
 import {
-    getProfileSet,
-    setProfileSet,
+    isProfileSetId,
     PROFILE_SET_IDS,
     PROFILE_SET_LABELS,
     type ProfileSetId,
@@ -80,6 +79,11 @@ const POSITION_LABELS: Record<DebugOverlayPosition, string> = {
     'top-right': '↗',
 }
 
+const readActiveSet = (): ProfileSetId => {
+    const id = profileLogger.getActiveSet()
+    return isProfileSetId(id) ? id : 'save'
+}
+
 const formatSummary = (summary: ProfileSummary | null): string => {
     if (!summary) {
         return ''
@@ -97,7 +101,7 @@ const formatSummary = (summary: ProfileSummary | null): string => {
 
 export const DebugOverlay: React.FC = () => {
     const [isRecording, setIsRecording] = React.useState(profileLogger.isRecording)
-    const [profileSet, setProfileSetState] = React.useState<ProfileSetId>(() => getProfileSet())
+    const [profileSet, setProfileSetState] = React.useState<ProfileSetId>(readActiveSet)
     const [status, setStatus] = React.useState('idle')
     const [summaryText, setSummaryText] = React.useState('')
     const [isCollapsed, setIsCollapsed] = React.useState(() => readStoredPreferences().isCollapsed)
@@ -122,13 +126,11 @@ export const DebugOverlay: React.FC = () => {
 
     React.useEffect(() => profileLogger.subscribe(() => {
         setIsRecording(profileLogger.isRecording)
-        setProfileSetState(profileLogger.getActiveSet())
+        setProfileSetState(readActiveSet())
     }), [])
 
     const handleSetChange = (next: ProfileSetId) => {
-        setProfileSet(next)
         profileLogger.setActiveSet(next)
-        setProfileSetState(next)
     }
 
     const handleStart = () => {
